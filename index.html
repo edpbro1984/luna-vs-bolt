@@ -171,7 +171,22 @@
       .x-test:hover { background: #4d3168; }
       .x-alt { min-height: 44px; margin-top: 8px; padding: 0 10px; border: 0; background: none; color: #8fe1ff; font: 600 14px var(--sans); text-decoration: underline; cursor: pointer; }
       .x-entry__note { margin: 6px 0 0; font: 400 12px/1.4 var(--sans); color: #cbbde0; }
-          .x-toss { position: absolute; z-index: 30; font-size: 78px; line-height: 1; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
+          .x-pose { position: absolute; bottom: 0; height: 470px; width: auto; max-width: none; display: none; filter: drop-shadow(0 18px 0 rgba(0,0,0,.18)) drop-shadow(0 0 3px rgba(0,0,0,.35)); }
+      .x-char--g .x-pose { right: -24px; transform-origin: bottom right; }
+      .x-char--b .x-pose { left: -24px; transform-origin: bottom left; }
+      .x-char.is-attack > img:not(.x-pose) { visibility: hidden; }
+      .x-char .x-pose.on { display: block; animation: x-strike .32s cubic-bezier(.2,1.4,.4,1); }
+      .x-char--g .x-pose.on { --dx: 46px; }
+      .x-char--b .x-pose.on { --dx: -46px; }
+      @keyframes x-strike { 0% { transform: translateX(calc(var(--dx) * -.6)) scale(.97); } 45% { transform: translateX(var(--dx)) scale(1.06); } 100% { transform: translateX(0) scale(1); } }
+      .x-impact { position: absolute; z-index: 32; pointer-events: none; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 10px solid #fff; box-shadow: 0 0 40px 14px rgba(255,255,255,.85), inset 0 0 30px rgba(255,240,180,.9); animation: x-ring .5s ease-out forwards; }
+      .x-impact.big { border-color: #ffe27a; animation-duration: .8s; }
+      @keyframes x-ring { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(9); opacity: 0; border-width: 2px; } }
+      .x-kapow { position: absolute; z-index: 33; pointer-events: none; font-weight: 900; font-size: 92px; color: #ffe27a; -webkit-text-stroke: 7px #2a0f3d; paint-order: stroke fill; text-shadow: 0 6px 0 #2a0f3d; transform: translate(-50%,-50%); animation: x-kapow .6s cubic-bezier(.2,1.6,.4,1) forwards; }
+      @keyframes x-kapow { 0% { transform: translate(-50%,-50%) scale(.2) rotate(-12deg); opacity: 0; } 30% { transform: translate(-50%,-50%) scale(1.25) rotate(4deg); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%,-80%) scale(1) rotate(0); opacity: 0; } }
+      .x-flash { position: absolute; inset: 0; z-index: 34; pointer-events: none; background: radial-gradient(circle at var(--fx,50%) 72%, rgba(255,255,255,.95), rgba(255,240,200,.35) 40%, transparent 70%); animation: x-flash .35s ease-out forwards; }
+      @keyframes x-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+      .x-toss { position: absolute; z-index: 30; font-size: 78px; line-height: 1; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
       .x-toss.big { font-size: 104px; }
       .x-bonk { position: absolute; z-index: 31; font-size: 54px; pointer-events: none; animation: x-bonk .45s ease-out forwards; }
       @keyframes x-bonk { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.6); opacity: 0; } }
@@ -187,8 +202,8 @@
             <div class="x-line" id="line"></div>
             <div class="x-fighters" id="fighters">
               <div class="x-shadow"></div>
-              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Menina empurrando" /></div>
-              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Menino empurrando" /></div>
+              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Menina empurrando" /><img class="x-pose" id="gPunch" src="girl_punch.webp" alt="" /><img class="x-pose" id="gKick" src="girl_kick.webp" alt="" /></div>
+              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Menino empurrando" /><img class="x-pose" id="bPunch" src="boy_punch.webp" alt="" /><img class="x-pose" id="bKick" src="boy_kick.webp" alt="" /></div>
             </div>
 
             <div class="x-live x-out"><i></i>AO VIVO</div>
@@ -433,11 +448,41 @@
             b.style.left = tx + 40 + "px"; b.style.top = ty + 40 + "px";
             fx.appendChild(b); setTimeout(b.remove.bind(b), 500);
             var who = $(team === "G" ? "girl" : "boy");
-            restart(who, "is-shove");
+            restart(who, "is-shove"); sndPop(team);
           }, dur * 1.4 * .75);
           anim.onfinish = function () { e.remove(); };
         }
         function tossBurst(team, n, big) { for (var i = 0; i < n; i++) setTimeout(function () { toss(team, big); }, i * 110); }
+
+        var atkT = { G: 0, B: 0 }, lastAtk = 0;
+        var KAPOW = ["POW!", "BAM!", "TUM!", "PAH!", "BOOM!", "CRASH!"];
+        function attack(team, big) {
+          var now = performance.now();
+          if (!big && now - lastAtk < 160) return; lastAtk = now;
+          var ch = document.querySelector(team === "G" ? ".x-char--g" : ".x-char--b");
+          var kick = big ? Math.random() < .6 : Math.random() < .35;
+          var on = $(team === "G" ? (kick ? "gKick" : "gPunch") : (kick ? "bKick" : "bPunch"));
+          var off = $(team === "G" ? (kick ? "gPunch" : "gKick") : (kick ? "bPunch" : "bKick"));
+          off.classList.remove("on");
+          ch.classList.add("is-attack"); restart(on, "on");
+          clearTimeout(atkT[team]);
+          atkT[team] = setTimeout(function () { on.classList.remove("on"); ch.classList.remove("is-attack"); }, big ? 520 : 340);
+          sndWhoosh(team, big);
+          setTimeout(function () {
+            var x = S.pos * 10.8, y = kick ? 1590 : 1500;
+            var r = document.createElement("span"); r.className = "x-impact" + (big ? " big" : "");
+            r.style.left = x + "px"; r.style.top = y + "px"; fx.appendChild(r); setTimeout(r.remove.bind(r), 900);
+            if (big || Math.random() < .45) {
+              var k = document.createElement("span"); k.className = "x-kapow"; k.textContent = pick(KAPOW);
+              k.style.left = (x + (team === "G" ? -60 : 60)) + "px"; k.style.top = (y - 170) + "px";
+              fx.appendChild(k); setTimeout(k.remove.bind(k), 700);
+            }
+            if (big) { var f = document.createElement("div"); f.className = "x-flash"; f.style.setProperty("--fx", S.pos + "%"); fx.appendChild(f); setTimeout(f.remove.bind(f), 400); }
+            var them = team === "G" ? $("boy") : $("girl");
+            them.classList.remove("is-hit"); void them.offsetWidth; them.classList.add("is-hit");
+            if (big) sndBoom(team); else sndImpact(team, kick);
+          }, 110);
+        }
 
         function step(team, amount, kind) {
           if (S.locked) return;
@@ -446,9 +491,8 @@
           if (kind !== "soft") {
             var me = team === "G" ? $("girl") : $("boy"), them = team === "G" ? $("boy") : $("girl");
             restart(me, "is-shove");
-            them.classList.remove("is-hit"); void them.offsetWidth; them.classList.add("is-hit");
+            if (kind === "normal") attack(team, false);
             restart(shaker, kind === "super" ? "is-bigshake" : "is-shake");
-            if (kind === "normal") sndPush(team);
             particles(team, kind === "super" ? 26 : 5, kind === "super");
             if (kind === "normal" && Math.random() < .7) toss(team, false);
           } else {
@@ -461,7 +505,7 @@
           if (S.locked || total <= 0) return;
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
-          if (kind === "super") { floatText(team, "SUPER! 💥"); sndSuper(team); tossBurst(team, 10, true); }
+          if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); }
           if (!qTimer) qTimer = setInterval(function () {
             var t = queue.shift();
             if (!t) { clearInterval(qTimer); qTimer = null; return; }
@@ -526,6 +570,20 @@
           supporter(c[0], d.nickname || d.uniqueId, d.profilePictureUrl, n);
           enqueue(c[0], st * n, c[1], n);
         }
+        function onShare(d) {
+          var team = d.uniqueId && S.users[d.uniqueId];
+          if (!team) return;
+          floatText(team, "📣 compartilhou!");
+          enqueue(team, num("stChat", 0.5) * 3, "normal", 1);
+        }
+        var lastJoin = 0;
+        function onJoin(d) {
+          var now = Date.now(); if (now - lastJoin < 1500) return; lastJoin = now;
+          var e = document.createElement("span");
+          e.className = "x-float x-out"; e.textContent = "👋 " + String(d.nickname || d.uniqueId || "alguém").slice(0, 16) + " entrou";
+          e.style.left = "540px"; e.style.top = "1100px"; e.style.color = "#fff"; e.style.fontSize = "40px";
+          fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
+        }
         function onLike(d) {
           if (!$("likesOn").checked) return;
           var team = S.users[d.uniqueId]; if (!team) return;
@@ -537,7 +595,9 @@
           if (msg.event === "chat") onChat(d);
           else if (msg.event === "gift") onGift(d);
           else if (msg.event === "like") onLike(d);
-          else if (msg.event === "follow") fireworks();
+          else if (msg.event === "follow" || msg.event === "subscribe") fireworks();
+          else if (msg.event === "share") onShare(d);
+          else if (msg.event === "member") onJoin(d);
         }
 
         // ---- websocket ----
@@ -633,8 +693,14 @@
           var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
           try { A.ctx = new C(); } catch (e) { return; }
           var c = A.ctx;
-          A.master = c.createGain(); A.master.gain.value = $("vol").value / 100; A.master.connect(c.destination);
+          A.comp = c.createDynamicsCompressor(); A.comp.threshold.value = -14; A.comp.knee.value = 8; A.comp.ratio.value = 6; A.comp.attack.value = 0.003; A.comp.release.value = 0.25; A.comp.connect(c.destination);
+          A.master = c.createGain(); A.master.gain.value = $("vol").value / 100; A.master.connect(A.comp);
           A.fx = c.createGain(); A.fx.gain.value = 0.8; A.fx.connect(A.master);
+          var rl = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, rl, c.sampleRate);
+          for (var chn = 0; chn < 2; chn++) { var dch = ir.getChannelData(chn); for (var k = 0; k < rl; k++) dch[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / rl, 3.2); }
+          A.rev = c.createConvolver(); A.rev.buffer = ir; A.revOut = c.createGain(); A.revOut.gain.value = 0.42; A.rev.connect(A.revOut); A.revOut.connect(A.master);
+          A.fx.connect(A.rev);
+          A.dist = c.createWaveShaper(); var cv = new Float32Array(1024); for (var q = 0; q < 1024; q++) { var xx = q / 512 - 1; cv[q] = Math.tanh(xx * 4); } A.dist.curve = cv; A.distOut = c.createGain(); A.distOut.gain.value = 0.5; A.dist.connect(A.distOut); A.distOut.connect(A.fx);
           A.mus = c.createGain(); A.mus.gain.value = 0.35; A.mus.connect(A.master);
           var len = c.sampleRate, buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
           for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
@@ -659,6 +725,47 @@
           env(g, t, vol, attack || 0.005, dur);
           s.connect(f); f.connect(g); g.connect(dest || A.fx);
           s.start(t, Math.random() * 0.5); s.stop(t + (attack || 0) + dur + 0.05);
+        }
+        function sndWhoosh(team, big) {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.2 : 1;
+          noise(t, big ? 0.22 : 0.12, big ? 0.35 : 0.22, "bandpass", 500 * b, 3800 * b, 2.5, null, big ? 0.08 : 0.04);
+        }
+        var lastImp = 0;
+        function sndImpact(team, kick) {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime; if (t - lastImp < 0.05) return; lastImp = t;
+          var v = rand(0.92, 1.08), b = team === "G" ? 1.12 : 1;
+          tone(120 * v * b, 38, t, 0.32, "sine", 0.9);
+          tone(240 * v * b, 70, t, 0.12, "triangle", 0.45, A.dist);
+          noise(t, 0.05, 0.6, "highpass", 2200, 1200, 0.7);
+          noise(t, kick ? 0.22 : 0.14, 0.5, "lowpass", 2600 * v, 300, 0.9);
+          noise(t + 0.01, 0.4, 0.12, "bandpass", 900, 400, 0.6, null, 0.02);
+        }
+        function sndBoom(team) {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.1 : 1;
+          tone(70 * b, 22, t, 2.2, "sine", 1.0);
+          tone(55 * b, 30, t, 1.6, "sawtooth", 0.5, A.dist);
+          tone(110 * b, 40, t, 0.9, "square", 0.25, A.dist);
+          noise(t, 0.08, 0.9, "highpass", 3000, 1500, 0.7);
+          noise(t, 0.5, 0.8, "lowpass", 4000, 200, 0.8);
+          noise(t + 0.02, 2.6, 0.55, "lowpass", 700, 50, 0.7, null, 0.05);
+          for (var i = 0; i < 10; i++) noise(t + 0.15 + rand(0, 1.2), rand(0.02, 0.06), rand(0.06, 0.16), "highpass", rand(2500, 7000), 0, 1);
+          var notes = team === "G" ? [1318, 1976, 2637] : [1046, 1568, 2093];
+          notes.forEach(function (f, i) { tone(f, f * 1.01, t + 0.2 + i * 0.07, 0.6, "triangle", 0.07); });
+        }
+        function sndPop(team) {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.3 : 1;
+          tone(520 * b * rand(.9, 1.1), 160, t, 0.09, "sine", 0.3);
+          noise(t, 0.05, 0.18, "bandpass", 1800 * b, 900, 1.5);
+        }
+        function sndRiser(dur) {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime;
+          noise(t, dur, 0.28, "bandpass", 300, 6000, 3, null, dur * 0.9);
+          tone(200, 900, t, dur, "sawtooth", 0.05, A.dist);
         }
         var lastPush = 0;
         function sndPush(team) {
@@ -688,6 +795,7 @@
         }
         function sndWin() {
           if (!sfxOk()) return;
+          sndBoom("B");
           var t = A.ctx.currentTime;
           noise(t, 2.2, 0.32, "bandpass", 1100, 900, 0.6, null, 0.35);
           noise(t + 0.1, 1.8, 0.18, "bandpass", 2600, 2000, 0.9, null, 0.3);
@@ -837,8 +945,15 @@
             base.likeCount = body.likeCount || body.count || 1;
             logEvent("EU", "like", who + " x" + base.likeCount);
             onLike(base);
+          } else if (type.indexOf("share") > -1) {
+            logEvent("EU", "share", who); onShare(base);
+          } else if (type.indexOf("member") > -1 || type.indexOf("join") > -1) {
+            logEvent("EU", "entrou", who); onJoin(base);
+          } else if (type.indexOf("subscribe") > -1) {
+            logEvent("EU", "inscrito", who); fireworks();
           } else if (type.indexOf("follow") > -1 || type.indexOf("social") > -1) {
             var label = String(body.displayType || get(body, ["common", "displayText", "key"]) || "").toLowerCase();
+            if (label.indexOf("share") > -1) { logEvent("EU", "share", who); onShare(base); return; }
             if (type.indexOf("follow") === -1 && label && label.indexOf("follow") === -1) { logEvent("EU", "social", who + " " + label); return; }
             logEvent("EU", "follow", who);
             fireworks();
