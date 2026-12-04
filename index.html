@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Meninas vs Meninos Live</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&family=Baloo+2:wght@600;800&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+      .x-game, .x-game * { box-sizing: border-box; }
+      .x-game { --pink: #ff3fa4; --blue: #22b8ff; font-family: "Baloo 2", var(--sans); }
+      .x-viewport { position: fixed; inset: 0; background: #000; overflow: hidden; }
+      .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; }
+      .x-shaker { position: absolute; inset: 0; }
+      .x-shaker.is-shake { animation: x-shake 0.28s ease-out; }
+      .x-shaker.is-bigshake { animation: x-bigshake 0.55s ease-out; }
+      @keyframes x-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-10px,4px); } 40% { transform: translate(9px,-5px); } 60% { transform: translate(-6px,3px); } 80% { transform: translate(4px,-2px); } }
+      @keyframes x-bigshake { 0%,100% { transform: translate(0,0) rotate(0); } 10% { transform: translate(-28px,12px) rotate(-1deg); } 25% { transform: translate(26px,-14px) rotate(1deg); } 40% { transform: translate(-20px,10px) rotate(-.6deg); } 55% { transform: translate(16px,-8px); } 75% { transform: translate(-8px,4px); } }
+
+      .x-half { position: absolute; top: 0; bottom: 0; transition: width .25s cubic-bezier(.2,.9,.3,1.3), left .25s cubic-bezier(.2,.9,.3,1.3); overflow: hidden; }
+      .x-half--g { left: 0; width: 50%; background: radial-gradient(120% 60% at 30% 35%, #ff8fd0 0%, transparent 60%), linear-gradient(170deg, #ff6ec7 0%, #e0128a 55%, #9c0a63 100%); }
+      .x-half--b { left: 50%; right: 0; background: radial-gradient(120% 60% at 70% 35%, #a8ecff 0%, transparent 60%), linear-gradient(190deg, #6fe0ff 0%, #1497e6 55%, #0a4f9c 100%); }
+      .x-half::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.14) 3px, transparent 4px); background-size: 46px 46px; }
+      .x-stripes { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; border-top: 8px solid rgba(255,255,255,.85); }
+      .x-half--g .x-stripes { background: repeating-linear-gradient(-45deg, #ff2d95 0 40px, #ffd1ea 40px 80px); }
+      .x-half--b .x-stripes { background: repeating-linear-gradient(45deg, #0f8fe0 0 40px, #d4f3ff 40px 80px); }
+      .x-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 10px; margin-left: -5px; background: linear-gradient(#fff, rgba(255,255,255,.4)); box-shadow: 0 0 30px 8px rgba(255,255,255,.7); transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 2; }
+
+      .x-fighters { position: absolute; left: 50%; bottom: 142px; width: 0; height: 470px; overflow: visible; transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 3; }
+      .x-char { position: absolute; bottom: 0; height: 470px; flex-shrink: 0; animation: x-bob 0.9s ease-in-out infinite; }
+      .x-char--g { right: 0; width: 447px; min-width: 447px; transform-origin: bottom right; }
+      .x-char--b { left: 0; width: 446px; min-width: 446px; transform-origin: bottom left; animation-delay: -.45s; }
+      .x-char img { width: 100%; height: 470px; min-width: 100%; max-width: none; object-fit: contain; display: block; filter: drop-shadow(0 18px 0 rgba(0,0,0,.18)) drop-shadow(0 0 3px rgba(0,0,0,.35)); }
+      .x-char--g img { object-position: right bottom; }
+      .x-char--b img { object-position: left bottom; }
+      .x-char--g img { transform-origin: bottom right; }
+      .x-char--b img { transform-origin: bottom left; }
+      .x-char img.is-shove { animation: x-shove .26s ease-out; }
+      .x-char img.is-hit { animation: x-hit .26s ease-out; }
+      @keyframes x-bob { 0%,100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(6px) scaleY(.985); } }
+      @keyframes x-shove { 0% { transform: scale(1,1); } 35% { transform: scale(1.12,.9) translateY(4px); } 70% { transform: scale(.96,1.05); } 100% { transform: scale(1,1); } }
+      @keyframes x-hit { 0% { transform: rotate(0); } 40% { transform: rotate(var(--tilt)) scale(.95,1.04); } 100% { transform: rotate(0); } }
+      .x-char--g img.is-hit { --tilt: -5deg; }
+      .x-char--b img.is-hit { --tilt: 5deg; }
+      .x-shadow { position: absolute; bottom: -24px; left: -420px; width: 840px; height: 50px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
+
+      .x-out { -webkit-text-stroke: 3px #1c0a2e; paint-order: stroke fill; text-shadow: 0 6px 0 #1c0a2e; }
+      .x-gear { position: fixed; top: 10px; left: 10px; width: 48px; height: 48px; border-radius: 14px; border: 3px solid #fff; background: #2a1440; color: #fff; font-size: 26px; cursor: pointer; z-index: 40; display: grid; place-items: center; opacity: .85; }
+      .x-gear:hover { opacity: 1; }
+      .x-live { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); background: #ff1f3d; color: #fff; font-weight: 800; font-size: 34px; padding: 4px 26px 2px; border-radius: 999px; border: 4px solid #fff; display: flex; align-items: center; gap: 12px; z-index: 10; box-shadow: 0 6px 0 rgba(0,0,0,.25); letter-spacing: 1px; }
+      .x-live i { width: 18px; height: 18px; border-radius: 50%; background: #fff; animation: x-blink 1s steps(2) infinite; }
+      @keyframes x-blink { 50% { opacity: 0; } }
+
+      .x-tag { position: absolute; top: 120px; display: flex; align-items: center; gap: 18px; padding: 6px 40px 4px; font-weight: 800; font-size: 56px; line-height: 1.1; border: 6px solid #fff; box-shadow: 0 10px 0 rgba(28,10,46,.45); z-index: 10; }
+      .x-tag--g { left: 18px; background: linear-gradient(#ff5db6, #e0128a); transform: skewX(-12deg); }
+      .x-tag--b { right: 18px; background: linear-gradient(#4fd0ff, #0f8fe0); transform: skewX(12deg); }
+      .x-tag > * { display: inline-block; }
+      .x-tag--g > * { transform: skewX(12deg); }
+      .x-tag--b > * { transform: skewX(-12deg); }
+      .x-tag b { font-size: 84px; min-width: 60px; text-align: center; }
+      .x-tag b.is-pop { animation: x-pop .5s ease-out; }
+      @keyframes x-pop { 40% { transform: scale(1.6); } }
+
+      .x-sup { position: absolute; top: 250px; display: flex; align-items: center; gap: 12px; padding: 6px 22px 6px 6px; border-radius: 999px; background: rgba(28,10,46,.6); border: 3px solid rgba(255,255,255,.8); font-weight: 800; font-size: 30px; max-width: 460px; z-index: 10; opacity: 0; transform: scale(.8); transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.5); }
+      .x-sup.is-on { opacity: 1; transform: scale(1); }
+      .x-sup--g { left: 28px; }
+      .x-sup--b { right: 28px; flex-direction: row-reverse; padding: 6px 6px 6px 22px; }
+      .x-sup__av { width: 56px; height: 56px; border-radius: 50%; background: #fff center/cover; display: grid; place-items: center; font-size: 28px; color: #1c0a2e; flex: none; overflow: hidden; }
+      .x-sup__av img { width: 100%; height: 100%; object-fit: cover; }
+      .x-sup__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .x-sup__n { color: #ffe14d; }
+
+      .x-legend { position: absolute; top: 345px; left: 50%; transform: translateX(-50%); width: 640px; padding: 18px 22px; border-radius: 26px; background: rgba(20,8,36,.62); border: 3px solid rgba(255,255,255,.35); z-index: 10; font-weight: 800; font-size: 27px; line-height: 1.25; backdrop-filter: blur(6px); }
+      .x-legend p { margin: 6px 0; display: flex; gap: 12px; align-items: center; }
+      .x-legend span.e { font-size: 36px; width: 46px; text-align: center; flex: none; }
+      .x-legend .g { color: #ff9bd3; }
+      .x-legend .b { color: #8fe1ff; }
+
+      .x-cta { position: absolute; left: 40px; right: 40px; bottom: 650px; text-align: center; font-weight: 800; font-size: 58px; z-index: 6; animation: x-cta 1.6s ease-in-out infinite; }
+      .x-cta em { font-style: normal; display: inline-block; padding: 0 16px; border-radius: 16px; }
+      .x-cta em.g { background: #c50c78; } .x-cta em.b { background: #0b6fb8; }
+      @keyframes x-cta { 50% { transform: scale(1.05); } }
+      .x-title { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 46px; font-weight: 800; opacity: .9; z-index: 1; }
+
+      .x-fx { position: absolute; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+      .x-p { position: absolute; font-size: 60px; will-change: transform, opacity; animation: x-fly var(--d, .9s) ease-out forwards; }
+      @keyframes x-fly { 0% { transform: translate(0,0) scale(.3) rotate(0); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(var(--s,1.2)) rotate(var(--r)); opacity: 0; } }
+      .x-conf { position: absolute; top: -40px; width: 22px; height: 34px; border-radius: 4px; animation: x-fall var(--d) linear forwards; }
+      @keyframes x-fall { to { transform: translate(var(--x), 2050px) rotate(var(--r)); } }
+      .x-float { position: absolute; font-weight: 800; font-size: 64px; animation: x-up 1s ease-out forwards; }
+      @keyframes x-up { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -220px) scale(1.2); opacity: 0; } }
+
+      .x-banner { position: absolute; left: 0; right: 0; top: 700px; text-align: center; z-index: 15; pointer-events: none; display: none; }
+      .x-banner.is-on { display: block; }
+      .x-banner div { display: inline-block; padding: 30px 60px 20px; border: 10px solid #fff; border-radius: 40px; font-weight: 800; font-size: 104px; line-height: 1; transform: rotate(-4deg); animation: x-bannerin .6s cubic-bezier(.2,.9,.3,1.5), x-bannerpulse 1s ease-in-out .6s infinite; box-shadow: 0 16px 0 rgba(28,10,46,.5); }
+      .x-banner.g div { background: linear-gradient(#ff5db6, #c50c78); }
+      .x-banner.b div { background: linear-gradient(#4fd0ff, #0b78c4); }
+      .x-banner small { display: block; font-size: 44px; margin-top: 10px; }
+      @keyframes x-bannerin { from { transform: rotate(-4deg) scale(0); } }
+      @keyframes x-bannerpulse { 50% { transform: rotate(-4deg) scale(1.06); } }
+
+      /* settings */
+      .x-panel { position: fixed; top: 0; left: 0; bottom: 0; width: min(440px, 100vw); background: rgba(18,8,32,.96); color: #fff; z-index: 50; overflow-y: auto; padding: 20px 22px 40px; font-family: var(--sans); font-size: 14px; transform: translateX(-105%); transition: transform .3s var(--ease-out, ease-out); box-shadow: 0 0 40px rgba(0,0,0,.6); }
+      .x-panel.is-open { transform: none; }
+      .x-panel h2 { font-family: "Baloo 2", var(--sans); font-size: 26px; margin: 0; }
+      .x-panel h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #c9b6e4; margin: 22px 0 8px; font-weight: 600; }
+      .x-panel label { display: block; margin: 8px 0; color: #e8def5; }
+      .x-panel input[type=text], .x-panel input[type=number] { width: 100%; margin-top: 4px; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.07); color: #fff; font: inherit; min-height: 40px; }
+      .x-panel .x-check { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+      .x-panel .x-check input { width: 20px; height: 20px; }
+      .x-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .x-btn { min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 0; background: #fff; color: #1c0a2e; font: 600 14px var(--sans); cursor: pointer; }
+      .x-btn--g { background: #c50c78; color: #fff; } .x-btn--b { background: #0b6fb8; color: #fff; }
+      .x-btn--ghost { background: #3a2a52; color: #fff; border: 1px solid #6b5a85; }
+      .x-btn--big { font-size: 16px; min-height: 64px; }
+      .x-panelhead { display: flex; justify-content: space-between; align-items: center; }
+      .x-close { width: 44px; height: 44px; border-radius: 50%; border: 0; background: #3a2a52; color: #fff; font-size: 22px; cursor: pointer; }
+      .x-panel ol a { display: inline-block; min-height: 44px; min-width: 44px; line-height: 44px; }
+      .x-status { display: flex; align-items: center; gap: 8px; margin: 10px 0; }
+      .x-status i { width: 12px; height: 12px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 8px #ff3b3b; }
+      .x-status.is-on i { background: #2ee66b; box-shadow: 0 0 8px #2ee66b; }
+      .x-panel ol { padding-left: 20px; line-height: 1.55; color: #e8def5; }
+      .x-panel a { color: #8fe1ff; }
+      .x-hint { color: #b7a6cf; font-size: 12px; margin: 6px 0 0; }
+      .x-dot { position: fixed; top: 22px; left: 66px; width: 16px; height: 16px; border-radius: 50%; background: #ff3b3b; border: 3px solid #fff; z-index: 20; }
+      .x-dot.is-on { background: #2ee66b; }
+      .x-panel input[type=range] { width: 100%; min-height: 40px; accent-color: #ff3fa4; }
+      .x-log { margin-top: 8px; max-height: 220px; overflow-y: auto; padding: 8px 10px; border-radius: 10px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.15); font: 12px/1.5 "Geist Mono", monospace; color: #d9cdea; }
+      .x-log p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .x-log[hidden] { display: none; }
+
+      /* toast */
+      .x-toast { position: fixed; top: 12px; right: 12px; max-width: min(320px, calc(100vw - 90px)); padding: 10px 14px; border-radius: 12px; background: #d9162f; color: #fff; border: 2px solid #fff; font: 600 13px/1.35 var(--sans); z-index: 45; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+      .x-toast[hidden] { display: none; }
+
+      /* entry screen */
+      body.is-entry .x-viewport { filter: blur(7px) brightness(.6) saturate(1.2); }
+      body.is-entry .x-gear, body.is-entry .x-dot { visibility: hidden; }
+      .x-entry { position: fixed; inset: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: max(24px, 5vh) 18px 32px; background: radial-gradient(80% 50% at 0% 0%, rgba(255,63,164,.45), transparent 70%), radial-gradient(80% 50% at 100% 100%, rgba(34,184,255,.45), transparent 70%), rgba(28,10,46,.45); color: #fff; text-align: center; }
+      .x-entry[hidden] { display: none; }
+      .x-entry__inner { width: 100%; max-width: 460px; margin: auto 0; }
+      .x-entry h1 { margin: 0; font: 800 clamp(34px, 10vw, 58px)/1.02 "Baloo 2", var(--sans); letter-spacing: .5px; filter: drop-shadow(0 5px 0 #1c0a2e); }
+      .x-entry h1 .x-em { display: inline-block; }
+      .x-grad { background: linear-gradient(90deg, #ff3fa4 0%, #ff8fd0 35%, #8fe1ff 65%, #22b8ff 100%); -webkit-background-clip: text; background-clip: text; color: #ff8fd0; -webkit-text-fill-color: transparent; -webkit-text-stroke: 3px #1c0a2e; paint-order: stroke fill; }
+      .x-entry__sub { margin: 14px auto 22px; max-width: 380px; font: 600 17px/1.4 "Baloo 2", var(--sans); color: #f6ecff; text-shadow: 0 2px 0 rgba(28,10,46,.6); }
+      .x-card { text-align: left; padding: 20px 18px; border-radius: 26px; background: rgba(28,10,46,.78); border: 3px solid rgba(255,255,255,.85); box-shadow: 0 10px 0 rgba(28,10,46,.5); font-family: var(--sans); }
+      .x-card label { display: block; margin: 0 0 14px; font: 600 14px var(--sans); color: #f0e6ff; }
+      .x-field { display: flex; gap: 8px; margin-top: 6px; }
+      .x-field input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 14px; border-radius: 14px; border: 2px solid rgba(255,255,255,.3); background: rgba(255,255,255,.1); color: #fff; font: 400 16px var(--sans); }
+      .x-field input:focus { outline: none; border-color: #ff8fd0; }
+      .x-eye { flex: none; width: 48px; min-height: 48px; border-radius: 14px; border: 2px solid rgba(255,255,255,.3); background: #3d2a58; color: #fff; font-size: 20px; cursor: pointer; }
+      .x-eye[aria-pressed=true] { background: #5a4478; }
+      .x-go { width: 100%; min-height: 60px; margin-top: 4px; border-radius: 18px; border: 3px solid #fff; background-color: #ffc61a; background-image: linear-gradient(#ffe86b, #ffb400); color: #1c0a2e; font: 800 20px/1.1 "Baloo 2", var(--sans); cursor: pointer; box-shadow: 0 6px 0 #a86a00; }
+      .x-go:active { transform: translateY(3px); box-shadow: 0 3px 0 #a86a00; }
+      .x-go:disabled { opacity: .7; cursor: wait; }
+      .x-entry__status { min-height: 20px; margin: 12px 0 0; text-align: center; font: 600 14px/1.35 var(--sans); color: #e8def5; }
+      .x-entry__status.is-err { color: #ff6b81; }
+      .x-entry__status.is-ok { color: #6dffa0; }
+      .x-test { width: 100%; min-height: 54px; margin-top: 18px; border-radius: 18px; border: 3px solid #fff; background: #3a2350; color: #fff; font: 800 18px "Baloo 2", var(--sans); cursor: pointer; }
+      .x-test:hover { background: #4d3168; }
+      .x-alt { min-height: 44px; margin-top: 8px; padding: 0 10px; border: 0; background: none; color: #8fe1ff; font: 600 14px var(--sans); text-decoration: underline; cursor: pointer; }
+      .x-entry__note { margin: 6px 0 0; font: 400 12px/1.4 var(--sans); color: #cbbde0; }
+    </style>
+  </head>
+  <body class="is-entry">
+    <div class="page x-game" id="top">
+      <div class="x-viewport">
+        <div class="x-stage" id="stage">
+          <div class="x-shaker" id="shaker">
+            <div class="x-half x-half--g" id="halfG"><div class="x-stripes"></div></div>
+            <div class="x-half x-half--b" id="halfB"><div class="x-stripes"></div></div>
+            <div class="x-line" id="line"></div>
+            <div class="x-fighters" id="fighters">
+              <div class="x-shadow"></div>
+              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Menina empurrando" /></div>
+              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Menino empurrando" /></div>
+            </div>
+
+            <div class="x-live x-out"><i></i>AO VIVO</div>
+            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>MENINAS</span></div>
+            <div class="x-tag x-tag--b x-out"><span>MENINOS</span><b id="scoreB">0</b></div>
+            <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
+            <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
+
+            <div class="x-legend" id="legend">
+              <p><span class="e">🌹</span><span id="lg1"></span></p>
+              <p><span class="e">🎵</span><span id="lg2"></span></p>
+              <p><span class="e">💖</span><span id="lg3"></span></p>
+              <p><span class="e">⭐</span><span id="lg4"></span></p>
+            </div>
+
+            <div class="x-cta x-out">Comente <em class="g">G</em> ou <em class="b">B</em> para escolher seu time!</div>
+            <div class="x-fx" id="fx"></div>
+            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">MENINAS VENCERAM!</span><small>Nova rodada em instantes…</small></div></div>
+          </div>
+        </div>
+      </div>
+      <button class="x-gear" id="gear" type="button" aria-label="Abrir configurações">⚙</button>
+      <span class="x-dot" id="connDot" title="Desconectado"></span>
+
+      <aside class="x-panel" id="panel" aria-label="Configurações">
+        <div class="x-panelhead">
+          <h2>Configurações</h2>
+          <button class="x-close" id="closePanel" type="button" aria-label="Fechar">✕</button>
+        </div>
+
+        <h3>Live (Euler Stream)</h3>
+        <div class="x-status" id="euStatus"><i></i><span id="euStatusText">Não conectado</span></div>
+        <button class="x-btn" id="reopenEntry" type="button" style="width:100%">Trocar conta / reconectar</button>
+
+        <h3 id="tfSec">TikFinity</h3>
+        <div class="x-status" id="status"><i></i><span id="statusText">Desconectado</span></div>
+        <button class="x-btn" id="connectBtn" type="button" style="width:100%">Conectar ao TikFinity</button>
+        <label class="x-check"><input type="checkbox" id="autoRe" checked /> Reconectar automaticamente (a cada 3 s)</label>
+        <label>Endereço WebSocket <input type="text" id="wsUrl" value="ws://localhost:21213/" /></label>
+
+        <h3>Modo teste</h3>
+        <div class="x-row">
+          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="1">1 · Empurrão MENINAS</button>
+          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="2">2 · Empurrão MENINOS</button>
+          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="3">3 · SUPER MENINAS</button>
+          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="4">4 · SUPER MENINOS</button>
+        </div>
+        <div class="x-row" style="margin-top:10px">
+          <button class="x-btn x-btn--ghost" type="button" data-test="g">G · Comentário</button>
+          <button class="x-btn x-btn--ghost" type="button" data-test="b">B · Comentário</button>
+        </div>
+        <label class="x-check"><input type="checkbox" id="demo" /> Demo automático (espectadores simulados)</label>
+        <p class="x-hint">Atalhos: 1, 2, 3, 4, G, B · S abre/fecha este painel.</p>
+
+        <h3>Som</h3>
+        <label>Volume geral <input type="range" id="vol" min="0" max="100" value="70" /></label>
+        <label class="x-check"><input type="checkbox" id="sfxOn" checked /> Efeitos</label>
+        <label class="x-check"><input type="checkbox" id="musicOn" /> Música de fundo</label>
+
+        <h3>Depuração</h3>
+        <label class="x-check"><input type="checkbox" id="logOn" /> Log de eventos (últimos 20)</label>
+        <div class="x-log" id="log" hidden aria-live="off"><p>Nenhum evento ainda.</p></div>
+
+        <h3>Presentes</h3>
+        <label>MENINAS normal (nomes ou IDs) <input type="text" id="gNormal" value="Rose, Rosa, 5655" /></label>
+        <label>MENINOS normal (nomes ou IDs) <input type="text" id="bNormal" value="TikTok, 5269" /></label>
+        <label>MENINAS super <input type="text" id="gSuper" value="Perfume, Friendship Necklace, Doughnut" /></label>
+        <label>MENINOS super <input type="text" id="bSuper" value="Hand Hearts, Finger Heart, Cap" /></label>
+        <label>Moedas mínimas para super <input type="number" id="superMin" value="10" min="0" /></label>
+
+        <h3>Força dos empurrões</h3>
+        <div class="x-row">
+          <label>Normal <input type="number" id="stNormal" value="1.5" step="0.1" min="0" /></label>
+          <label>Super <input type="number" id="stSuper" value="12" step="0.5" min="0" /></label>
+          <label>Curtida <input type="number" id="stLike" value="0.3" step="0.1" min="0" /></label>
+          <label>Comentário <input type="number" id="stChat" value="0.5" step="0.1" min="0" /></label>
+        </div>
+        <label class="x-check"><input type="checkbox" id="likesOn" checked /> Curtidas empurram pelo time do espectador</label>
+
+        <h3>Legenda na tela</h3>
+        <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa → MENINAS +1" /></label>
+        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok → MENINOS +1" /></label>
+        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER G (presente 10 moedas) → MENINAS +10" /></label>
+        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="SUPER B (presente 10 moedas) → MENINOS +10" /></label>
+
+        <h3>Placar</h3>
+        <button class="x-btn x-btn--ghost" id="resetBtn" type="button" style="width:100%">Zerar placar</button>
+        <p class="x-hint">As configurações ficam só na memória; ao recarregar a página voltam ao padrão.</p>
+
+        <h3>Como usar</h3>
+        <ol>
+          <li>Instale o TikFinity (<a href="https://tikfinity.zerody.one" target="_blank" rel="noopener">tikfinity.zerody.one</a>) e conecte sua conta TikTok.</li>
+          <li>Abra este jogo no navegador do PC e clique em <b>Conectar ao TikFinity</b>.</li>
+          <li>No TikTok LIVE Studio ou OBS, capture a janela do navegador.</li>
+          <li>Inicie a LIVE.</li>
+        </ol>
+      </aside>
+
+      <div class="x-toast" id="toast" role="status" hidden></div>
+
+      <div class="x-entry" id="entry" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
+        <div class="x-entry__inner">
+          <h1 id="entryTitle"><span class="x-em">💖</span> <span class="x-grad">MENINAS vs MENINOS</span> <span class="x-em">💙</span></h1>
+          <p class="x-entry__sub">Dois times, uma linha. O chat escolhe com G ou B; os presentes empurram.</p>
+          <form class="x-card" id="entryForm" autocomplete="off">
+            <label>Seu @ do TikTok
+              <span class="x-field"><input type="text" id="euUser" placeholder="seu_usuario" autocapitalize="off" spellcheck="false" /></span>
+            </label>
+            <label>Chave da API do Euler Stream
+              <span class="x-field"><input type="password" id="euKey" placeholder="euler_..." autocapitalize="off" spellcheck="false" /><button class="x-eye" id="eye" type="button" aria-label="Mostrar chave" aria-pressed="false">👁</button></span>
+            </label>
+            <button class="x-go" id="euGo" type="submit">🔗 Conectar à live e começar</button>
+            <p class="x-entry__status" id="entryStatus" role="status"></p>
+          </form>
+          <button class="x-test" id="justTest" type="button">▶ Só testar (sem live)</button>
+          <button class="x-alt" id="useTf" type="button">Usar TikFinity em vez disso</button>
+          <p class="x-entry__note">Sua chave fica só neste navegador e não é salva.</p>
+        </div>
+      </div>
+    </div>
+    <script src="hark.js"></script>
+    <script>
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var stage = $("stage"), shaker = $("shaker"), fx = $("fx");
+        var S = { pos: 50, g: 0, b: 0, locked: false, users: {} };
+        var queue = [], qTimer = null;
+
+        function fit() {
+          var s = Math.min(innerWidth / 1080, innerHeight / 1920);
+          stage.style.transform = "translate(-50%,-50%) scale(" + s + ")";
+        }
+        addEventListener("resize", fit); fit();
+
+        function num(id, d) { var v = parseFloat($(id).value); return isFinite(v) ? v : d; }
+        function list(id) { return $(id).value.split(",").map(function (s) { return s.trim().toLowerCase(); }).filter(Boolean); }
+
+        function render() {
+          var p = S.pos;
+          $("halfG").style.width = p + "%";
+          $("halfB").style.left = p + "%";
+          $("line").style.left = p + "%";
+          $("fighters").style.left = p + "%";
+        }
+
+        function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+        function rand(a, b) { return a + Math.random() * (b - a); }
+        function particles(team, n, big) {
+          var cx = S.pos * 10.8, cy = 1320;
+          var set = team === "G" ? ["💖", "💗", "💕", "❤️"] : ["⭐", "🌟", "✨", "💫"];
+          for (var i = 0; i < n; i++) {
+            var e = document.createElement("span");
+            e.className = "x-p";
+            e.textContent = set[i % set.length];
+            var ang = rand(-Math.PI, 0), dist = rand(200, big ? 700 : 380);
+            var dir = team === "G" ? -1 : 1;
+            e.style.left = cx + "px"; e.style.top = cy + "px";
+            e.style.setProperty("--x", (Math.cos(ang) * dist * 0.8 + dir * rand(0, 160)) + "px");
+            e.style.setProperty("--y", (Math.sin(ang) * dist) + "px");
+            e.style.setProperty("--r", rand(-90, 90) + "deg");
+            e.style.setProperty("--s", rand(0.8, big ? 1.8 : 1.2));
+            e.style.setProperty("--d", rand(0.7, 1.3) + "s");
+            fx.appendChild(e);
+            setTimeout(e.remove.bind(e), 1400);
+          }
+        }
+        function floatText(team, txt) {
+          var e = document.createElement("span");
+          e.className = "x-float x-out";
+          e.textContent = txt;
+          e.style.left = (team === "G" ? Math.max(12, S.pos - 14) : Math.min(88, S.pos + 14)) * 10.8 + "px";
+          e.style.top = "820px";
+          e.style.color = team === "G" ? "#ffd1ea" : "#d4f3ff";
+          fx.appendChild(e);
+          setTimeout(e.remove.bind(e), 1000);
+        }
+        function confetti(team, n) {
+          var cols = team === "G" ? ["#ff3fa4", "#ff8fd0", "#ffffff", "#ffd1ea", "#c50c78"] : team === "B" ? ["#22b8ff", "#8fe1ff", "#ffffff", "#d4f3ff", "#0b78c4"] : ["#ff3fa4", "#22b8ff", "#ffe14d", "#fff"];
+          for (var i = 0; i < n; i++) {
+            var e = document.createElement("span");
+            e.className = "x-conf";
+            e.style.left = rand(0, 1080) + "px";
+            e.style.background = cols[i % cols.length];
+            e.style.setProperty("--x", rand(-200, 200) + "px");
+            e.style.setProperty("--r", rand(360, 1440) + "deg");
+            e.style.setProperty("--d", rand(2.2, 4) + "s");
+            e.style.animationDelay = rand(0, 1.2) + "s";
+            fx.appendChild(e);
+            setTimeout(e.remove.bind(e), 5400);
+          }
+        }
+        function fireworks() {
+          [["G", 270], ["B", 810]].forEach(function (s, k) {
+            for (var burst = 0; burst < 2; burst++) {
+              setTimeout(function () {
+                var cx = s[1] + rand(-120, 120), cy = rand(650, 1000);
+                var cols = ["#ffe14d", "#ffffff", s[0] === "G" ? "#ff3fa4" : "#22b8ff"];
+                for (var i = 0; i < 22; i++) {
+                  var e = document.createElement("span"), a = (i / 22) * Math.PI * 2, d = rand(160, 260);
+                  e.className = "x-p";
+                  e.style.cssText = "width:16px;height:16px;border-radius:50%;font-size:0;left:" + cx + "px;top:" + cy + "px;background:" + cols[i % 3] + ";box-shadow:0 0 12px " + cols[i % 3];
+                  e.style.setProperty("--x", Math.cos(a) * d + "px");
+                  e.style.setProperty("--y", Math.sin(a) * d + "px");
+                  e.style.setProperty("--r", "0deg");
+                  e.style.setProperty("--s", "1");
+                  e.style.setProperty("--d", "1s");
+                  fx.appendChild(e);
+                  setTimeout(e.remove.bind(e), 1100);
+                }
+              }, burst * 350 + k * 150);
+            }
+          });
+          floatText("G", "+1 seguidor!");
+          sndFirework();
+        }
+
+        function step(team, amount, kind) {
+          if (S.locked) return;
+          S.pos = Math.max(0, Math.min(100, S.pos + (team === "G" ? amount : -amount)));
+          render();
+          if (kind !== "soft") {
+            var me = team === "G" ? $("girl") : $("boy"), them = team === "G" ? $("boy") : $("girl");
+            restart(me, "is-shove");
+            them.classList.remove("is-hit"); void them.offsetWidth; them.classList.add("is-hit");
+            restart(shaker, kind === "super" ? "is-bigshake" : "is-shake");
+            if (kind === "normal") sndPush(team);
+            particles(team, kind === "super" ? 26 : 5, kind === "super");
+          } else {
+            particles(team, 2, false);
+          }
+          if (S.pos >= 100) win("G"); else if (S.pos <= 0) win("B");
+        }
+
+        function enqueue(team, total, kind, count) {
+          if (S.locked || total <= 0) return;
+          var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
+          for (var i = 0; i < n; i++) queue.push([team, each, kind]);
+          if (kind === "super") { floatText(team, "SUPER! 💥"); sndSuper(team); }
+          if (!qTimer) qTimer = setInterval(function () {
+            var t = queue.shift();
+            if (!t) { clearInterval(qTimer); qTimer = null; return; }
+            step(t[0], t[1], t[2]);
+          }, 90);
+        }
+
+        function win(team) {
+          S.locked = true; queue.length = 0;
+          if (team === "G") S.g++; else S.b++;
+          var sc = team === "G" ? $("scoreG") : $("scoreB");
+          sc.textContent = team === "G" ? S.g : S.b; restart(sc, "is-pop");
+          var bn = $("banner");
+          $("bannerText").textContent = team === "G" ? "MENINAS VENCERAM!" : "MENINOS VENCERAM!";
+          bn.className = "x-banner is-on " + (team === "G" ? "g" : "b");
+          confetti(team, 140);
+          restart(shaker, "is-bigshake");
+          sndWin();
+          setTimeout(function () {
+            bn.className = "x-banner";
+            S.pos = 50; render(); S.locked = false;
+          }, 4000);
+        }
+
+        function supporter(team, name, pic, count) {
+          var el = team === "G" ? $("supG") : $("supB");
+          var av = el.querySelector(".x-sup__av");
+          av.innerHTML = "";
+          if (pic) { var im = document.createElement("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = pic; av.appendChild(im); }
+          else av.textContent = team === "G" ? "💖" : "⭐";
+          el.querySelector(".x-sup__name").textContent = name || "Anônimo";
+          el.querySelector(".x-sup__n").textContent = "x" + (count || 1);
+          el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on");
+        }
+
+        // ---- event handlers ----
+        var G_WORDS = ["g", "girl", "menina", "meninas"], B_WORDS = ["b", "boy", "menino", "meninos"];
+        function onChat(d) {
+          var c = String(d.comment || "").trim().toLowerCase(), team = null;
+          if (G_WORDS.indexOf(c) > -1) team = "G"; else if (B_WORDS.indexOf(c) > -1) team = "B";
+          if (!team) return;
+          if (!d.uniqueId || S.users[d.uniqueId] !== team) sndJoin(team);
+          if (d.uniqueId) S.users[d.uniqueId] = team;
+          enqueue(team, num("stChat", 0.5), "soft", 1);
+        }
+        function classify(d) {
+          var name = String(d.giftName || "").trim().toLowerCase(), id = String(d.giftId || "");
+          var has = function (arr) { return arr.indexOf(name) > -1 || (id && arr.indexOf(id) > -1); };
+          var dia = Number(d.diamondCount) || 0, min = num("superMin", 10);
+          if (dia >= min && has(list("gSuper"))) return ["G", "super"];
+          if (dia >= min && has(list("bSuper"))) return ["B", "super"];
+          if (has(list("gNormal"))) return ["G", "normal"];
+          if (has(list("bNormal"))) return ["B", "normal"];
+          return null;
+        }
+        function onGift(d) {
+          if (Number(d.giftType) === 1 && !d.repeatEnd) return;
+          var c = classify(d); if (!c) return;
+          var n = Math.max(1, Number(d.repeatCount) || 1);
+          var st = c[1] === "super" ? num("stSuper", 12) : num("stNormal", 1.5);
+          if (d.uniqueId) S.users[d.uniqueId] = c[0];
+          supporter(c[0], d.nickname || d.uniqueId, d.profilePictureUrl, n);
+          enqueue(c[0], st * n, c[1], n);
+        }
+        function onLike(d) {
+          if (!$("likesOn").checked) return;
+          var team = S.users[d.uniqueId]; if (!team) return;
+          var n = Math.max(1, Number(d.likeCount) || 1);
+          enqueue(team, num("stLike", 0.3) * n, "soft", Math.min(n, 5));
+        }
+        function handle(msg) {
+          var d = msg.data || {};
+          if (msg.event === "chat") onChat(d);
+          else if (msg.event === "gift") onGift(d);
+          else if (msg.event === "like") onLike(d);
+          else if (msg.event === "follow") fireworks();
+        }
+
+        // ---- websocket ----
+        var ws = null, wantConn = false, reTimer = null, tfOn = false;
+        function updateDot() {
+          var on = tfOn || eu.on;
+          $("connDot").classList.toggle("is-on", on);
+          $("connDot").title = eu.on ? "Conectado à live de @" + eu.user : tfOn ? "Conectado ao TikFinity" : "Desconectado";
+        }
+        function setStatus(on, txt) {
+          tfOn = on;
+          $("status").classList.toggle("is-on", on);
+          $("statusText").textContent = txt;
+          $("connectBtn").textContent = wantConn ? "Desconectar" : "Conectar ao TikFinity";
+          updateDot();
+        }
+        function connect() {
+          clearTimeout(reTimer);
+          try { ws = new WebSocket($("wsUrl").value.trim() || "ws://localhost:21213/"); }
+          catch (e) { setStatus(false, "Endereço inválido"); return; }
+          setStatus(false, "Conectando…");
+          ws.onopen = function () { setStatus(true, "Conectado ao TikFinity"); };
+          ws.onmessage = function (ev) { try { var m = JSON.parse(ev.data); logEvent("TF", String(m.event || "?"), m.data && (m.data.uniqueId ? "@" + m.data.uniqueId : "")); handle(m); } catch (e) {} };
+          ws.onclose = function () {
+            ws = null;
+            if (wantConn && $("autoRe").checked) { setStatus(false, "Desconectado · tentando de novo em 3 s"); reTimer = setTimeout(connect, 3000); }
+            else { wantConn = false; setStatus(false, "Desconectado"); }
+          };
+        }
+        $("connectBtn").addEventListener("click", function () {
+          if (wantConn) { wantConn = false; clearTimeout(reTimer); if (ws) ws.close(); setStatus(false, "Desconectado"); }
+          else { wantConn = true; connect(); }
+        });
+
+        // ---- tests & demo ----
+        var NAMES = ["ana_bela", "lucas.gamer", "Mari🌸", "joaozinho", "bia_lima", "Pedro_BR", "Duda", "rafa.s", "Lari✨", "gui_top"];
+        function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+        function test(k) {
+          var who = pick(NAMES);
+          if (k === "1") onGift({ giftName: "Rosa", giftId: 5655, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
+          else if (k === "2") onGift({ giftName: "TikTok", giftId: 5269, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
+          else if (k === "3") onGift({ giftName: list("gSuper")[0] || "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
+          else if (k === "4") onGift({ giftName: list("bSuper")[0] || "Hand Hearts", repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who });
+          else if (k === "g" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who });
+        }
+        document.querySelectorAll("[data-test]").forEach(function (b) { b.addEventListener("click", function () { test(b.getAttribute("data-test")); }); });
+
+        var demoTimer = null;
+        function demoTick() {
+          var r = Math.random(), who = pick(NAMES) + Math.floor(Math.random() * 90);
+          var team = Math.random() < 0.5 ? "G" : "B";
+          if (r < 0.3) onChat({ comment: team === "G" ? pick(G_WORDS) : pick(B_WORDS), uniqueId: who, nickname: who });
+          else if (r < 0.55) { var u = Object.keys(S.users); if (u.length) onLike({ uniqueId: pick(u), likeCount: 1 + Math.floor(Math.random() * 6) }); }
+          else if (r < 0.92) onGift({ giftName: team === "G" ? "Rosa" : "TikTok", giftId: team === "G" ? 5655 : 5269, giftType: 1, repeatEnd: true, repeatCount: 1 + Math.floor(Math.random() * (Math.random() < 0.2 ? 12 : 3)), diamondCount: 1, nickname: who, uniqueId: who });
+          else if (r < 0.98) onGift({ giftName: pick(list(team === "G" ? "gSuper" : "bSuper")) || "Cap", repeatCount: 1, diamondCount: 30, nickname: who, uniqueId: who });
+          else fireworks();
+          demoTimer = setTimeout(demoTick, rand(300, 1000));
+        }
+        $("demo").addEventListener("change", function () {
+          clearTimeout(demoTimer);
+          if (this.checked) demoTick();
+        });
+
+        // ---- panel ----
+        function togglePanel(open) {
+          var p = $("panel"), on = open === undefined ? !p.classList.contains("is-open") : open;
+          p.classList.toggle("is-open", on);
+        }
+        $("gear").addEventListener("click", function () { togglePanel(); });
+        $("closePanel").addEventListener("click", function () { togglePanel(false); });
+        $("resetBtn").addEventListener("click", function () {
+          S.g = 0; S.b = 0; $("scoreG").textContent = "0"; $("scoreB").textContent = "0";
+          queue.length = 0; S.pos = 50; render();
+        });
+        function syncLegend() { document.querySelectorAll(".x-lg").forEach(function (i) { $(i.getAttribute("data-lg")).textContent = i.value; }); }
+        document.querySelectorAll(".x-lg").forEach(function (i) { i.addEventListener("input", syncLegend); });
+        syncLegend();
+
+        document.addEventListener("keydown", function (e) {
+          var t = e.target.tagName;
+          if (t === "INPUT" || t === "TEXTAREA" || e.ctrlKey || e.metaKey || e.altKey) return;
+          if (!$("entry").hidden) return;
+          var k = e.key.toLowerCase();
+          if (k === "s") togglePanel();
+          else if (k === "escape") togglePanel(false);
+          else if (["1", "2", "3", "4", "g", "b"].indexOf(k) > -1) test(k);
+        });
+
+        // ---- sound (Web Audio, synthesized) ----
+        var A = { ctx: null, master: null, fx: null, mus: null, noise: null, musTimer: null, step: 0, next: 0 };
+        function audioInit() {
+          if (A.ctx) { if (A.ctx.state === "suspended") A.ctx.resume(); return; }
+          var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+          try { A.ctx = new C(); } catch (e) { return; }
+          var c = A.ctx;
+          A.master = c.createGain(); A.master.gain.value = $("vol").value / 100; A.master.connect(c.destination);
+          A.fx = c.createGain(); A.fx.gain.value = 0.8; A.fx.connect(A.master);
+          A.mus = c.createGain(); A.mus.gain.value = 0.35; A.mus.connect(A.master);
+          var len = c.sampleRate, buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+          A.noise = buf;
+          if ($("musicOn").checked) musicStart();
+        }
+        ["pointerdown", "keydown", "touchstart"].forEach(function (t) { document.addEventListener(t, audioInit, true); });
+        function sfxOk() { return A.ctx && A.ctx.state === "running" && $("sfxOn").checked; }
+        function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+        function tone(f0, f1, t, dur, type, vol, dest) {
+          var c = A.ctx, o = c.createOscillator(), g = c.createGain();
+          o.type = type || "sine"; o.frequency.setValueAtTime(f0, t);
+          if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+          env(g, t, vol, 0.005, dur); o.connect(g); g.connect(dest || A.fx);
+          o.start(t); o.stop(t + dur + 0.05);
+        }
+        function noise(t, dur, vol, ftype, f0, f1, q, dest, attack) {
+          var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+          s.buffer = A.noise; s.loop = true;
+          f.type = ftype; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t);
+          if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+          env(g, t, vol, attack || 0.005, dur);
+          s.connect(f); f.connect(g); g.connect(dest || A.fx);
+          s.start(t, Math.random() * 0.5); s.stop(t + (attack || 0) + dur + 0.05);
+        }
+        var lastPush = 0;
+        function sndPush(team) {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime; if (t - lastPush < 0.06) return; lastPush = t;
+          var v = rand(0.9, 1.12), base = team === "G" ? 1.25 : 1;
+          noise(t, 0.16, 0.22, "bandpass", 700 * base * v, 2400 * base * v, 1.2);
+          tone(150 * base * v, 50 * base, t, 0.16, "sine", 0.55);
+        }
+        function sndSuper(team) {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime, base = team === "G" ? 1.2 : 1;
+          tone(110 * base, 32, t, 0.9, "sine", 0.9);
+          tone(70 * base, 40, t, 0.6, "triangle", 0.4);
+          noise(t, 0.6, 0.5, "lowpass", 900, 120, 0.8);
+          var notes = team === "G" ? [1318, 1568, 1976, 2637, 3136] : [1046, 1318, 1568, 2093, 2637];
+          notes.forEach(function (f, i) { tone(f, f * 1.01, t + 0.12 + i * 0.06, 0.35, "triangle", 0.12); });
+          noise(t + 0.1, 0.5, 0.08, "highpass", 5000, 9000, 1);
+        }
+        function sndJoin(team) {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime, k = rand(0.97, 1.03);
+          tone(500 * k, 1100 * k, t, 0.07, "sine", 0.35);
+          var ch = team === "G" ? [1318, 1760] : [1046, 1568];
+          tone(ch[0] * k, 0, t + 0.05, 0.4, "sine", 0.16);
+          tone(ch[1] * k, 0, t + 0.11, 0.5, "sine", 0.13);
+        }
+        function sndWin() {
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime;
+          noise(t, 2.2, 0.32, "bandpass", 1100, 900, 0.6, null, 0.35);
+          noise(t + 0.1, 1.8, 0.18, "bandpass", 2600, 2000, 0.9, null, 0.3);
+          for (var i = 0; i < 8; i++) noise(t + rand(0.2, 1.6), 0.08, 0.12, "bandpass", rand(1500, 3000), 0, 2);
+          [523, 659, 784, 1046].forEach(function (f, i) {
+            var last = i === 3, d = last ? 0.7 : 0.14;
+            tone(f, 0, t + i * 0.13, d, "square", 0.09);
+            tone(f / 2, 0, t + i * 0.13, d, "triangle", 0.14);
+          });
+          tone(1318, 0, t + 0.39, 0.7, "triangle", 0.08);
+        }
+        function sndFirework() {
+          if (!sfxOk()) return;
+          var t0 = A.ctx.currentTime;
+          for (var b = 0; b < 2; b++) {
+            var t = t0 + b * 0.35;
+            tone(380, 1500, t, 0.28, "sine", 0.06);
+            noise(t + 0.3, 0.25, 0.3, "lowpass", 1200, 200, 0.7);
+            for (var i = 0; i < 18; i++) noise(t + 0.32 + rand(0, 0.7), 0.025, rand(0.08, 0.2), "highpass", rand(2500, 6000), 0, 1);
+          }
+        }
+        // light drum loop: 16 steps at 104 BPM
+        var KICK = [1,0,0,0, 0,0,0,0, 1,0,1,0, 0,0,0,0], SNARE = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1], HAT = [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0];
+        function musicTick() {
+          if (!A.ctx) return;
+          var spb = 60 / 104 / 4;
+          while (A.next < A.ctx.currentTime + 0.15) {
+            var s = A.step % 16, t = A.next;
+            if (KICK[s]) tone(140, 45, t, 0.16, "sine", 0.7, A.mus);
+            if (SNARE[s]) { noise(t, 0.12, 0.35, "highpass", 1500, 0, 0.7, A.mus); tone(210, 160, t, 0.08, "triangle", 0.18, A.mus); }
+            if (HAT[s]) noise(t, 0.035, s % 4 === 0 ? 0.12 : 0.07, "highpass", 7500, 0, 1, A.mus);
+            A.step++; A.next += spb;
+          }
+        }
+        function musicStart() {
+          if (!A.ctx || A.musTimer) return;
+          A.step = 0; A.next = A.ctx.currentTime + 0.05;
+          A.musTimer = setInterval(musicTick, 40);
+        }
+        function musicStop() { clearInterval(A.musTimer); A.musTimer = null; }
+        $("vol").addEventListener("input", function () { if (A.master) A.master.gain.value = this.value / 100; });
+        $("musicOn").addEventListener("change", function () { audioInit(); if (this.checked) musicStart(); else musicStop(); });
+
+        // ---- event log ----
+        var LOG = [];
+        function logEvent(src, type, summary) {
+          var d = new Date(), hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
+          LOG.push(hh + " · " + src + " · " + type + (summary ? " · " + summary : ""));
+          if (LOG.length > 20) LOG.shift();
+          if ($("logOn").checked) renderLog();
+        }
+        function renderLog() {
+          var box = $("log"); box.innerHTML = "";
+          if (!LOG.length) { var e = document.createElement("p"); e.textContent = "Nenhum evento ainda."; box.appendChild(e); return; }
+          LOG.forEach(function (l) { var p = document.createElement("p"); p.textContent = l; p.title = l; box.appendChild(p); });
+          box.scrollTop = box.scrollHeight;
+        }
+        $("logOn").addEventListener("change", function () { $("log").hidden = !this.checked; if (this.checked) renderLog(); });
+
+        // ---- Euler Stream ----
+        var eu = { ws: null, on: false, want: false, user: "", key: "", timer: null };
+        var started = false;
+        function get(o, path) { for (var i = 0; i < path.length; i++) { if (o == null) return undefined; o = o[path[i]]; } return o; }
+        function entryStatus(txt, kind) {
+          var el = $("entryStatus"); el.textContent = txt || "";
+          el.classList.toggle("is-err", kind === "err"); el.classList.toggle("is-ok", kind === "ok");
+        }
+        function euPanel(on, txt) { $("euStatus").classList.toggle("is-on", on); $("euStatusText").textContent = txt; }
+        function toast(txt) { var t = $("toast"); if (txt) { t.textContent = txt; t.hidden = false; } else t.hidden = true; }
+        function closeKind(ev) {
+          var code = ev.code, r = String(ev.reason || "").toLowerCase();
+          if ((code >= 4404 && code <= 4406) || /live|offline|not.?found/.test(r)) return ["live", "Você não está ao vivo agora"];
+          if (code === 4401 || code === 4403 || /key|auth|forbidden/.test(r)) return ["key", "Chave inválida"];
+          return ["fail", "Falha na conexão"];
+        }
+        function euConnect() {
+          clearTimeout(eu.timer);
+          if (eu.ws) { eu.ws.onclose = null; try { eu.ws.close(); } catch (e) {} eu.ws = null; }
+          var sock;
+          try { sock = new WebSocket("wss://ws.eulerstream.com?uniqueId=" + encodeURIComponent(eu.user) + "&apiKey=" + encodeURIComponent(eu.key)); }
+          catch (e) { entryStatus("Falha na conexão", "err"); $("euGo").disabled = false; return; }
+          sock.binaryType = "arraybuffer";
+          eu.ws = sock;
+          euPanel(false, "Conectando…");
+          sock.onopen = function () {
+            eu.on = true; $("euGo").disabled = false;
+            var msg = "Conectado à live de @" + eu.user + " ✅";
+            entryStatus(msg, "ok"); euPanel(true, msg); toast(""); updateDot();
+            logEvent("EU", "open", "@" + eu.user);
+            closeEntry();
+          };
+          sock.onmessage = euMessage;
+          sock.onerror = function () { logEvent("EU", "erro", "WebSocket"); };
+          sock.onclose = function (ev) {
+            var wasOn = eu.on; eu.ws = null; eu.on = false; updateDot(); $("euGo").disabled = false;
+            var k = closeKind(ev);
+            logEvent("EU", "close", ev.code + (ev.reason ? " " + ev.reason : ""));
+            entryStatus(k[1], "err");
+            if (started && eu.want && k[0] !== "key") {
+              euPanel(false, k[1] + " · tentando de novo em 5 s");
+              toast((wasOn ? "Live desconectada" : k[1]) + " · tentando de novo…");
+              eu.timer = setTimeout(euConnect, 5000);
+            } else {
+              euPanel(false, k[1]);
+              if (started) toast(k[1] + " · abra ⚙ para reconectar");
+              if (!started) eu.want = false;
+            }
+          };
+        }
+        function euMessage(ev) {
+          if (typeof ev.data === "string") {
+            var j; try { j = JSON.parse(ev.data); } catch (e) { logEvent("EU", "texto inválido", ev.data.slice(0, 40)); return; }
+            euDispatch(j);
+          } else decodeBinary(ev.data);
+        }
+        function euDispatch(j) {
+          if (!j || typeof j !== "object") return;
+          if (Array.isArray(j)) { j.forEach(euDispatch); return; }
+          if (Array.isArray(j.messages)) { j.messages.forEach(euDispatch); return; }
+          if (j.data && Array.isArray(j.data.messages)) { j.data.messages.forEach(euDispatch); return; }
+          try { euEvent(j); } catch (e) { console.warn("Evento ignorado", e, j); }
+        }
+        function euEvent(e) {
+          var type = String(e.type || e.event || e.method || e.messageType || "").toLowerCase();
+          var body = e.data && typeof e.data === "object" ? e.data : e;
+          var u = body.user || body;
+          var uid = u.uniqueId || u.unique_id || u.displayId;
+          var base = {
+            uniqueId: uid, nickname: u.nickname || uid,
+            profilePictureUrl: u.profilePictureUrl || get(u, ["profilePicture", "url", 0]) || get(u, ["profilePicture", "urls", 0]) || get(u, ["avatarThumb", "urlList", 0]) || get(u, ["avatarThumb", "url_list", 0])
+          };
+          var who = uid ? "@" + uid : "";
+          if (type.indexOf("chat") > -1) {
+            base.comment = body.comment || body.content || "";
+            logEvent("EU", "chat", who + ": " + String(base.comment).slice(0, 40));
+            onChat(base);
+          } else if (type.indexOf("gift") > -1) {
+            base.giftName = body.giftName || get(body, ["giftDetails", "giftName"]) || get(body, ["gift", "name"]);
+            base.giftId = body.giftId || get(body, ["gift", "id"]);
+            base.repeatCount = body.repeatCount || body.repeat_count || 1;
+            base.repeatEnd = body.repeatEnd !== undefined && body.repeatEnd !== null ? body.repeatEnd : body.repeat_end;
+            base.giftType = body.giftType || get(body, ["giftDetails", "giftType"]) || get(body, ["gift", "type"]);
+            base.diamondCount = body.diamondCount || get(body, ["giftDetails", "diamondCount"]) || get(body, ["gift", "diamondCount"]);
+            logEvent("EU", "gift", who + " " + (base.giftName || base.giftId || "?") + " x" + base.repeatCount + (base.repeatEnd ? " (fim)" : ""));
+            onGift(base);
+          } else if (type.indexOf("like") > -1) {
+            base.likeCount = body.likeCount || body.count || 1;
+            logEvent("EU", "like", who + " x" + base.likeCount);
+            onLike(base);
+          } else if (type.indexOf("follow") > -1 || type.indexOf("social") > -1) {
+            var label = String(body.displayType || get(body, ["common", "displayText", "key"]) || "").toLowerCase();
+            if (type.indexOf("follow") === -1 && label && label.indexOf("follow") === -1) { logEvent("EU", "social", who + " " + label); return; }
+            logEvent("EU", "follow", who);
+            fireworks();
+          } else {
+            logEvent("EU", type || "desconhecido", who);
+          }
+        }
+        var decoder = null;
+        function getDecoder() {
+          if (decoder) return decoder;
+          decoder = import("https://esm.sh/@eulerstream/euler-websocket-sdk").then(function (m) {
+            var d = m.default || {};
+            var fn = m.decode || m.decodeMessage || m.decodeWebSocketMessage || m.deserializeMessage || m.deserializeWebSocketMessage || d.decode || d.decodeMessage || d.deserializeMessage;
+            if (typeof fn !== "function") { console.warn("Euler SDK sem função de decode; frames binários ignorados.", Object.keys(m)); logEvent("EU", "binário", "sem decoder, ignorado"); return null; }
+            return fn;
+          }).catch(function (err) { console.warn("Falha ao carregar decoder do Euler SDK; frames binários ignorados.", err); logEvent("EU", "binário", "decoder indisponível, ignorado"); return null; });
+          return decoder;
+        }
+        function decodeBinary(buf) {
+          getDecoder().then(function (fn) {
+            if (!fn) return;
+            try { Promise.resolve(fn(new Uint8Array(buf))).then(euDispatch, function (e) { console.warn("Decode falhou", e); }); }
+            catch (e) { console.warn("Decode falhou", e); }
+          });
+        }
+
+        // ---- entry screen ----
+        function closeEntry() {
+          $("entry").hidden = true; document.body.classList.remove("is-entry"); started = true;
+        }
+        function openEntry() {
+          togglePanel(false);
+          $("entry").hidden = false; document.body.classList.add("is-entry");
+          $("euUser").value = eu.user; $("euUser").focus();
+        }
+        $("euUser").addEventListener("input", function () { var v = this.value.replace(/^\s*@+/, ""); if (v !== this.value) this.value = v; });
+        $("eye").addEventListener("click", function () {
+          var k = $("euKey"), show = k.type === "password";
+          k.type = show ? "text" : "password";
+          this.setAttribute("aria-pressed", show); this.setAttribute("aria-label", show ? "Ocultar chave" : "Mostrar chave");
+        });
+        $("entryForm").addEventListener("submit", function (e) {
+          e.preventDefault(); audioInit();
+          var user = $("euUser").value.trim().replace(/^@+/, ""), key = $("euKey").value.trim();
+          if (!user || !key) { entryStatus("Preencha seu @ e a chave da API.", "err"); return; }
+          eu.user = user; eu.key = key; eu.want = true;
+          $("euGo").disabled = true; entryStatus("Conectando…");
+          euConnect();
+        });
+        $("justTest").addEventListener("click", function () {
+          audioInit(); closeEntry();
+          var d = $("demo"); if (!d.checked) { d.checked = true; d.dispatchEvent(new Event("change")); }
+        });
+        $("useTf").addEventListener("click", function () {
+          audioInit(); closeEntry(); togglePanel(true);
+          setTimeout(function () { $("tfSec").scrollIntoView({ block: "start" }); $("connectBtn").focus({ preventScroll: true }); }, 320);
+        });
+        $("reopenEntry").addEventListener("click", openEntry);
+
+        render();
+        setStatus(false, "Desconectado");
+      })();
+    </script>
+  </body>
+</html>
