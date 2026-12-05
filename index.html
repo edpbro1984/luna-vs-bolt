@@ -593,6 +593,7 @@
           if (d.uniqueId) S.users[d.uniqueId] = c[0];
           supporter(c[0], d.nickname || d.uniqueId, d.profilePictureUrl, n);
           donor(c[0], d, n, c[1] === "super");
+          sndVoice(c[0]);
           enqueue(c[0], st * n, c[1], n);
         }
         function onShare(d) {
@@ -731,6 +732,19 @@
           for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
           A.noise = buf;
           if ($("musicOn").checked) musicStart();
+          A.voice = {};
+          [["G", "girls.m4a"], ["B", "boys.m4a"]].forEach(function (v) {
+            fetch(v[1]).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
+              return new Promise(function (ok, no) { c.decodeAudioData(ab, ok, no); });
+            }).then(function (b) { A.voice[v[0]] = b; }).catch(function () {});
+          });
+        }
+        var lastVoice = { G: 0, B: 0 };
+        function sndVoice(team) {
+          if (!sfxOk() || !A.voice || !A.voice[team]) return;
+          var t = A.ctx.currentTime; if (t - lastVoice[team] < A.voice[team].duration + 0.4) return; lastVoice[team] = t;
+          var src = A.ctx.createBufferSource(), g = A.ctx.createGain();
+          src.buffer = A.voice[team]; g.gain.value = 1.4; src.connect(g); g.connect(A.master); src.start(t + 0.05);
         }
         ["pointerdown", "keydown", "touchstart"].forEach(function (t) { document.addEventListener(t, audioInit, true); });
         function sfxOk() { return A.ctx && A.ctx.state === "running" && $("sfxOn").checked; }
