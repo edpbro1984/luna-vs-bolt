@@ -305,6 +305,7 @@
         <h3>Live (Euler Stream)</h3>
         <div class="x-status" id="euStatus"><i></i><span id="euStatusText">Não conectado</span></div>
         <button class="x-btn" id="reopenEntry" type="button" style="width:100%">Trocar conta / reconectar</button>
+        <button class="x-btn" id="quitGame" type="button" style="width:100%;margin-top:10px;background:#ff1f3d;color:#fff">Sair do jogo</button>
 
         <h3 id="tfSec">TikFinity</h3>
         <div class="x-status" id="status"><i></i><span id="statusText">Desconectado</span></div>
@@ -1239,6 +1240,11 @@
           $("entry").hidden = true; document.body.classList.remove("is-entry"); started = true;
           goFull(); wakeUI(); keepAwake();
         }
+        document.getElementById("quitGame").addEventListener("click", function () {
+          if (!confirm("Sair do jogo?")) return;
+          try { window.close(); } catch (e) {}
+          setTimeout(function () { try { location.replace("about:blank"); } catch (e) {} }, 300);
+        });
         function openEntry() {
           togglePanel(false);
           $("entry").hidden = false; document.body.classList.add("is-entry");
