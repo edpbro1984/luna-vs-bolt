@@ -272,6 +272,7 @@
           <button class="x-btn x-btn--ghost" type="button" data-test="g">G · Comentário</button>
           <button class="x-btn x-btn--ghost" type="button" data-test="b">B · Comentário</button>
         </div>
+        <label class="x-check"><input type="checkbox" id="botsOn" checked /> Bots jogam quando não tem ninguém</label>
         <label class="x-check"><input type="checkbox" id="demo" /> Demo automático (espectadores simulados)</label>
         <p class="x-hint">Atalhos: 1, 2, 3, 4, G, B · S abre/fecha este painel.</p>
 
@@ -586,6 +587,7 @@
         // ---- event handlers ----
         var G_WORDS = ["g", "girl", "menina", "meninas"], B_WORDS = ["b", "boy", "menino", "meninos"];
         function onChat(d) {
+          lastReal = performance.now();
           var c = String(d.comment || "").trim().toLowerCase().replace(/[!.?,\s]+$/g, "").replace(/^[#@]/, ""), team = null;
           if (G_WORDS.indexOf(c) > -1) team = "G"; else if (B_WORDS.indexOf(c) > -1) team = "B";
           if (!team) return;
@@ -638,6 +640,7 @@
           enqueue(team, st * n, kind, n);
         }
         function onGift(d) {
+          lastReal = performance.now();
           if (Number(d.giftType) === 1 && !d.repeatEnd) return;
           var n = Math.max(1, Number(d.repeatCount) || 1);
           var c = classify(d);
@@ -659,6 +662,7 @@
           if (fxRoom(1)) { fx.appendChild(e); setTimeout(e.remove.bind(e), 1000); }
         }
         function onShare(d) {
+          lastReal = performance.now();
           var team = d.uniqueId && S.users[d.uniqueId];
           if (!team) return;
           floatText(team, "📣 compartilhou!");
@@ -673,6 +677,7 @@
           fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
         }
         function onLike(d) {
+          lastReal = performance.now();
           if (!$("likesOn").checked) return;
           var team = S.users[d.uniqueId]; if (!team) return;
           var n = Math.max(1, Number(d.likeCount) || 1);
@@ -680,6 +685,7 @@
         }
         function handle(msg) {
           var d = msg.data || {};
+          if (msg.event === "chat" || msg.event === "gift" || msg.event === "like" || msg.event === "share") lastReal = performance.now();
           if (msg.event === "chat") onChat(d);
           else if (msg.event === "gift") onGift(d);
           else if (msg.event === "like") onLike(d);
@@ -724,7 +730,7 @@
         var NAMES = ["ana_bela", "lucas.gamer", "Mari🌸", "joaozinho", "bia_lima", "Pedro_BR", "Duda", "rafa.s", "Lari✨", "gui_top"];
         function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
         function test(k) {
-          var who = pick(NAMES);
+          var who = pick(NAMES); lastReal = performance.now();
           if (k === "1") onGift({ giftName: "Rosa", giftId: 5655, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
           else if (k === "2") onGift({ giftName: "TikTok", giftId: 5269, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
           else if (k === "3") onGift({ giftName: list("gSuper")[0] || "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
@@ -735,6 +741,7 @@
 
         var demoTimer = null;
         function demoTick() {
+          lastReal = performance.now();
           var r = Math.random(), who = pick(NAMES) + Math.floor(Math.random() * 90);
           var team = Math.random() < 0.5 ? "G" : "B";
           if (r < 0.3) onChat({ comment: team === "G" ? pick(G_WORDS) : pick(B_WORDS), uniqueId: who, nickname: who });
@@ -748,6 +755,21 @@
           clearTimeout(demoTimer);
           if (this.checked) demoTick();
         });
+
+        // ---- bots: um de cada lado movimenta o jogo enquanto ninguém joga ----
+        var lastReal = -1e9, BOT_IDLE = 12000, botTimer = null;
+        function botTick() {
+          botTimer = setTimeout(botTick, rand(650, 1300));
+          if (!started || S.locked || !$("botsOn").checked) return;
+          if (performance.now() - lastReal < BOT_IDLE || queue.length > 4) return;
+          var pG = S.pos > 72 ? 0.25 : S.pos < 28 ? 0.75 : 0.5;
+          var team = Math.random() < pG ? "G" : "B";
+          var amt = rand(1.2, 3.2);
+          var nxt = S.pos + (team === "G" ? amt : -amt);
+          if (nxt > 85 || nxt < 15) return;
+          enqueue(team, amt, Math.random() < 0.3 ? "normal" : "soft", 2);
+        }
+        botTick();
 
         // ---- panel ----
         function togglePanel(open) {
@@ -921,6 +943,9 @@
 
         // ---- Euler Stream ----
         var eu = { ws: null, on: false, want: false, user: "", key: "", timer: null };
+        try { var sv = JSON.parse(localStorage.getItem("mvmEU") || "{}") || {}; eu.user = String(sv.user || ""); eu.key = String(sv.key || ""); } catch (e) {}
+        if (eu.user) $("euUser").value = eu.user;
+        if (eu.key) $("euKey").value = eu.key;
         var started = false;
         function get(o, path) { for (var i = 0; i < path.length; i++) { if (o == null) return undefined; o = o[path[i]]; } return o; }
         function entryStatus(txt, kind) {
@@ -946,6 +971,7 @@
           euPanel(false, "Conectando…");
           sock.onopen = function () {
             eu.on = true; $("euGo").disabled = false;
+            try { localStorage.setItem("mvmEU", JSON.stringify({ user: eu.user, key: eu.key })); } catch (e) {}
             var msg = "Conectado à live de @" + eu.user + " ✅";
             entryStatus(msg, "ok"); euPanel(true, msg); toast(""); updateDot();
             logEvent("EU", "open", "@" + eu.user);
@@ -1067,7 +1093,8 @@
         function openEntry() {
           togglePanel(false);
           $("entry").hidden = false; document.body.classList.add("is-entry");
-          $("euUser").value = eu.user; $("euUser").focus();
+          $("euUser").value = eu.user; if (eu.key) $("euKey").value = eu.key;
+          if (eu.user && eu.key) $("euGo").focus(); else $("euUser").focus();
         }
         $("euUser").addEventListener("input", function () { var v = this.value.replace(/^\s*@+/, ""); if (v !== this.value) this.value = v; });
         $("eye").addEventListener("click", function () {
