@@ -264,9 +264,9 @@
         <p class="x-hint">Atalhos: 1, 2, 3, 4, G, B · S abre/fecha este painel.</p>
 
         <h3>Som</h3>
-        <label>Volume geral <input type="range" id="vol" min="0" max="100" value="70" /></label>
+        <label>Volume geral <input type="range" id="vol" min="0" max="100" value="100" /></label>
         <label class="x-check"><input type="checkbox" id="sfxOn" checked /> Efeitos</label>
-        <label class="x-check"><input type="checkbox" id="musicOn" /> Música de fundo</label>
+        <input type="checkbox" id="musicOn" hidden autocomplete="off" />
 
         <h3>Depuração</h3>
         <label class="x-check"><input type="checkbox" id="logOn" /> Log de eventos (últimos 20)</label>
@@ -875,7 +875,7 @@
             A.step++; A.next += spb;
           }
         }
-        function musicStart() {
+        function musicStart() { return;
           if (!A.ctx || A.musTimer) return;
           A.step = 0; A.next = A.ctx.currentTime + 0.05;
           A.musTimer = setInterval(musicTick, 40);
