@@ -4,63 +4,96 @@
    Chars.beam(t)  = raio repulsor da palma (comentário)
    Chars.punch(t) = mísseis (presente normal)
    Chars.kick(t)  = chuva de mísseis (presente super)
-   Chars.win(t) · Chars.reset()
+   Chars.point(t) = robô t foi empurrado 100% para fora (voa de volta) · Chars.reset() · Chars.state()
+   hooks.out(t) é chamado quando o robô t sai inteiro da tela (o index conta o ponto).
    Time "G" = Luna (esquerda), "B" = Bolt (direita). */
 (function () {
   "use strict";
   var W = 1080, H = 1920;
-  var FEET = 1192, DRAW_H = 400, IMG_W = 512, IMG_H = 590, K = DRAW_H / IMG_H, DW = IMG_W * K;
-  var BAR_MIN = 360, BAR_MAX = 720, BAR_TOP = 760, BAR_BOT = 1196;
+  var FEET = 1140, DRAW_H = 400, IMG_W = 512, IMG_H = 590, K = DRAW_H / IMG_H, DW = IMG_W * K;
+  var BAR_TOP = 760, BAR_BOT = 1196, ARENA_T = 620, ARENA_H = 600;
+  // a barreira percorre a tela inteira (pos 0..100 = x 0..1080). O robô sai 100% da tela
+  // quando a barreira chega a OUTX px da borda dele.
+  var OUTX = 60, OUTP = OUTX / W * 100, MINGAP = 66, MAXRISE = 100;
   var ATTACK = 3.0; // segundos de cada ataque na tela
   var MAX_MISSILES = 46, MAX_PARTS = 260, MAX_RINGS = 24;
 
   var DEF = {
-    G: { x0: 2, dir: 1, foot: 579, palm: [482, 137], pod: [150, 100], ph: 0,
+    G: { dir: 1, foot: 579, palm: [482, 137], pod: [150, 100], ph: 0, jets: [[40, 576], [411, 557]],
          col: { core: "255,244,252", mid: "255,140,214", glow: "255,52,170", hot: "#ff5cc0" },
          img: { idle: "luna_idle.webp", beam: "luna_beam.webp", missile: "luna_missile.webp" } },
-    B: { x0: W - 2 - DW, dir: -1, foot: 571, palm: [34, 151], pod: [425, 85], ph: 1.7,
+    B: { dir: -1, foot: 571, palm: [34, 151], pod: [425, 85], ph: 1.7, jets: [[413, 569], [192, 547]],
          col: { core: "240,251,255", mid: "140,225,255", glow: "40,160,255", hot: "#38b8ff" },
          img: { idle: "bolt_idle.webp", beam: "bolt_beam.webp", missile: "bolt_missile.webp" } }
   };
 
   var cv, cx, hooks = {}, ready = false, IM = { G: {}, B: {} };
   var t0 = performance.now(), lastT = 0;
-  var view = { pos: 50, target: 50 };
+  var view = { pos: 50, target: 50, vel: 0 };
+  var outF = { G: false, B: false }, jetT = 0;
   var bar = { hit: 0, wob: 0, wobV: 0, hitCol: "255,220,150" };
   var R = {}; // estado de cada robô
   var missiles = [], parts = [], rings = [], flares = [];
-  var winner = null, winT = 0;
 
   function now() { return (performance.now() - t0) / 1000; }
   function rand(a, b) { return a + Math.random() * (b - a); }
   function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-  function mkBot(tm) { return { tm: tm, beamT: -99, beamQ: 0, salvoT: -99, salvoLeft: 0, nextShot: 0, rainT: -99, rainEnd: -99, nextRain: 0, push: -99, kick: 0 }; }
+  function sstep(a, b, x) { var u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); }
+  function mkBot(tm) {
+    return { tm: tm, beamT: -99, beamQ: 0, salvoT: -99, salvoLeft: 0, nextShot: 0, rainT: -99, rainEnd: -99, nextRain: 0, push: -99, kick: 0,
+             ax: 0, av: 0, tx: 0, ay: 20, yv: 0, ty: 20, nextMove: 0.8 + (tm === "B" ? 0.9 : 0), boost: -99, climb: 0,
+             pose: "idle", prevPose: "idle", mix: 1, sparkAcc: 0,
+             tf: { x0: 0, top: 0, rot: 0, sy: 1, pose: "idle", pivotX: 0, pivotY: FEET, front: 0, base: 0, intensity: 1 } };
+  }
   function sfx(name, tm, a) { if (hooks.sfx) try { hooks.sfx(name, tm, a); } catch (e) {} }
 
-  function barX() { return BAR_MIN + (view.pos / 100) * (BAR_MAX - BAR_MIN) + bar.wob; }
+  function barX() { return (view.pos / 100) * W + bar.wob; }
+  // distância da borda da tela até a frente do robô, em função da distância s da barreira até essa borda.
+  // Centro (s=540): robô colado na borda (frente em 349). Em s=324 (30%): frente em 250. Em s=60: frente em 0 (fora).
+  function edgeFor(s) {
+    var l1 = 349 + 0.458 * (s - 540), l2 = 250 + 0.947 * (s - 324), w = sstep(384, 264, s);
+    return l1 * (1 - w) + l2 * w;
+  }
   function faceX(tm) { return barX() + (tm === "G" ? -40 : 40); }
 
-  // pose atual e transformação (bob, respiração, servo)
-  function botTf(tm, t) {
-    var d = DEF[tm], b = R[tm], ph = d.ph;
-    var bob = Math.sin(t * 2.3 + ph) * 6 + Math.sin(t * 5.1 + ph) * 1.2;
-    var breath = 1 + Math.sin(t * 2.3 + ph + 0.6) * 0.012;
-    var sway = Math.sin(t * 1.3 + ph) * 0.9 + Math.sin(t * 9 + ph) * 0.12; // graus
-    // quanto a barreira está perto do robô: inclina para trás
-    var near = tm === "G" ? cl((50 - view.pos) / 50) : cl((view.pos - 50) / 50);
-    var lean = -near * 5 * d.dir;
-    var kick = Math.max(0, b.kick - t) * 3; // recuo do disparo
-    var dx = -d.dir * (kick * 6);
-    if (winner) {
-      if (winner === tm) { bob -= Math.abs(Math.sin((t - winT) * 6)) * 26; }
-      else { lean -= d.dir * 6; bob += 6; }
+  // movimento contínuo de cada robô (tudo por delta-time, molas suaves; o objeto tf é reutilizado)
+  function updBot(tm, t, dt) {
+    var d = DEF[tm], b = R[tm], ph = d.ph, tf = b.tf, bx = barX();
+    var s = tm === "G" ? bx : W - bx;
+    var E = edgeFor(s);                       // posição-base: segue o empurrão
+    if (t >= b.nextMove) {                    // novo destino: avança, recua, sobe, desce
+      b.nextMove = t + rand(1.3, 3.0);
+      b.tx = rand(-75, 100);
+      b.ty = Math.random() < 0.55 ? rand(45, MAXRISE) : rand(0, 30);
     }
+    var w = 3.0; b.av += (w * w * (b.tx - b.ax) - 2 * 0.8 * w * b.av) * dt; b.ax += b.av * dt;
+    var wy = 2.2; b.yv += (wy * wy * (b.ty - b.ay) - 2 * 0.9 * wy * b.yv) * dt; b.ay += b.yv * dt;
+    var free = sstep(0, 170, E);               // quase saindo: só o empurrão manda
+    var drift = (b.ax + Math.sin(t * 0.9 + ph) * 12) * free;
+    // nunca encosta na barreira: limite suave que acompanha a barreira
+    var room = s - MINGAP - E, k = 30;
+    var fwd = drift > room - k ? room - k * Math.exp(-(drift - room + k) / k) : drift;
+    var front = E + fwd;
+    var rise = Math.max(0, Math.min(MAXRISE, b.ay)) * (0.35 + 0.65 * free);
+    var bob = Math.sin(t * 2.3 + ph) * 4 + Math.sin(t * 5.1 + ph) * 1;
+    var breath = 1 + Math.sin(t * 2.3 + ph + 0.6) * 0.012;
+    var sway = Math.sin(t * 1.3 + ph) * 0.8 + Math.sin(t * 9 + ph) * 0.1;
+    var near = 1 - sstep(MINGAP + 10, MINGAP + 120, s - front);   // muito perto da barreira: inclina para trás
+    var leanF = Math.max(-7, Math.min(7, b.av * 0.035 * free));      // inclina na direção do voo
+    var leanY = Math.max(-4, Math.min(4, -b.yv * 0.025));
+    var kick = Math.max(0, b.kick - t) * 3;
+    b.climb = Math.max(-1, Math.min(1, b.yv / 110));
     var pose = "idle";
     if (t - b.beamT < ATTACK) pose = "beam";
     else if (b.salvoLeft > 0 || t - b.salvoT < 0.9 || t < b.rainEnd) pose = "missile";
-    var top = FEET - d.foot * K + bob;
-    return { x0: d.x0 + dx, top: top, rot: (sway + lean) * Math.PI / 180 * d.dir, sy: breath, pose: pose,
-             pivotX: d.x0 + dx + DW / 2, pivotY: FEET };
+    if (pose !== b.pose) { if (b.mix > 0.5) b.prevPose = b.pose; b.pose = pose; b.mix = 0; }
+    b.mix = Math.min(1, b.mix + dt * 6);
+    var x0 = (tm === "G" ? front - DW : W - front) - d.dir * kick * 5;
+    tf.x0 = x0; tf.top = FEET - d.foot * K - rise + bob; tf.sy = breath; tf.pose = pose;
+    tf.rot = (sway + leanF + leanY - near * 5 + (t < b.boost ? Math.sin((b.boost - t) * 9) * 4 : 0)) * Math.PI / 180 * d.dir;
+    tf.pivotX = x0 + DW / 2; tf.pivotY = FEET - rise + bob; tf.front = front; tf.base = E;
+    tf.intensity = 1 + Math.max(0, b.climb) * 1.1 + (t < b.boost ? 1.2 : 0) + Math.abs(b.av) * 0.003 * free;
+    return tf;
   }
   // ponto da imagem (coords originais 512x590) -> palco
   function pt(tm, tf, px, py) {
@@ -104,7 +137,7 @@
 
   function launchMissile(tm, rain) {
     if (missiles.length >= MAX_MISSILES) return;
-    var t = now(), d = DEF[tm], tf = botTf(tm, t), m;
+    var t = now(), d = DEF[tm], tf = R[tm].tf, m;
     if (!rain) {
       var p = pt(tm, tf, d.pod[0], d.pod[1]);
       var ty = rand(BAR_TOP + 40, BAR_BOT - 40);
@@ -112,7 +145,7 @@
       flare(p[0], p[1], "255,240,200", 40, 0.12);
       spark(p[0], p[1], 4, "255,220,140", 200, 0.25);
       smoke(p[0], p[1], 1, 20);
-      sfx("launch", tm);
+      sfx("launch", tm); R[tm].av -= 45;
     } else {
       var bx = barX();
       var sx = bx + rand(-200, 200) - d.dir * 120, sy = rand(300, 460);
@@ -219,14 +252,63 @@
   }
 
   function drawBot(tm, t) {
-    var d = DEF[tm], tf = botTf(tm, t), im = IM[tm][tf.pose] || IM[tm].idle;
+    var b = R[tm], tf = b.tf, im = IM[tm][b.pose] || IM[tm].idle;
+    drawJets(tm, t, tf);
     cx.save();
     cx.translate(tf.pivotX, tf.pivotY); cx.rotate(tf.rot); cx.scale(1, tf.sy); cx.translate(-tf.pivotX, -tf.pivotY);
-    if (winner && winner !== tm) cx.globalAlpha = 0.85;
+    if (b.mix < 1 && b.prevPose !== b.pose) {   // troca de pose com crossfade
+      var e = b.mix * b.mix * (3 - 2 * b.mix);
+      cx.drawImage(IM[tm][b.prevPose] || IM[tm].idle, tf.x0, tf.top, DW, DRAW_H);
+      cx.globalAlpha = e;
+    }
     cx.drawImage(im, tf.x0, tf.top, DW, DRAW_H);
     cx.restore();
-    // brilho do visor (olhos) piscando de leve
     return tf;
+  }
+
+  // propulsores a jato embaixo de cada pé (chama tremulando, brilho, distorção de calor, faíscas)
+  function drawJets(tm, t, tf) {
+    var d = DEF[tm], b = R[tm], c = d.col, I = tf.intensity;
+    cx.save();
+    for (var i = 0; i < d.jets.length; i++) {
+      var p = pt(tm, tf, d.jets[i][0], d.jets[i][1]), x = p[0], y = p[1] - 2;
+      var fl = 0.82 + Math.sin(t * 47 + i * 2.1 + d.ph) * 0.1 + Math.sin(t * 83 + i) * 0.06 + Math.random() * 0.1;
+      var L = (62 + 20 * (i === 0 ? 1 : 0.85)) * fl * (0.72 + 0.4 * I), wd = 17 * (0.85 + 0.15 * I);
+      // distorção de calor (linhas onduladas bem fracas)
+      cx.globalCompositeOperation = "source-over";
+      cx.strokeStyle = "rgba(255,240,230,0.07)"; cx.lineWidth = 3;
+      for (var j = -1; j <= 1; j++) {
+        cx.beginPath();
+        for (var q = 0; q <= 5; q++) { var yy = y + L * 0.7 + q * 12, xx = x + j * wd * 0.7 + Math.sin(t * 18 + q * 1.3 + j * 2 + i) * 3.5; if (q) cx.lineTo(xx, yy); else cx.moveTo(xx, yy); }
+        cx.stroke();
+      }
+      cx.globalCompositeOperation = "lighter";
+      // brilho
+      var gr = cx.createRadialGradient(x, y + L * 0.3, 2, x, y + L * 0.3, L * 0.95);
+      gr.addColorStop(0, "rgba(" + c.glow + "," + Math.min(0.75, 0.5 * fl * (0.8 + 0.2 * I)) + ")"); gr.addColorStop(0.45, "rgba(" + c.glow + "," + (0.18 * fl) + ")"); gr.addColorStop(1, "rgba(" + c.glow + ",0)");
+      cx.fillStyle = gr; cx.fillRect(x - L, y - L * 0.65, L * 2, L * 1.9);
+      // chama externa
+      var fg = cx.createLinearGradient(0, y, 0, y + L);
+      fg.addColorStop(0, "rgba(" + c.core + ",0.95)"); fg.addColorStop(0.3, "rgba(" + c.mid + ",0.85)"); fg.addColorStop(1, "rgba(" + c.glow + ",0)");
+      cx.fillStyle = fg;
+      cx.beginPath(); cx.moveTo(x - wd, y);
+      cx.quadraticCurveTo(x - wd * 0.85, y + L * 0.5, x + Math.sin(t * 30 + i) * 2, y + L);
+      cx.quadraticCurveTo(x + wd * 0.85, y + L * 0.5, x + wd, y); cx.closePath(); cx.fill();
+      // núcleo branco
+      var L2 = L * 0.5, w2 = wd * 0.45;
+      fg = cx.createLinearGradient(0, y, 0, y + L2);
+      fg.addColorStop(0, "rgba(255,255,255,1)"); fg.addColorStop(1, "rgba(" + c.core + ",0)");
+      cx.fillStyle = fg;
+      cx.beginPath(); cx.moveTo(x - w2, y); cx.quadraticCurveTo(x - w2 * 0.8, y + L2 * 0.5, x, y + L2); cx.quadraticCurveTo(x + w2 * 0.8, y + L2 * 0.5, x + w2, y); cx.closePath(); cx.fill();
+      // bocal
+      var ng = cx.createRadialGradient(x, y, 0, x, y, wd * 1.6);
+      ng.addColorStop(0, "rgba(255,255,255,0.9)"); ng.addColorStop(0.4, "rgba(" + c.mid + ",0.6)"); ng.addColorStop(1, "rgba(" + c.glow + ",0)");
+      cx.fillStyle = ng; cx.fillRect(x - wd * 1.6, y - wd * 1.6, wd * 3.2, wd * 3.2);
+      // faíscas
+      if (parts.length < MAX_PARTS - 40 && Math.random() < 0.12 * I)
+        parts.push({ k: "s", x: x + rand(-4, 4), y: y + L * 0.6, vx: rand(-70, 70), vy: rand(160, 340), t: t, life: rand(0.18, 0.38), col: Math.random() < 0.5 ? c.mid : "255,240,220", w: rand(1.4, 2.6) });
+    }
+    cx.restore();
   }
 
   function drawBeam(tm, t, tf) {
@@ -248,29 +330,30 @@
     cx.beginPath(); cx.arc(px, py, cr * 0.9, 0, 6.283); cx.stroke();
     if (u >= CH) {
       var ex = faceX(tm) + d.dir * 6, w = (u < CH + 0.12 ? (u - CH) / 0.12 : 1) * fade;
-      var len = ex - px;
+      var ey = Math.max(BAR_TOP + 40, Math.min(BAR_BOT - 40, py)); // mira na barreira mesmo voando alto
+      var len = ex - px, leny = ey - py;
       // feixe em camadas: brilho externo, meio, núcleo branco
       var pul = 1 + Math.sin(t * 50) * 0.06;
       [[52, c.glow, 0.28], [32, c.glow, 0.5], [20, c.mid, 0.8], [9, "255,255,255", 1]].forEach(function (L) {
         cx.strokeStyle = "rgba(" + L[1] + "," + L[2] * w + ")";
         cx.lineWidth = L[0] * pul * (0.6 + 0.4 * w); cx.lineCap = "round";
-        cx.beginPath(); cx.moveTo(px, py); cx.lineTo(ex, py); cx.stroke();
+        cx.beginPath(); cx.moveTo(px, py); cx.lineTo(ex, ey); cx.stroke();
       });
       // pulsos correndo pelo feixe
       for (var k = 0; k < 4; k++) {
-        var f = ((t * 2.4 + k / 4) % 1), qx = px + len * f;
-        var pg = cx.createRadialGradient(qx, py, 0, qx, py, 22);
+        var f = ((t * 2.4 + k / 4) % 1), qx = px + len * f, qy = py + leny * f;
+        var pg = cx.createRadialGradient(qx, qy, 0, qx, qy, 22);
         pg.addColorStop(0, "rgba(255,255,255," + 0.8 * w + ")"); pg.addColorStop(1, "rgba(" + c.glow + ",0)");
-        cx.fillStyle = pg; cx.fillRect(qx - 22, py - 22, 44, 44);
+        cx.fillStyle = pg; cx.fillRect(qx - 22, qy - 22, 44, 44);
       }
       // clarão de impacto na barreira
       var fr = 70 + Math.sin(t * 37) * 10;
-      var ig = cx.createRadialGradient(ex, py, 0, ex, py, fr);
+      var ig = cx.createRadialGradient(ex, ey, 0, ex, ey, fr);
       ig.addColorStop(0, "rgba(255,255,255," + w + ")"); ig.addColorStop(0.3, "rgba(" + c.core + "," + 0.8 * w + ")");
       ig.addColorStop(0.6, "rgba(" + c.glow + "," + 0.4 * w + ")"); ig.addColorStop(1, "rgba(" + c.glow + ",0)");
-      cx.fillStyle = ig; cx.beginPath(); cx.arc(ex, py, fr, 0, 6.283); cx.fill();
-      if (!b.firedRing) { b.firedRing = true; ring(px, py, c.mid, 70, 0.4, 7); ring(ex, py, c.core, 110, 0.5, 6); sfx("blast", tm); b.kick = t + 0.25; }
-      if (Math.random() < 0.6 && u < END) spark(ex, py + rand(-14, 14), 2, Math.random() < 0.5 ? c.mid : "255,240,220", 360, 0.45);
+      cx.fillStyle = ig; cx.beginPath(); cx.arc(ex, ey, fr, 0, 6.283); cx.fill();
+      if (!b.firedRing) { b.firedRing = true; ring(px, py, c.mid, 70, 0.4, 7); ring(ex, ey, c.core, 110, 0.5, 6); sfx("blast", tm); b.kick = t + 0.25; b.av -= 120; }
+      if (Math.random() < 0.6 && u < END) spark(ex, ey + rand(-14, 14), 2, Math.random() < 0.5 ? c.mid : "255,240,220", 360, 0.45);
       if (u < END && (!b.lastHit || t - b.lastHit > 0.35)) { b.lastHit = t; hitBarrier(tm, 0.25); }
     }
     cx.restore();
@@ -333,17 +416,25 @@
   }
 
   function logic(t, dt) {
-    view.pos += (view.target - view.pos) * Math.min(1, dt * 7);
-    // mola da barreira
+    // barreira: mola criticamente amortecida (sem saltos, sem overshoot)
+    var wv = 6.2; view.vel += (wv * wv * (view.target - view.pos) - 2 * wv * view.vel) * dt; view.pos += view.vel * dt;
+    // mola do tranco da barreira
     bar.wobV += (-bar.wob * 220 - bar.wobV * 14) * dt; bar.wob += bar.wobV * dt;
     if (bar.wob > 18) bar.wob = 18; if (bar.wob < -18) bar.wob = -18;
     bar.hit = Math.max(0, bar.hit - dt * 2.2);
+    // robô 100% fora da tela -> ponto (uma vez por saída)
+    if (view.pos <= OUTP) { if (!outF.G) { outF.G = true; if (hooks.out) try { hooks.out("G"); } catch (e) {} } } else if (view.pos > OUTP + 6) outF.G = false;
+    if (view.pos >= 100 - OUTP) { if (!outF.B) { outF.B = true; if (hooks.out) try { hooks.out("B"); } catch (e) {} } } else if (view.pos < 100 - OUTP - 6) outF.B = false;
+    var jl = 0;
     ["G", "B"].forEach(function (tm) {
       var b = R[tm];
-      if (t - b.beamT >= ATTACK && b.beamQ > 0 && !winner) { b.beamQ--; startBeam(tm, t); }
-      if (b.salvoLeft > 0 && t >= b.nextShot && !winner) { b.salvoLeft--; b.salvoT = t; b.nextShot = t + 0.24; launchMissile(tm, false); if (missiles.length < MAX_MISSILES - 10) setTimeout(function () { if (!winner) launchMissile(tm, false); }, 90); }
-      if (t < b.rainEnd && t >= b.nextRain && !winner) { b.nextRain = t + rand(0.09, 0.16); launchMissile(tm, true); }
+      if (t - b.beamT >= ATTACK && b.beamQ > 0) { b.beamQ--; startBeam(tm, t); }
+      if (b.salvoLeft > 0 && t >= b.nextShot) { b.salvoLeft--; b.salvoT = t; b.nextShot = t + 0.24; launchMissile(tm, false); if (missiles.length < MAX_MISSILES - 10) setTimeout(function () { launchMissile(tm, false); }, 90); }
+      if (t < b.rainEnd && t >= b.nextRain) { b.nextRain = t + rand(0.09, 0.16); launchMissile(tm, true); }
+      updBot(tm, t, dt);
+      jl = Math.max(jl, b.tf.intensity);
     });
+    if (hooks.jet && t - jetT > 0.15) { jetT = t; try { hooks.jet(jl); } catch (e) {} }
   }
   function startBeam(tm, t) { var b = R[tm]; b.beamT = t; b.firedRing = false; b.lastHit = 0; sfx("charge", tm); }
 
@@ -354,12 +445,14 @@
     logic(t, dt);
     stepMissiles(t, dt);
     cx.clearRect(0, 0, W, H);
+    cx.save(); cx.beginPath(); cx.rect(0, ARENA_T, W, ARENA_H); cx.clip(); // só a faixa da arena (tarjas pretas ficam limpas)
     drawBg(t);
     drawBarrier(t);
     var tfG = drawBot("G", t), tfB = drawBot("B", t);
     drawBeam("G", t, tfG); drawBeam("B", t, tfB);
     drawMissiles(t);
     drawParts(t, dt);
+    cx.restore();
   }
 
   function loadImg(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error("img " + src)); }; i.src = src; }); }
@@ -375,7 +468,7 @@
         Object.keys(DEF[tm].img).forEach(function (k) { jobs.push(loadImg(DEF[tm].img[k]).then(function (im) { IM[tm][k] = im; })); });
       });
       return Promise.all(jobs).then(function () {
-        R.G = mkBot("G"); R.B = mkBot("B"); ready = true; window.Chars.ready = true; lastT = now(); requestAnimationFrame(frame);
+        R.G = mkBot("G"); R.B = mkBot("B"); updBot("G", now(), 0); updBot("B", now(), 0); ready = true; window.Chars.ready = true; lastT = now(); requestAnimationFrame(frame);
       });
     },
     setPos: function (p) { view.target = p; },
@@ -383,23 +476,32 @@
     pushing: function (tm) { if (ready) R[tm].push = now(); },
     // comentário: raio repulsor (1 ativo + até 1 na fila por robô)
     beam: function (tm) {
-      if (!ready || winner) return; var b = R[tm], t = now();
+      if (!ready) return; var b = R[tm], t = now();
       if (t - b.beamT >= ATTACK) startBeam(tm, t); else if (b.beamQ < 1) b.beamQ++;
     },
     // presente normal: salva de mini mísseis (~3 s)
     punch: function (tm) {
-      if (!ready || winner) return; var b = R[tm], t = now();
+      if (!ready) return; var b = R[tm], t = now();
       if (b.salvoLeft <= 0) b.nextShot = t + 0.15;
       b.salvoLeft = Math.min(16, b.salvoLeft + (b.salvoLeft > 0 ? 3 : 10));
     },
     // presente super: chuva de mísseis sobre a barreira (~3 s, estende até 4,5 s)
     kick: function (tm) {
-      if (!ready || winner) return; var b = R[tm], t = now();
+      if (!ready) return; var b = R[tm], t = now();
       if (t >= b.rainEnd) { b.rainT = t; b.rainEnd = t + ATTACK; b.nextRain = t + 0.2; sfx("siren", tm); }
       else b.rainEnd = Math.min(b.rainT + 4.5, b.rainEnd + 1.2);
       if (b.salvoLeft <= 0) { b.salvoLeft = 4; b.nextShot = t + 0.1; }
     },
-    win: function (tm) { if (!ready) return; winner = tm; winT = now(); ["G", "B"].forEach(function (k) { var b = R[k]; b.beamQ = 0; b.salvoLeft = 0; b.rainEnd = -99; b.beamT = -99; }); },
-    reset: function () { winner = null; view.pos = view.target = 50; missiles.length = 0; if (R.G) ["G", "B"].forEach(function (k) { var b = R[k]; b.beamQ = 0; b.salvoLeft = 0; b.rainEnd = -99; b.beamT = -99; }); }
+    OUT: OUTP,
+    // robô tm foi empurrado para fora: ele volta voando (a barreira anima até 30% pelo setPos do index)
+    point: function (tm) {
+      if (!ready) return; var b = R[tm], t = now();
+      b.boost = t + 1.2; b.ty = 75; b.tx = 30; b.nextMove = t + 1.6;
+      b.beamQ = 0; b.beamT = -99; b.salvoLeft = 0; b.rainEnd = -99;
+      sfx("jetboost", tm);
+    },
+    // sem teleporte: só limpa ataques; a barreira volta ao centro pela mola
+    reset: function () { missiles.length = 0; outF.G = outF.B = false; if (R.G) ["G", "B"].forEach(function (k) { var b = R[k]; b.beamQ = 0; b.salvoLeft = 0; b.rainEnd = -99; b.beamT = -99; }); },
+    state: function () { return { pos: view.pos, target: view.target, out: OUTP, barX: barX(), G: { front: R.G.tf.front, base: R.G.tf.base, x0: R.G.tf.x0, top: R.G.tf.top, pose: R.G.pose }, B: { front: R.B.tf.front, base: R.B.tf.base, x0: R.B.tf.x0, top: R.B.tf.top, pose: R.B.pose } }; }
   };
 })();

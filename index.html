@@ -21,12 +21,10 @@
       .x-game, .x-game * { box-sizing: border-box; }
       .x-game { --pink: #ff3fa4; --blue: #22b8ff; font-family: "Baloo 2", var(--sans); }
       .x-viewport { position: fixed; inset: 0; background: #000; overflow: hidden; }
-      .x-viewport::before { content: ""; position: absolute; inset: -40px; background: url(bg.jpg) center/cover no-repeat; filter: blur(24px) brightness(.35) saturate(1.2); }
-      .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; background: #120804; }
-      /* cenário: siderúrgica (bg.jpg). Fundo desfocado no palco inteiro + foto nítida na faixa da arena */
-      .x-scene { position: absolute; inset: -30px; background: url(bg.jpg) center 52%/auto 1920px no-repeat; filter: blur(14px) brightness(.42) saturate(1.15); }
-      .x-scene2 { position: absolute; left: 0; right: 0; top: 470px; height: 900px; background: url(bg.jpg) center 55%/cover no-repeat; -webkit-mask-image: linear-gradient(transparent 0, #000 22%, #000 80%, transparent 100%); mask-image: linear-gradient(transparent 0, #000 22%, #000 80%, transparent 100%); }
-      .x-scene2::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 55%, transparent 40%, rgba(10,4,2,.6) 100%), linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.28)); }
+      .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; background: #000; }
+      /* cenário: siderúrgica (bg.jpg) só na faixa da arena; acima e abaixo, tarjas pretas puras (#000) como no original */
+      .x-scene { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; background: url(bg.jpg) center -150px/1350px 900px no-repeat; }
+      .x-scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 55%, transparent 40%, rgba(10,4,2,.6) 100%), linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.28)); }
       .x-shaker { position: absolute; inset: 0; }
       .x-arena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; z-index: 6; pointer-events: none; }
       .x-arena > * { pointer-events: auto; }
@@ -121,14 +119,12 @@
       .x-float { position: absolute; font-weight: 800; font-size: 48px; animation: x-up 1s ease-out forwards; }
       @keyframes x-up { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -140px) scale(1.15); opacity: 0; } }
 
-      .x-banner { position: absolute; left: 0; right: 0; top: 64px; text-align: center; z-index: 15; pointer-events: none; display: none; }
-      .x-banner.is-on { display: block; }
-      .x-banner div { display: inline-block; padding: 20px 44px 14px; border: 7px solid #fff; border-radius: 30px; font-weight: 800; font-size: 58px; line-height: 1; transform: rotate(-4deg); animation: x-bannerin .6s cubic-bezier(.2,.9,.3,1.5), x-bannerpulse 1s ease-in-out .6s infinite; box-shadow: 0 16px 0 rgba(28,10,46,.5); }
-      .x-banner.g div { background: linear-gradient(#ff5db6, #c50c78); }
-      .x-banner.b div { background: linear-gradient(#4fd0ff, #0b78c4); }
-      .x-banner small { display: block; font-size: 32px; margin-top: 10px; }
-      @keyframes x-bannerin { from { transform: rotate(-4deg) scale(0); } }
-      @keyframes x-bannerpulse { 50% { transform: rotate(-4deg) scale(1.06); } }
+      /* ponto: aviso curto que não trava nada (some em ~1,4 s) */
+      .x-point { position: absolute; left: 0; right: 0; top: 150px; text-align: center; z-index: 15; pointer-events: none; }
+      .x-point div { display: inline-block; padding: 14px 40px 8px; border: 6px solid #fff; border-radius: 26px; font-weight: 800; font-size: 64px; line-height: 1; box-shadow: 0 12px 0 rgba(28,10,46,.5); animation: x-pointin 1.4s cubic-bezier(.2,.9,.3,1) forwards; will-change: transform, opacity; }
+      .x-point.g div { background: linear-gradient(#ff5db6, #c50c78); }
+      .x-point.b div { background: linear-gradient(#4fd0ff, #0b78c4); }
+      @keyframes x-pointin { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 14% { transform: scale(1.12) rotate(-3deg); opacity: 1; } 24% { transform: scale(1) rotate(-3deg); } 75% { transform: scale(1) rotate(-3deg); opacity: 1; } 100% { transform: translateY(-50px) scale(.9) rotate(-3deg); opacity: 0; } }
 
       /* settings */
       .x-panel { position: fixed; top: 0; left: 0; bottom: 0; width: min(440px, 100vw); background: rgba(18,8,32,.96); color: #fff; z-index: 50; overflow-y: auto; padding: 20px 22px 40px; font-family: var(--sans); font-size: 14px; transform: translateX(-105%); transition: transform .3s var(--ease-out, ease-out); box-shadow: 0 0 40px rgba(0,0,0,.6); }
@@ -216,7 +212,6 @@
       <div class="x-viewport">
         <div class="x-stage" id="stage">
           <div class="x-scene"></div>
-          <div class="x-scene2"></div>
           <div class="x-shaker" id="shaker">
             <canvas class="x-cv" id="charFX" width="1080" height="1920"></canvas>
             <div class="x-arena" id="arena">
@@ -234,7 +229,6 @@
             <div class="x-tag x-tag--b x-out"><span>BOLT</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
-            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">LUNA VENCEU!</span><small>Nova rodada em instantes…</small></div></div>
             </div>
 
             <div class="x-legend x-legend--g" id="legend">
@@ -360,7 +354,9 @@
         var $ = function (id) { return document.getElementById(id); };
         var Chars = window.Chars || { ready: false };
         var stage = $("stage"), shaker = $("shaker"), fx = $("fx");
-        var S = { pos: 50, g: 0, b: 0, locked: false, users: {} };
+        var S = { pos: 50, g: 0, b: 0, users: {}, lastPt: 0 };
+        var OUTP = (window.Chars && window.Chars.OUT) || (60 / 1080 * 100); // robô 100% fora da tela
+        var BACK = 30; // depois do ponto, o lado que perdeu fica com 30% da tela
         try { S.users = JSON.parse(localStorage.getItem("lvbUsers") || "{}") || {}; } catch (e) { S.users = {}; }
         var saveT = null;
         function setTeam(uid, team) {
@@ -392,8 +388,8 @@
           if (Chars.ready) Chars.setPos(p);
         }
 
-        // posição da barreira no palco (mesmo mapeamento do chars.js: 360..720 px)
-        function barX() { return 360 + S.pos * 3.6; }
+        // posição da barreira no palco (mesmo mapeamento do chars.js: tela inteira, 0..1080 px)
+        function barX() { return S.pos * 10.8; }
         function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
         function rand(a, b) { return a + Math.random() * (b - a); }
@@ -534,7 +530,6 @@
         }
 
         function step(team, amount, kind) {
-          if (S.locked) return;
           S.pos = Math.max(0, Math.min(100, S.pos + (team === "G" ? amount : -amount)));
           render();
           if (kind !== "soft") {
@@ -547,7 +542,8 @@
             if (!Chars.ready) particles(team, 2, false);
             if (Chars.ready) Chars.pushing(team);
           }
-          if (S.pos >= 100) win("G"); else if (S.pos <= 0) win("B");
+          // com os robôs animados, o ponto é contado quando o robô sai 100% da tela (hook "out" do chars.js)
+          if (!Chars.ready) { if (S.pos <= OUTP) pushedOut("G"); else if (S.pos >= 100 - OUTP) pushedOut("B"); }
         }
 
         function qTick() {
@@ -557,7 +553,7 @@
           qTimer = setTimeout(qTick, queue.length > 20 ? 25 : queue.length > 6 ? 45 : 70);
         }
         function enqueue(team, total, kind, count) {
-          if (S.locked || total <= 0) return;
+          if (total <= 0) return;
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
           if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); } }
@@ -568,22 +564,20 @@
           if (!qTimer) { var first = queue.shift(); if (first) step(first[0], first[1], first[2]); qTick(); }
         }
 
-        function win(team) {
-          S.locked = true; queue.length = 0;
+        // jogo contínuo: robô empurrado 100% para fora -> +1 para o outro time, ele volta voando e o lado dele fica com 30%
+        function pushedOut(loser) {
+          var tnow = performance.now(); if (tnow - S.lastPt < 400) return; S.lastPt = tnow;
+          var team = loser === "G" ? "B" : "G";
           if (team === "G") S.g++; else S.b++;
           var sc = team === "G" ? $("scoreG") : $("scoreB");
           sc.textContent = team === "G" ? S.g : S.b; restart(sc, "is-pop");
-          var bn = $("banner");
-          $("bannerText").textContent = team === "G" ? "LUNA VENCEU!" : "BOLT VENCEU!";
-          bn.className = "x-banner is-on " + (team === "G" ? "g" : "b");
-          confetti(team, fxRoom(140));
+          var pt = document.createElement("div"); pt.className = "x-point " + (team === "G" ? "g" : "b");
+          var inner = document.createElement("div"); inner.className = "x-out"; inner.textContent = "+1 " + (team === "G" ? "LUNA" : "BOLT");
+          pt.appendChild(inner); $("arena").appendChild(pt); setTimeout(function () { pt.remove(); }, 1450);
+          S.pos = loser === "G" ? BACK : 100 - BACK; render();
+          if (Chars.ready) Chars.point(loser);
           shake(true);
-          sndWin();
-          if (Chars.ready) Chars.win(team);
-          setTimeout(function () {
-            bn.className = "x-banner";
-            S.pos = 50; render(); if (Chars.ready) Chars.reset(); S.locked = false;
-          }, 4000);
+          sndPoint(team);
         }
 
         function supporter(team, name, pic, count) {
@@ -607,7 +601,7 @@
           if (!d.uniqueId || S.users[d.uniqueId] !== team) sndJoin(team);
           setTeam(d.uniqueId, team);
           enqueue(team, num("stChat", 0.5), "soft", 1);
-          if (Chars.ready && !S.locked) Chars.beam(team); else if (!S.locked) attack(team, false);
+          if (Chars.ready) Chars.beam(team); else attack(team, false);
           if (d.uniqueId && pending[d.uniqueId]) { var pg = pending[d.uniqueId]; delete pending[d.uniqueId]; pg.forEach(function (x) { applyGift(team, x.kind, x.d, x.n); }); }
         }
         function classify(d) {
@@ -771,7 +765,7 @@
         var lastReal = -1e9, BOT_IDLE = 12000, botTimer = null;
         function botTick() {
           botTimer = setTimeout(botTick, rand(650, 1300));
-          if (!started || S.locked || !$("botsOn").checked) return;
+          if (!started || !$("botsOn").checked) return;
           if (performance.now() - lastReal < BOT_IDLE || queue.length > 4) return;
           var pG = S.pos > 72 ? 0.25 : S.pos < 28 ? 0.75 : 0.5;
           var team = Math.random() < pG ? "G" : "B";
@@ -924,6 +918,25 @@
             tone(f / 2, 0, t + i * 0.13, d, "triangle", 0.14);
           });
           tone(1318, 0, t + 0.39, 0.7, "triangle", 0.08);
+        }
+        // ponto: fanfarra curta (< 1 s)
+        function sndPoint(team) {
+          if (!sfxOk() || !gate("sndPoint", 500)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.26 : 1;
+          [523, 659, 784].forEach(function (f, i) { tone(f * b, 0, t + i * 0.08, i === 2 ? 0.45 : 0.1, "square", 0.07); tone(f * b / 2, 0, t + i * 0.08, i === 2 ? 0.45 : 0.1, "triangle", 0.1); });
+          noise(t, 0.5, 0.12, "bandpass", 1800, 900, 0.8, null, 0.05);
+        }
+        // zumbido dos jatos: ruído grave contínuo, bem baixinho
+        function jetHum(level) {
+          if (!A.ctx || A.ctx.state !== "running") return;
+          if (!A.jet) {
+            var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+            s.buffer = A.noise; s.loop = true; f.type = "lowpass"; f.frequency.value = 260; f.Q.value = 0.7; g.gain.value = 0.0001;
+            s.connect(f); f.connect(g); g.connect(A.master); s.start(); A.jet = { g: g, f: f };
+          }
+          var on = $("sfxOn").checked ? 1 : 0, l = Math.min(3, level || 1);
+          A.jet.g.gain.setTargetAtTime(on * (0.006 + 0.004 * (l - 1)), A.ctx.currentTime, 0.25);
+          A.jet.f.frequency.setTargetAtTime(220 + 90 * l, A.ctx.currentTime, 0.3);
         }
         function sndFirework() {
           if (!sfxOk() || !gate("sndFirework", 1500)) return;
@@ -1203,8 +1216,11 @@
             else if (name === "thud") sndThud(team);
             else if (name === "whistle") sndWhistle(team);
             else if (name === "siren") sndSiren(team);
+            else if (name === "jetboost") sndWhoosh(team, true);
           },
-          impact: function (team, kind) { shake(kind === "kick" && gate("bigShake", 450)); }
+          impact: function (team, kind) { shake(kind === "kick" && gate("bigShake", 450)); },
+          out: function (team) { pushedOut(team); },
+          jet: function (level) { jetHum(level); }
         }).then(function () { document.body.classList.add("has-chars"); }).catch(function (e) { console.warn("Personagens animados indisponíveis:", e); });
       })();
     </script>
