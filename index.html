@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Meninas vs Meninos Live</title>
+    <title>Girls vs Boys Live</title>
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#000000" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -217,18 +217,18 @@
             <div class="x-line" id="line"></div>
             <div class="x-fighters" id="fighters">
               <div class="x-shadow"></div>
-              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Menina empurrando" /></div>
-              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Menino empurrando" /></div>
+              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Girl empurrando" /></div>
+              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Boy empurrando" /></div>
             </div>
             <canvas class="x-cv" id="charGL" width="1080" height="600"></canvas>
             <canvas class="x-cv x-cv--fx" id="charFX" width="1080" height="600"></canvas>
 
             <div class="x-live x-out"><i></i>AO VIVO</div>
-            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>MENINAS</span></div>
-            <div class="x-tag x-tag--b x-out"><span>MENINOS</span><b id="scoreB">0</b></div>
+            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>GIRLS</span></div>
+            <div class="x-tag x-tag--b x-out"><span>BOYS</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
-            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">MENINAS VENCERAM!</span><small>Nova rodada em instantes…</small></div></div>
+            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">GIRLS VENCERAM!</span><small>Nova rodada em instantes…</small></div></div>
             </div>
 
             <div class="x-legend x-legend--g" id="legend">
@@ -267,10 +267,10 @@
 
         <h3>Modo teste</h3>
         <div class="x-row">
-          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="1">1 · Empurrão MENINAS</button>
-          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="2">2 · Empurrão MENINOS</button>
-          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="3">3 · SUPER MENINAS</button>
-          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="4">4 · SUPER MENINOS</button>
+          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="1">1 · Empurrão GIRLS</button>
+          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="2">2 · Empurrão BOYS</button>
+          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="3">3 · SUPER GIRLS</button>
+          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="4">4 · SUPER BOYS</button>
         </div>
         <div class="x-row" style="margin-top:10px">
           <button class="x-btn x-btn--ghost" type="button" data-test="g">G · Comentário</button>
@@ -289,10 +289,10 @@
         <div class="x-log" id="log" hidden aria-live="off"><p>Nenhum evento ainda.</p></div>
 
         <h3>Presentes</h3>
-        <label>MENINAS normal (nomes ou IDs) <input type="text" id="gNormal" value="Rose, Rosa, 5655" /></label>
-        <label>MENINOS normal (nomes ou IDs) <input type="text" id="bNormal" value="TikTok, 5269" /></label>
-        <label>MENINAS super <input type="text" id="gSuper" value="Perfume, Friendship Necklace, Doughnut" /></label>
-        <label>MENINOS super <input type="text" id="bSuper" value="Hand Hearts, Finger Heart, Cap" /></label>
+        <label>GIRLS normal (nomes ou IDs) <input type="text" id="gNormal" value="Rose, Rosa, 5655" /></label>
+        <label>BOYS normal (nomes ou IDs) <input type="text" id="bNormal" value="TikTok, 5269" /></label>
+        <label>GIRLS super <input type="text" id="gSuper" value="Perfume, Friendship Necklace, Doughnut" /></label>
+        <label>BOYS super <input type="text" id="bSuper" value="Hand Hearts, Finger Heart, Cap" /></label>
         <label>Moedas mínimas para super <input type="number" id="superMin" value="10" min="0" /></label>
 
         <h3>Força dos empurrões</h3>
@@ -328,7 +328,7 @@
 
       <div class="x-entry" id="entry" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
         <div class="x-entry__inner">
-          <h1 id="entryTitle"><span class="x-em">💖</span> <span class="x-grad">MENINAS vs MENINOS</span> <span class="x-em">💙</span></h1>
+          <h1 id="entryTitle"><span class="x-em">💖</span> <span class="x-grad">GIRLS vs BOYS</span> <span class="x-em">💙</span></h1>
           <p class="x-entry__sub">Dois times, uma linha. O chat escolhe com G ou B; os presentes empurram.</p>
           <form class="x-card" id="entryForm" autocomplete="off">
             <label>Seu @ do TikTok
@@ -390,7 +390,7 @@
         function rand(a, b) { return a + Math.random() * (b - a); }
         // limite de efeitos na tela: protege contra enxurradas de eventos
         var FX_MAX = 140;
-        function fxRoom(n) { var free = FX_MAX - fx.childElementCount; return free <= 0 ? 0 : Math.min(n, free); }
+        function fxRoom(n) { if (document.hidden) return 0; var free = FX_MAX - fx.childElementCount; return free <= 0 ? 0 : Math.min(n, free); }
         var lastShake = 0;
         function shake(big) { var t = performance.now(); if (!big && t - lastShake < 140) return; lastShake = t; restart(shaker, big ? "is-bigshake" : "is-shake"); }
         var lastFw = 0;
@@ -565,7 +565,7 @@
           var sc = team === "G" ? $("scoreG") : $("scoreB");
           sc.textContent = team === "G" ? S.g : S.b; restart(sc, "is-pop");
           var bn = $("banner");
-          $("bannerText").textContent = team === "G" ? "MENINAS VENCERAM!" : "MENINOS VENCERAM!";
+          $("bannerText").textContent = team === "G" ? "GIRLS VENCERAM!" : "BOYS VENCERAM!";
           bn.className = "x-banner is-on " + (team === "G" ? "g" : "b");
           confetti(team, fxRoom(140));
           shake(true);
@@ -589,7 +589,7 @@
         }
 
         // ---- event handlers ----
-        var G_WORDS = ["g", "girl", "menina", "meninas"], B_WORDS = ["b", "boy", "menino", "meninos"];
+        var G_WORDS = ["g", "girl", "girls", "menina", "meninas"], B_WORDS = ["b", "boy", "boys", "menino", "meninos"];
         function onChat(d) {
           lastReal = performance.now();
           var c = String(d.comment || "").trim().toLowerCase().replace(/[!.?,\s]+$/g, "").replace(/^[#@]/, ""), team = null;
@@ -620,7 +620,7 @@
           while (dq.length) {
             var li = 0;
             if (dLane[li] > now) { setTimeout(pumpDonors, dLane[li] - now + 20); return; }
-            var it = dq.shift(), d = it.d;
+            var it = dq.shift(), d = it.d; if (!fxRoom(1)) continue;
             var e = document.createElement("div");
             e.className = "x-donor " + (it.team === "G" ? "g" : "b") + (it.sup ? " sup" : "");
             e.style.top = LANES[li] + "px";
@@ -678,7 +678,7 @@
           var e = document.createElement("span");
           e.className = "x-float x-out"; e.textContent = "👋 " + String(d.nickname || d.uniqueId || "alguém").slice(0, 16) + " entrou";
           e.style.left = "540px"; e.style.top = "1150px"; e.style.color = "#fff"; e.style.fontSize = "30px";
-          fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
+          if (!fxRoom(1)) return; fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
         }
         function onLike(d) {
           lastReal = performance.now();
@@ -1090,9 +1090,15 @@
           idleT = setTimeout(function () { if (started) document.body.classList.add("ui-idle"); }, 4000);
         }
         document.addEventListener("pointerdown", function () { if (started) goFull(); wakeUI(); }, { passive: true });
+
+        // ---- tela sempre acesa durante a live ----
+        var wakeLock = null;
+        function keepAwake() { try { if (navigator.wakeLock && !wakeLock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; l.addEventListener("release", function () { wakeLock = null; }); }).catch(function () {}); } catch (e) {} }
+        document.addEventListener("visibilitychange", function () { if (!document.hidden && started) { keepAwake(); } });
+        document.addEventListener("pointerdown", function () { if (started) keepAwake(); }, { passive: true });
         function closeEntry() {
           $("entry").hidden = true; document.body.classList.remove("is-entry"); started = true;
-          goFull(); wakeUI();
+          goFull(); wakeUI(); keepAwake();
         }
         function openEntry() {
           togglePanel(false);

@@ -1,6 +1,6 @@
 {
-  "name": "Meninas vs Meninos Live",
-  "short_name": "Meninas vs Meninos",
+  "name": "Girls vs Boys Live",
+  "short_name": "Girls vs Boys",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
