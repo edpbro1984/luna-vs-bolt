@@ -98,6 +98,21 @@
       .x-legend .g { color: #ffd1ec; }
       .x-legend .b { color: #d3f3ff; }
 
+      /* ícones dos presentes: tarja preta logo acima da arena (y 540–615), sem caixa de fundo */
+      .x-gifts { position: absolute; top: 540px; height: 78px; display: flex; flex-direction: column; justify-content: center; gap: 2px; z-index: 10; pointer-events: none; font-family: var(--sans); }
+      .x-gifts--g { left: 162px; }
+      .x-gifts--b { right: 162px; }
+      .x-gifts p { margin: 0; height: 38px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+      .x-gifts img { width: auto; height: 38px; max-width: 54px; object-fit: contain; flex: none; display: block; }
+      .x-gifts span { color: #fff; font-weight: 800; font-size: 24px; line-height: 1; text-shadow: 0 2px 0 #000; }
+
+      /* barra de teste (só no modo "Só testar"), fora do painel, abaixo do selo AO VIVO */
+      .x-testbar { display: none; position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: min(560px, calc(100vw - 12px)); flex-wrap: wrap; justify-content: center; gap: 5px; font-family: var(--sans); }
+      body.is-testmode:not(.is-entry) .x-testbar { display: flex; }
+      .x-testbar button { flex: 1 1 22%; min-width: 0; min-height: 36px; padding: 4px 3px; border-radius: 10px; border: 2px solid rgba(255,255,255,.85); color: #fff; font: 700 11px/1.1 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; opacity: .9; }
+      .x-testbar button.g { background: #c50c78; } .x-testbar button.b { background: #0b6fb8; }
+      .x-testbar button:active { transform: scale(.94); opacity: 1; }
+
       .x-cta { position: absolute; left: 20px; right: 20px; top: 1232px; text-align: center; font-weight: 800; font-size: 38px; z-index: 6; animation: x-cta 1.6s ease-in-out infinite; }
       .x-cta em { font-style: normal; display: inline-block; padding: 0 16px; border-radius: 16px; }
       .x-cta em.g { background: #c50c78; } .x-cta em.b { background: #0b6fb8; }
@@ -242,6 +257,15 @@
             </div>
             <span id="lg5" hidden></span>
 
+            <div class="x-gifts x-gifts--g" aria-label="Presentes da Luna">
+              <p><img src="gift_rosa.webp" alt="" height="38" /><span>Rosa</span></p>
+              <p><img src="gift_perfume.webp" alt="" height="38" /><span>Perfume</span></p>
+            </div>
+            <div class="x-gifts x-gifts--b" aria-label="Presentes do Bolt">
+              <p><img src="gift_gg.webp" alt="" height="38" /><span>GG</span></p>
+              <p><img src="gift_pimenta.webp" alt="" height="38" /><span>Pimenta</span></p>
+            </div>
+
             
             <div class="x-fx" id="fx"></div>
           </div>
@@ -249,6 +273,16 @@
       </div>
       <button class="x-gear" id="gear" type="button" aria-label="Abrir configurações">⚙</button>
       <span class="x-dot" id="connDot" title="Desconectado"></span>
+      <div class="x-testbar" id="testbar" role="toolbar" aria-label="Controles de teste">
+        <button type="button" class="g" data-tb="l">L · Comentário</button>
+        <button type="button" class="b" data-tb="b">B · Comentário</button>
+        <button type="button" class="g" data-tb="1">Rosa</button>
+        <button type="button" class="g" data-tb="3">Perfume</button>
+        <button type="button" class="b" data-tb="2">GG</button>
+        <button type="button" class="b" data-tb="4">Pimenta</button>
+        <button type="button" class="g" data-tb="5">Presente 100 (L)</button>
+        <button type="button" class="b" data-tb="6">Presente 100 (B)</button>
+      </div>
 
       <aside class="x-panel" id="panel" aria-label="Configurações">
         <div class="x-panelhead">
@@ -268,10 +302,10 @@
 
         <h3>Modo teste</h3>
         <div class="x-row">
-          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="1">1 · Mísseis LUNA</button>
-          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="2">2 · Mísseis BOLT</button>
-          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="3">3 · SUPER LUNA (chuva)</button>
-          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="4">4 · SUPER BOLT (chuva)</button>
+          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="1">1 · Rosa (LUNA)</button>
+          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="2">2 · GG (BOLT)</button>
+          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="3">3 · Perfume (SUPER LUNA)</button>
+          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="4">4 · Pimenta (SUPER BOLT)</button>
         </div>
         <div class="x-row" style="margin-top:10px">
           <button class="x-btn x-btn--ghost" type="button" data-test="l">L · Comentário (raio)</button>
@@ -279,7 +313,7 @@
         </div>
         <label class="x-check"><input type="checkbox" id="botsOn" /> Bots jogam quando não tem ninguém (risco de restrição no TikTok)</label>
         <label class="x-check"><input type="checkbox" id="demo" /> Demo automático (espectadores simulados)</label>
-        <p class="x-hint">Atalhos: 1, 2, 3, 4, L, B · S abre/fecha este painel.</p>
+        <p class="x-hint">Atalhos: 1 Rosa, 2 GG, 3 Perfume, 4 Pimenta, 5/6 presente de 100 moedas (L/B), L, B · S abre/fecha este painel.</p>
 
         <h3>Som</h3>
         <label>Volume geral <input type="range" id="vol" min="0" max="100" value="100" /></label>
@@ -290,11 +324,11 @@
         <div class="x-log" id="log" hidden aria-live="off"><p>Nenhum evento ainda.</p></div>
 
         <h3>Presentes</h3>
-        <label>LUNA normal (nomes ou IDs) <input type="text" id="gNormal" value="Rose, Rosa, 5655" /></label>
-        <label>BOLT normal (nomes ou IDs) <input type="text" id="bNormal" value="TikTok, 5269" /></label>
-        <label>LUNA super <input type="text" id="gSuper" value="Perfume, Friendship Necklace, Doughnut" /></label>
-        <label>BOLT super <input type="text" id="bSuper" value="Hand Hearts, Finger Heart, Cap" /></label>
-        <label>Moedas mínimas para super <input type="number" id="superMin" value="10" min="0" /></label>
+        <label>LUNA normal (nomes ou IDs) <input type="text" id="gNormal" value="Rosa, Rose, 5655" /></label>
+        <label>BOLT normal (nomes ou IDs) <input type="text" id="bNormal" value="GG, Bom jogo, Good Game" /></label>
+        <label>LUNA super <input type="text" id="gSuper" value="Perfume" /></label>
+        <label>BOLT super <input type="text" id="bSuper" value="Modo fúria, Modo furia, Pimenta, Hot Pepper, Rage Mode" /></label>
+        <label>Moedas mínimas para super <input type="number" id="superMin" value="20" min="0" /></label>
 
         <h3>Força dos ataques (empurram a barreira)</h3>
         <div class="x-row">
@@ -308,9 +342,9 @@
         <h3>Legenda na tela</h3>
         <label class="x-check"><input type="checkbox" id="legendOn" /> Mostrar legenda de presentes (pode gerar restrição)</label>
         <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa" /></label>
-        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok" /></label>
-        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER L" /></label>
-        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="SUPER B" /></label>
+        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="GG" /></label>
+        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="Perfume" /></label>
+        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="Pimenta" /></label>
         <label>Linha 5 <input type="text" class="x-lg" data-lg="lg5" value="Outros presentes: seu time" /></label>
 
         <h3>Placar</h3>
@@ -553,11 +587,11 @@
           step(t[0], t[1], t[2]);
           qTimer = setTimeout(qTick, queue.length > 20 ? 25 : queue.length > 6 ? 45 : 70);
         }
-        function enqueue(team, total, kind, count) {
+        function enqueue(team, total, kind, count, combo) {
           if (total <= 0) return;
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
-          if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); } }
+          if (kind === "super") { floatText(team, combo > 1 ? "SUPER x" + combo + "! 💥" : "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team, combo || 1); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); } }
           if (queue.length > 60) {
             var sum = { G: 0, B: 0 }, hit = { G: false, B: false }; queue.forEach(function (q) { sum[q[0]] += q[1]; if (q[2] !== "soft") hit[q[0]] = true; });
             queue = []; ["G", "B"].forEach(function (tm) { if (sum[tm] > 0) for (var j = 0; j < 8; j++) queue.push([tm, sum[tm] / 8, hit[tm] && j % 3 === 0 ? "normal" : "soft"]); });
@@ -608,9 +642,10 @@
         function classify(d) {
           var name = String(d.giftName || "").trim().toLowerCase(), id = String(d.giftId || "");
           var has = function (arr) { return arr.indexOf(name) > -1 || (id && arr.indexOf(id) > -1); };
-          var dia = Number(d.diamondCount) || 0, min = num("superMin", 10);
-          if (dia >= min && has(list("gSuper"))) return ["G", "super"];
-          if (dia >= min && has(list("bSuper"))) return ["B", "super"];
+          // super da lista: vale mesmo se o evento não trouxer o valor (0); se trouxer, precisa atingir o mínimo
+          var dia = Number(d.diamondCount) || 0, min = num("superMin", 20), okSup = dia === 0 || dia >= min;
+          if (okSup && has(list("gSuper"))) return ["G", "super"];
+          if (okSup && has(list("bSuper"))) return ["B", "super"];
           if (has(list("gNormal"))) return ["G", "normal"];
           if (has(list("bNormal"))) return ["B", "normal"];
           return null;
@@ -618,7 +653,7 @@
         var dq = [], dLane = [0], LANES = [228];
         function donor(team, d, n, sup) {
           if (dq.length > 12) dq.shift();
-          dq.push({ team: team, d: d, n: n, sup: sup }); pumpDonors();
+          dq.push({ team: team, d: d, n: n, sup: sup }); pumpDonors(); // n = quantidade (normal) ou combo (super)
         }
         function pumpDonors() {
           var now = Date.now();
@@ -641,12 +676,20 @@
             dLane[li] = now + 1300;
           }
         }
+        // combo por valor: super = floor(moedas / mínimo) x quantidade (100 moedas = x5); normal = 1 por unidade
+        function comboOf(d, n) {
+          var dia = Number(d.diamondCount) || 0, unit = num("superMin", 20); if (!(unit > 0)) unit = 20;
+          return Math.max(1, Math.floor(dia / unit)) * n;
+        }
         function applyGift(team, kind, d, n) {
           var st = kind === "super" ? num("stSuper", 12) : num("stNormal", 1.5);
-          supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, n);
-          donor(team, d, n, kind === "super");
+          var m = kind === "super" ? comboOf(d, n) : n;
+          supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
+          donor(team, d, m, kind === "super");
           sndVoice(team);
-          enqueue(team, st * n, kind, n);
+          // placar/empurrão conta o combo inteiro; os efeitos visuais têm teto (enqueue limita a 30 passos, chuva com teto no chars.js)
+          enqueue(team, st * m, kind, m, kind === "super" ? m : 0);
+          if (m > 1) logEvent("JOGO", "combo", (team === "G" ? "LUNA" : "BOLT") + " " + kind + " x" + m);
         }
         function onGift(d) {
           lastReal = performance.now();
@@ -656,7 +699,7 @@
           if (c) { setTeam(d.uniqueId, c[0]); applyGift(c[0], c[1], d, n); return; }
           // presente fora da legenda: vai para o time que esse espectador escolheu
           var dia = Number(d.diamondCount) || 0;
-          var kind = dia >= num("superMin", 10) ? "super" : "normal";
+          var kind = dia >= num("superMin", 20) ? "super" : "normal";
           var team = d.uniqueId && S.users[d.uniqueId];
           if (team) { applyGift(team, kind, d, n); return; }
           // ainda não escolheu time: guarda o presente e aplica quando comentar L ou B
@@ -719,7 +762,7 @@
           try { ws = new WebSocket($("wsUrl").value.trim() || "ws://localhost:21213/"); }
           catch (e) { setStatus(false, "Endereço inválido"); return; }
           setStatus(false, "Conectando…");
-          ws.onopen = function () { setStatus(true, "Conectado ao TikFinity"); };
+          ws.onopen = function () { setStatus(true, "Conectado ao TikFinity"); setTestMode(false); };
           ws.onmessage = function (ev) { try { var m = JSON.parse(ev.data); logEvent("TF", String(m.event || "?"), m.data && (m.data.uniqueId ? "@" + m.data.uniqueId : "")); handle(m); } catch (e) {} };
           ws.onclose = function () {
             ws = null;
@@ -738,12 +781,15 @@
         function test(k) {
           var who = pick(NAMES); lastReal = performance.now();
           if (k === "1") onGift({ giftName: "Rosa", giftId: 5655, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
-          else if (k === "2") onGift({ giftName: "TikTok", giftId: 5269, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
-          else if (k === "3") onGift({ giftName: list("gSuper")[0] || "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
-          else if (k === "4") onGift({ giftName: list("bSuper")[0] || "Hand Hearts", repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who });
+          else if (k === "2") onGift({ giftName: "GG", repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
+          else if (k === "3") onGift({ giftName: "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
+          else if (k === "4") onGift({ giftName: "Pimenta", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
+          else if (k === "5" || k === "6") { setTeam(who, k === "5" ? "G" : "B"); onGift({ giftName: "Presente 100", giftId: 999100, repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who }); }
           else if (k === "l" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who });
         }
         document.querySelectorAll("[data-test]").forEach(function (b) { b.addEventListener("click", function () { test(b.getAttribute("data-test")); }); });
+        document.querySelectorAll("[data-tb]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); audioInit(); test(b.getAttribute("data-tb")); }); });
+        function setTestMode(on) { document.body.classList.toggle("is-testmode", !!on); }
 
         var demoTimer = null;
         function demoTick() {
@@ -752,7 +798,7 @@
           var team = Math.random() < 0.5 ? "G" : "B";
           if (r < 0.3) onChat({ comment: team === "G" ? pick(G_WORDS) : pick(B_WORDS), uniqueId: who, nickname: who });
           else if (r < 0.55) { var u = Object.keys(S.users); if (u.length) onLike({ uniqueId: pick(u), likeCount: 1 + Math.floor(Math.random() * 6) }); }
-          else if (r < 0.92) onGift({ giftName: team === "G" ? "Rosa" : "TikTok", giftId: team === "G" ? 5655 : 5269, giftType: 1, repeatEnd: true, repeatCount: 1 + Math.floor(Math.random() * (Math.random() < 0.2 ? 12 : 3)), diamondCount: 1, nickname: who, uniqueId: who });
+          else if (r < 0.92) onGift({ giftName: team === "G" ? "Rosa" : "GG", giftId: team === "G" ? 5655 : 0, giftType: 1, repeatEnd: true, repeatCount: 1 + Math.floor(Math.random() * (Math.random() < 0.2 ? 12 : 3)), diamondCount: 1, nickname: who, uniqueId: who });
           else if (r < 0.98) onGift({ giftName: pick(list(team === "G" ? "gSuper" : "bSuper")) || "Cap", repeatCount: 1, diamondCount: 30, nickname: who, uniqueId: who });
           else fireworks();
           demoTimer = setTimeout(demoTick, rand(300, 1000));
@@ -804,7 +850,7 @@
           var k = e.key.toLowerCase();
           if (k === "s") togglePanel();
           else if (k === "escape") togglePanel(false);
-          else if (["1", "2", "3", "4", "l", "b"].indexOf(k) > -1) test(k);
+          else if (["1", "2", "3", "4", "5", "6", "l", "b"].indexOf(k) > -1) test(k);
         });
 
         // ---- sound (Web Audio, synthesized) ----
@@ -1050,7 +1096,7 @@
           eu.ws = sock;
           euPanel(false, "Conectando…");
           sock.onopen = function () {
-            eu.on = true; $("euGo").disabled = false;
+            eu.on = true; $("euGo").disabled = false; setTestMode(false);
             try { localStorage.setItem("mvmEU", JSON.stringify({ user: eu.user, key: eu.key })); } catch (e) {}
             var msg = "Conectado à live de @" + eu.user + " ✅";
             entryStatus(msg, "ok"); euPanel(true, msg); toast(""); updateDot();
@@ -1103,12 +1149,12 @@
             logEvent("EU", "chat", who + ": " + String(base.comment).slice(0, 40));
             onChat(base);
           } else if (type.indexOf("gift") > -1) {
-            base.giftName = body.giftName || get(body, ["giftDetails", "giftName"]) || get(body, ["gift", "name"]);
-            base.giftId = body.giftId || get(body, ["gift", "id"]);
+            base.giftName = body.giftName || get(body, ["giftDetails", "giftName"]) || get(body, ["giftDetails", "name"]) || get(body, ["gift", "name"]) || get(body, ["gift", "giftName"]);
+            base.giftId = body.giftId || body.gift_id || get(body, ["gift", "id"]) || get(body, ["giftDetails", "id"]);
             base.repeatCount = body.repeatCount || body.repeat_count || 1;
             base.repeatEnd = body.repeatEnd !== undefined && body.repeatEnd !== null ? body.repeatEnd : body.repeat_end;
             base.giftType = body.giftType || get(body, ["giftDetails", "giftType"]) || get(body, ["gift", "type"]);
-            base.diamondCount = body.diamondCount || get(body, ["giftDetails", "diamondCount"]) || get(body, ["gift", "diamondCount"]);
+            base.diamondCount = body.diamondCount || body.diamond_count || get(body, ["giftDetails", "diamondCount"]) || get(body, ["giftDetails", "diamond_count"]) || get(body, ["gift", "diamondCount"]) || get(body, ["gift", "diamond_count"]) || get(body, ["extendedGiftInfo", "diamond_count"]) || get(body, ["extendedGiftInfo", "diamondCount"]) || 0;
             logEvent("EU", "gift", who + " " + (base.giftName || base.giftId || "?") + " x" + base.repeatCount + (base.repeatEnd ? " (fim)" : ""));
             onGift(base);
           } else if (type.indexOf("like") > -1) {
@@ -1197,7 +1243,7 @@
           euConnect();
         });
         $("justTest").addEventListener("click", function () {
-          audioInit(); closeEntry();
+          audioInit(); closeEntry(); setTestMode(true);
           var d = $("demo"); if (!d.checked) { d.checked = true; d.dispatchEvent(new Event("change")); }
         });
         $("useTf").addEventListener("click", function () {

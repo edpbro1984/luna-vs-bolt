@@ -430,7 +430,7 @@
       var b = R[tm];
       if (t - b.beamT >= ATTACK && b.beamQ > 0) { b.beamQ--; startBeam(tm, t); }
       if (b.salvoLeft > 0 && t >= b.nextShot) { b.salvoLeft--; b.salvoT = t; b.nextShot = t + 0.24; launchMissile(tm, false); if (missiles.length < MAX_MISSILES - 10) setTimeout(function () { launchMissile(tm, false); }, 90); }
-      if (t < b.rainEnd && t >= b.nextRain) { b.nextRain = t + rand(0.09, 0.16); launchMissile(tm, true); }
+      if (t < b.rainEnd && t >= b.nextRain) { b.nextRain = t + rand(0.09, 0.16) / (b.rainBoost || 1); launchMissile(tm, true); } else if (t >= b.rainEnd) b.rainBoost = 1;
       updBot(tm, t, dt);
       jl = Math.max(jl, b.tf.intensity);
     });
@@ -486,11 +486,14 @@
       b.salvoLeft = Math.min(16, b.salvoLeft + (b.salvoLeft > 0 ? 3 : 10));
     },
     // presente super: chuva de mísseis sobre a barreira (~3 s, estende até 4,5 s)
-    kick: function (tm) {
-      if (!ready) return; var b = R[tm], t = now();
-      if (t >= b.rainEnd) { b.rainT = t; b.rainEnd = t + ATTACK; b.nextRain = t + 0.2; sfx("siren", tm); }
-      else b.rainEnd = Math.min(b.rainT + 4.5, b.rainEnd + 1.2);
-      if (b.salvoLeft <= 0) { b.salvoLeft = 4; b.nextShot = t + 0.1; }
+    // combo (mult > 1): a mesma chuva fica mais longa e mais densa, com teto (não empilha efeitos sem limite)
+    kick: function (tm, mult) {
+      if (!ready) return; var b = R[tm], t = now(), m = Math.max(1, Math.floor(mult || 1));
+      var cap = Math.min(9, 4.5 + (m - 1) * 0.9), extra = Math.min(6, (m - 1) * 0.8);
+      if (t >= b.rainEnd) { b.rainT = t; b.rainEnd = t + ATTACK + extra; b.nextRain = t + 0.2; b.rainBoost = 1; sfx("siren", tm); }
+      else b.rainEnd = Math.min(b.rainT + cap, b.rainEnd + 1.2 + extra);
+      b.rainBoost = Math.max(b.rainBoost || 1, Math.min(1.8, 1 + (m - 1) * 0.15));
+      if (b.salvoLeft <= 0) { b.salvoLeft = Math.min(10, 4 + (m - 1)); b.nextShot = t + 0.1; }
     },
     OUT: OUTP,
     // robô tm foi empurrado para fora: ele volta voando (a barreira anima até 30% pelo setPos do index)
