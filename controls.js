@@ -106,8 +106,6 @@
       el("image", { href: ic, x: -21, y: -26, width: 42, height: 42, preserveAspectRatio: "xMidYMid meet", transform: "scale(1 .9)" }, b.cap);
     }
     // etiqueta pequena (no tampo, não se mexe)
-    var lb = el("text", { x: cx, y: cy + 52 * sc, "text-anchor": "middle", "font-family": "'Baloo 2', sans-serif", "font-weight": 800, "font-size": 21, fill: "#3a2d52" }, g);
-    lb.textContent = LABELS[side][i];
     b.setDepth = function (d) { // d: 0 solto, 1 apertado
       var h = 14 - 10 * d; // altura visível do cilindro
       b.sideP.setAttribute("d", "M-38 " + (-h) + " L-38 0 A38 21 0 0 0 38 0 L38 " + (-h) + " Z");
