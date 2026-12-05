@@ -222,7 +222,7 @@
     other.recoil = now(); other.recoilK = kind === "kick" ? 1 : .6;
     var words = kind === "kick" ? ["POW!", "BOOM!", "KAPOW!"] : ["POW!", "BAM!", "PAH!", "TUM!"];
     addFx({ type: "boom", x: x, y: y, big: kind === "kick", word: words[Math.floor(Math.random() * words.length)], dir: c.dir });
-    if (hooks.impact) hooks.impact(c.team, kind);
+    if (hooks.impact) { try { hooks.impact(c.team, kind); } catch (e) {} }
   }
 
   function frameChar(c, t, X, alphaMul, drawList) {
@@ -241,7 +241,7 @@
     var pPush = place(c.team, "push", X);
 
     // ação em andamento
-    if (!c.act && c.q.length && !winner) { c.act = { type: c.q.shift(), t0: t, hit: false }; if (hooks.whoosh) hooks.whoosh(c.team, c.act.type === "kick"); }
+    if (!c.act && c.q.length && !winner) { c.act = { type: c.q.shift(), t0: t, hit: false }; if (hooks.whoosh) { try { hooks.whoosh(c.team, c.act.type === "kick"); } catch (e) {} } }
     var A = c.act;
     if (A && winner) { c.act = null; A = null; }
     if (!A) { drawList.push(function () { R.push.draw(flip(base, dir), pPush, alphaMul); }); return; }
@@ -314,7 +314,13 @@
     });
   }
 
+  var lost = false;
   function frame() {
+    if (lost) return;
+    try { frameBody(); } catch (e) { console.warn("chars frame", e); }
+    requestAnimationFrame(frame);
+  }
+  function frameBody() {
     var t = now();
     // expressões
     var d = view.target - 50;
@@ -344,7 +350,6 @@
     }
     list.forEach(function (f) { f(); });
     drawFx(t);
-    requestAnimationFrame(frame);
   }
 
   function loadImg(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
@@ -354,6 +359,7 @@
     init: function (glCanvas, fxCanvas, h) {
       hooks = h || {};
       if (!glInit(glCanvas)) return Promise.reject(new Error("sem WebGL"));
+      glCanvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; ready = false; window.Chars.ready = false; if (hooks.lost) hooks.lost(); });
       fxc = fxCanvas; fxx = fxc.getContext("2d");
       var jobs = [];
       ["G", "B"].forEach(function (tm) {

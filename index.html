@@ -276,7 +276,6 @@
         <h3>Som</h3>
         <label>Volume geral <input type="range" id="vol" min="0" max="100" value="100" /></label>
         <label class="x-check"><input type="checkbox" id="sfxOn" checked /> Efeitos</label>
-        <input type="checkbox" id="musicOn" hidden autocomplete="off" />
 
         <h3>Depuração</h3>
         <label class="x-check"><input type="checkbox" id="logOn" /> Log de eventos (últimos 20)</label>
@@ -352,7 +351,9 @@
         var saveT = null;
         function setTeam(uid, team) {
           if (!uid) return;
-          S.users[uid] = team;
+          if (S.users[uid] === team) return;
+          delete S.users[uid]; S.users[uid] = team;
+          var uk = Object.keys(S.users); if (uk.length > 5000) for (var i = 0; i < uk.length - 5000; i++) delete S.users[uk[i]];
           clearTimeout(saveT);
           saveT = setTimeout(function () { try { localStorage.setItem("mvmUsers", JSON.stringify(S.users)); } catch (e) {} }, 500);
         }
@@ -380,9 +381,16 @@
         function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
         function rand(a, b) { return a + Math.random() * (b - a); }
+        // limite de efeitos na tela: protege contra enxurradas de eventos
+        var FX_MAX = 140;
+        function fxRoom(n) { var free = FX_MAX - fx.childElementCount; return free <= 0 ? 0 : Math.min(n, free); }
+        var lastShake = 0;
+        function shake(big) { var t = performance.now(); if (!big && t - lastShake < 140) return; lastShake = t; restart(shaker, big ? "is-bigshake" : "is-shake"); }
+        var lastFw = 0;
         function particles(team, n, big) {
           var cx = S.pos * 10.8, cy = 1080;
           var set = team === "G" ? ["💖", "💗", "💕", "❤️"] : ["⭐", "🌟", "✨", "💫"];
+          n = fxRoom(n);
           for (var i = 0; i < n; i++) {
             var e = document.createElement("span");
             e.className = "x-p";
@@ -400,6 +408,7 @@
           }
         }
         function floatText(team, txt) {
+          if (!fxRoom(1)) return;
           var e = document.createElement("span");
           e.className = "x-float x-out";
           e.textContent = txt;
@@ -425,12 +434,13 @@
           }
         }
         function fireworks() {
+          var nowF = Date.now(); if (nowF - lastFw < 2000) return; lastFw = nowF;
           [["G", 270], ["B", 810]].forEach(function (s, k) {
             for (var burst = 0; burst < 2; burst++) {
               setTimeout(function () {
                 var cx = s[1] + rand(-120, 120), cy = rand(720, 960);
                 var cols = ["#ffe14d", "#ffffff", s[0] === "G" ? "#ff3fa4" : "#22b8ff"];
-                for (var i = 0; i < 22; i++) {
+                for (var i = 0, m = fxRoom(22); i < m; i++) {
                   var e = document.createElement("span"), a = (i / 22) * Math.PI * 2, d = rand(110, 180);
                   e.className = "x-p";
                   e.style.cssText = "width:16px;height:16px;border-radius:50%;font-size:0;left:" + cx + "px;top:" + cy + "px;background:" + cols[i % 3] + ";box-shadow:0 0 12px " + cols[i % 3];
@@ -451,6 +461,7 @@
 
         var TOSS = { G: ["🍭", "💄", "🍫", "🧁", "🍬", "🎀", "🍓", "💅"], B: ["⚽", "🏀", "🎮", "🍔", "🏎️", "🛹", "🧢", "🏈"] };
         function toss(team, big) {
+          if (!fxRoom(2)) return;
           var cx = S.pos * 10.8;
           var tx = team === "G" ? cx - rand(150, 330) : cx + rand(150, 330);
           var ty = rand(900, 1080);
@@ -475,12 +486,12 @@
             b.className = "x-bonk"; b.textContent = "💥";
             b.style.left = tx + 40 + "px"; b.style.top = ty + 40 + "px";
             fx.appendChild(b); setTimeout(b.remove.bind(b), 500);
-            var who = $(team === "G" ? "girl" : "boy");
-            restart(who, "is-shove"); sndPop(team);
+            if (!Chars.ready) restart($(team === "G" ? "girl" : "boy"), "is-shove");
+            sndPop(team);
           }, dur * 1.4 * .75);
           anim.onfinish = function () { e.remove(); };
         }
-        function tossBurst(team, n, big) { for (var i = 0; i < n; i++) setTimeout(function () { toss(team, big); }, i * 110); }
+        function tossBurst(team, n, big) { n = Math.min(n, Math.floor(fxRoom(n * 2) / 2)); for (var i = 0; i < n; i++) setTimeout(function () { toss(team, big); }, i * 110); }
 
         var atkT = { G: 0, B: 0 }, lastAtk = 0;
         var KAPOW = ["POW!", "BAM!", "TUM!", "PAH!", "BOOM!", "CRASH!"];
@@ -511,9 +522,9 @@
           S.pos = Math.max(0, Math.min(100, S.pos + (team === "G" ? amount : -amount)));
           render();
           if (kind !== "soft") {
-            var me = team === "G" ? $("girl") : $("boy"), them = team === "G" ? $("boy") : $("girl");
-            if (kind === "normal") { if (Chars.ready) { Chars.pushing(team); Chars.punch(team); } else attack(team, false); } else restart(me, "is-shove");
-            restart(shaker, kind === "super" ? "is-bigshake" : "is-shake");
+            if (kind === "normal") { if (Chars.ready) { Chars.pushing(team); Chars.punch(team); } else attack(team, false); }
+            else if (Chars.ready) Chars.pushing(team); else restart(team === "G" ? $("girl") : $("boy"), "is-shove");
+            shake(kind === "super");
             particles(team, kind === "super" ? 26 : 5, kind === "super");
             if (kind === "normal" && Math.random() < .7) toss(team, false);
           } else {
@@ -535,8 +546,8 @@
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
           if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); } tossBurst(team, 10, true); }
           if (queue.length > 60) {
-            var sum = { G: 0, B: 0 }; queue.forEach(function (q) { sum[q[0]] += q[1]; });
-            queue = []; ["G", "B"].forEach(function (tm) { if (sum[tm] > 0) for (var j = 0; j < 8; j++) queue.push([tm, sum[tm] / 8, "normal"]); });
+            var sum = { G: 0, B: 0 }, hit = { G: false, B: false }; queue.forEach(function (q) { sum[q[0]] += q[1]; if (q[2] !== "soft") hit[q[0]] = true; });
+            queue = []; ["G", "B"].forEach(function (tm) { if (sum[tm] > 0) for (var j = 0; j < 8; j++) queue.push([tm, sum[tm] / 8, hit[tm] && j % 3 === 0 ? "normal" : "soft"]); });
           }
           if (!qTimer) { var first = queue.shift(); if (first) step(first[0], first[1], first[2]); qTick(); }
         }
@@ -549,8 +560,8 @@
           var bn = $("banner");
           $("bannerText").textContent = team === "G" ? "MENINAS VENCERAM!" : "MENINOS VENCERAM!";
           bn.className = "x-banner is-on " + (team === "G" ? "g" : "b");
-          confetti(team, 140);
-          restart(shaker, "is-bigshake");
+          confetti(team, fxRoom(140));
+          shake(true);
           sndWin();
           if (Chars.ready) Chars.win(team);
           setTimeout(function () {
@@ -636,12 +647,14 @@
           if (team) { applyGift(team, kind, d, n); return; }
           // ainda não escolheu time: guarda o presente e aplica quando comentar G ou B
           if (!d.uniqueId) return;
-          (pending[d.uniqueId] = pending[d.uniqueId] || []).push({ kind: kind, d: d, n: n });
+          var pl = pending[d.uniqueId] || (pending[d.uniqueId] = []);
+          if (pl.length < 20) pl.push({ kind: kind, d: d, n: n });
+          var pk = Object.keys(pending); if (pk.length > 300) delete pending[pk[0]];
           logEvent("JOGO", "pendente", "@" + d.uniqueId + " " + (d.giftName || "presente") + ": aguardando G ou B");
           var e = document.createElement("span");
           e.className = "x-float x-out"; e.textContent = "🎁 " + String(d.nickname || d.uniqueId).slice(0, 14) + ", comente G ou B!";
           e.style.left = "540px"; e.style.top = "1150px"; e.style.color = "#ffe27a"; e.style.fontSize = "32px";
-          fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
+          if (fxRoom(1)) { fx.appendChild(e); setTimeout(e.remove.bind(e), 1000); }
         }
         function onShare(d) {
           var team = d.uniqueId && S.users[d.uniqueId];
@@ -774,11 +787,9 @@
           A.rev = c.createConvolver(); A.rev.buffer = ir; A.revOut = c.createGain(); A.revOut.gain.value = 0.42; A.rev.connect(A.revOut); A.revOut.connect(A.master);
           A.fx.connect(A.rev);
           A.dist = c.createWaveShaper(); var cv = new Float32Array(1024); for (var q = 0; q < 1024; q++) { var xx = q / 512 - 1; cv[q] = Math.tanh(xx * 4); } A.dist.curve = cv; A.distOut = c.createGain(); A.distOut.gain.value = 0.5; A.dist.connect(A.distOut); A.distOut.connect(A.fx);
-          A.mus = c.createGain(); A.mus.gain.value = 0.35; A.mus.connect(A.master);
           var len = c.sampleRate, buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
           for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
           A.noise = buf;
-          if ($("musicOn").checked) musicStart();
           A.voice = {};
           [["G", "girls.m4a"], ["B", "boys.m4a"]].forEach(function (v) {
             fetch(v[1]).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
@@ -794,6 +805,8 @@
           src.buffer = A.voice[team]; g.gain.value = 1.4; src.connect(g); g.connect(A.master); src.start(t + 0.05);
         }
         ["pointerdown", "keydown", "touchstart"].forEach(function (t) { document.addEventListener(t, audioInit, true); });
+        var gateT = {};
+        function gate(k, ms) { var t = performance.now(); if (t - (gateT[k] || 0) < ms) return false; gateT[k] = t; return true; }
         function sfxOk() { return A.ctx && A.ctx.state === "running" && $("sfxOn").checked; }
         function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
         function tone(f0, f1, t, dur, type, vol, dest) {
@@ -813,7 +826,7 @@
           s.start(t, Math.random() * 0.5); s.stop(t + (attack || 0) + dur + 0.05);
         }
         function sndWhoosh(team, big) {
-          if (!sfxOk()) return;
+          if (!sfxOk() || !gate("sndWhoosh", 60)) return;
           var t = A.ctx.currentTime, b = team === "G" ? 1.2 : 1;
           noise(t, big ? 0.22 : 0.12, big ? 0.35 : 0.22, "bandpass", 500 * b, 3800 * b, 2.5, null, big ? 0.08 : 0.04);
         }
@@ -829,7 +842,7 @@
           noise(t + 0.01, 0.4, 0.12, "bandpass", 900, 400, 0.6, null, 0.02);
         }
         function sndBoom(team) {
-          if (!sfxOk()) return;
+          if (!sfxOk() || !gate("sndBoom", 250)) return;
           var t = A.ctx.currentTime, b = team === "G" ? 1.1 : 1;
           tone(70 * b, 22, t, 2.2, "sine", 1.0);
           tone(55 * b, 30, t, 1.6, "sawtooth", 0.5, A.dist);
@@ -842,37 +855,19 @@
           notes.forEach(function (f, i) { tone(f, f * 1.01, t + 0.2 + i * 0.07, 0.6, "triangle", 0.07); });
         }
         function sndPop(team) {
-          if (!sfxOk()) return;
+          if (!sfxOk() || !gate("sndPop", 70)) return;
           var t = A.ctx.currentTime, b = team === "G" ? 1.3 : 1;
           tone(520 * b * rand(.9, 1.1), 160, t, 0.09, "sine", 0.3);
           noise(t, 0.05, 0.18, "bandpass", 1800 * b, 900, 1.5);
         }
         function sndRiser(dur) {
-          if (!sfxOk()) return;
+          if (!sfxOk() || !gate("sndRiser", 300)) return;
           var t = A.ctx.currentTime;
           noise(t, dur, 0.28, "bandpass", 300, 6000, 3, null, dur * 0.9);
           tone(200, 900, t, dur, "sawtooth", 0.05, A.dist);
         }
-        var lastPush = 0;
-        function sndPush(team) {
-          if (!sfxOk()) return;
-          var t = A.ctx.currentTime; if (t - lastPush < 0.06) return; lastPush = t;
-          var v = rand(0.9, 1.12), base = team === "G" ? 1.25 : 1;
-          noise(t, 0.16, 0.22, "bandpass", 700 * base * v, 2400 * base * v, 1.2);
-          tone(150 * base * v, 50 * base, t, 0.16, "sine", 0.55);
-        }
-        function sndSuper(team) {
-          if (!sfxOk()) return;
-          var t = A.ctx.currentTime, base = team === "G" ? 1.2 : 1;
-          tone(110 * base, 32, t, 0.9, "sine", 0.9);
-          tone(70 * base, 40, t, 0.6, "triangle", 0.4);
-          noise(t, 0.6, 0.5, "lowpass", 900, 120, 0.8);
-          var notes = team === "G" ? [1318, 1568, 1976, 2637, 3136] : [1046, 1318, 1568, 2093, 2637];
-          notes.forEach(function (f, i) { tone(f, f * 1.01, t + 0.12 + i * 0.06, 0.35, "triangle", 0.12); });
-          noise(t + 0.1, 0.5, 0.08, "highpass", 5000, 9000, 1);
-        }
         function sndJoin(team) {
-          if (!sfxOk()) return;
+          if (!sfxOk() || !gate("sndJoin", 90)) return;
           var t = A.ctx.currentTime, k = rand(0.97, 1.03);
           tone(500 * k, 1100 * k, t, 0.07, "sine", 0.35);
           var ch = team === "G" ? [1318, 1760] : [1046, 1568];
@@ -880,7 +875,7 @@
           tone(ch[1] * k, 0, t + 0.11, 0.5, "sine", 0.13);
         }
         function sndWin() {
-          if (!sfxOk()) return;
+          if (!sfxOk() || !gate("sndWin", 1000)) return;
           sndBoom("B");
           var t = A.ctx.currentTime;
           noise(t, 2.2, 0.32, "bandpass", 1100, 900, 0.6, null, 0.35);
@@ -894,7 +889,7 @@
           tone(1318, 0, t + 0.39, 0.7, "triangle", 0.08);
         }
         function sndFirework() {
-          if (!sfxOk()) return;
+          if (!sfxOk() || !gate("sndFirework", 1500)) return;
           var t0 = A.ctx.currentTime;
           for (var b = 0; b < 2; b++) {
             var t = t0 + b * 0.35;
@@ -903,27 +898,7 @@
             for (var i = 0; i < 18; i++) noise(t + 0.32 + rand(0, 0.7), 0.025, rand(0.08, 0.2), "highpass", rand(2500, 6000), 0, 1);
           }
         }
-        // light drum loop: 16 steps at 104 BPM
-        var KICK = [1,0,0,0, 0,0,0,0, 1,0,1,0, 0,0,0,0], SNARE = [0,0,0,0, 1,0,0,0, 0,0,0,0, 1,0,0,1], HAT = [1,0,1,0, 1,0,1,1, 1,0,1,0, 1,0,1,0];
-        function musicTick() {
-          if (!A.ctx) return;
-          var spb = 60 / 104 / 4;
-          while (A.next < A.ctx.currentTime + 0.15) {
-            var s = A.step % 16, t = A.next;
-            if (KICK[s]) tone(140, 45, t, 0.16, "sine", 0.7, A.mus);
-            if (SNARE[s]) { noise(t, 0.12, 0.35, "highpass", 1500, 0, 0.7, A.mus); tone(210, 160, t, 0.08, "triangle", 0.18, A.mus); }
-            if (HAT[s]) noise(t, 0.035, s % 4 === 0 ? 0.12 : 0.07, "highpass", 7500, 0, 1, A.mus);
-            A.step++; A.next += spb;
-          }
-        }
-        function musicStart() { return;
-          if (!A.ctx || A.musTimer) return;
-          A.step = 0; A.next = A.ctx.currentTime + 0.05;
-          A.musTimer = setInterval(musicTick, 40);
-        }
-        function musicStop() { clearInterval(A.musTimer); A.musTimer = null; }
         $("vol").addEventListener("input", function () { if (A.master) A.master.gain.value = this.value / 100; });
-        $("musicOn").addEventListener("change", function () { audioInit(); if (this.checked) musicStart(); else musicStop(); });
 
         // ---- event log ----
         var LOG = [];
@@ -931,8 +906,9 @@
           var d = new Date(), hh = ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2);
           LOG.push(hh + " · " + src + " · " + type + (summary ? " · " + summary : ""));
           if (LOG.length > 20) LOG.shift();
-          if ($("logOn").checked) renderLog();
+          if ($("logOn").checked && !logRaf) logRaf = requestAnimationFrame(function () { logRaf = 0; renderLog(); });
         }
+        var logRaf = 0;
         function renderLog() {
           var box = $("log"); box.innerHTML = "";
           if (!LOG.length) { var e = document.createElement("p"); e.textContent = "Nenhum evento ainda."; box.appendChild(e); return; }
@@ -1103,9 +1079,10 @@
         setStatus(false, "Desconectado");
         if (window.Chars) window.Chars.init($("charGL"), $("charFX"), {
           whoosh: function (team, big) { sndWhoosh(team, big); },
+          lost: function () { document.body.classList.remove("has-chars"); $("charGL").style.display = "none"; $("charFX").style.display = "none"; },
           impact: function (team, kind) {
-            if (kind === "kick") { sndBoom(team); restart(shaker, "is-bigshake"); particles(team, 18, true); }
-            else { sndImpact(team, false); restart(shaker, "is-shake"); }
+            if (kind === "kick") { sndBoom(team); shake(true); particles(team, 18, true); }
+            else { sndImpact(team, false); shake(false); }
           }
         }).then(function () { document.body.classList.add("has-chars"); }).catch(function (e) { console.warn("Personagens animados indisponíveis:", e); });
       })();
