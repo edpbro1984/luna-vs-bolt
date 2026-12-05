@@ -26,8 +26,14 @@
       .x-scene { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; background: url(bg.jpg) center -150px/1350px 900px no-repeat; }
       .x-scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 55%, transparent 40%, rgba(10,4,2,.6) 100%), linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.28)); }
       .x-shaker { position: absolute; inset: 0; }
+      .x-hud { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+      .x-hudarena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; }
       .x-arena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; z-index: 6; pointer-events: none; }
       .x-arena > * { pointer-events: auto; }
+      .x-scene.is-shake { animation: x-bgshake 0.28s ease-out; }
+      .x-scene.is-bigshake { animation: x-bgbigshake 0.55s ease-out; }
+      @keyframes x-bgshake { 0%,100% { background-position: center -150px; } 20% { background-position: calc(50% - 10px) -146px; } 40% { background-position: calc(50% + 9px) -155px; } 60% { background-position: calc(50% - 6px) -147px; } 80% { background-position: calc(50% + 4px) -152px; } }
+      @keyframes x-bgbigshake { 0%,100% { background-position: center -150px; } 10% { background-position: calc(50% - 28px) -138px; } 25% { background-position: calc(50% + 26px) -164px; } 40% { background-position: calc(50% - 20px) -140px; } 55% { background-position: calc(50% + 16px) -158px; } 75% { background-position: calc(50% - 8px) -146px; } }
       .x-shaker.is-shake { animation: x-shake 0.28s ease-out; }
       .x-shaker.is-bigshake { animation: x-bigshake 0.55s ease-out; }
       @keyframes x-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-10px,4px); } 40% { transform: translate(9px,-5px); } 60% { transform: translate(-6px,3px); } 80% { transform: translate(4px,-2px); } }
@@ -227,7 +233,7 @@
     <div class="page x-game" id="top">
       <div class="x-viewport">
         <div class="x-stage" id="stage">
-          <div class="x-scene"></div>
+          <div class="x-scene" id="scene"></div>
           <div class="x-shaker" id="shaker">
             <canvas class="x-cv" id="charFX" width="1080" height="1920"></canvas>
             <div class="x-arena" id="arena">
@@ -240,6 +246,13 @@
               <div class="x-char x-char--b"><img id="boy" src="bolt_idle.webp" width="512" height="590" alt="Robô Bolt" /></div>
             </div>
 
+            </div>
+            
+            <div class="x-fx" id="fx"></div>
+          </div>
+          <!-- HUD fixo: não treme com os efeitos -->
+          <div class="x-hud">
+            <div class="x-hudarena">
             <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>LUNA</span></div>
             <div class="x-tag x-tag--b x-out"><span>BOLT</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
@@ -266,8 +279,6 @@
               <p><img src="gift_pimenta.webp" alt="" height="38" /><span>Pimenta</span></p>
             </div>
 
-            
-            <div class="x-fx" id="fx"></div>
           </div>
         </div>
       </div>
@@ -432,7 +443,7 @@
         var FX_MAX = 140;
         function fxRoom(n) { if (document.hidden) return 0; var free = FX_MAX - fx.childElementCount; return free <= 0 ? 0 : Math.min(n, free); }
         var lastShake = 0;
-        function shake(big) { var t = performance.now(); if (!big && t - lastShake < 140) return; lastShake = t; restart(shaker, big ? "is-bigshake" : "is-shake"); }
+        function shake(big) { var t = performance.now(); if (!big && t - lastShake < 140) return; lastShake = t; restart(shaker, big ? "is-bigshake" : "is-shake"); var sc = document.getElementById("scene"); if (sc) restart(sc, big ? "is-bigshake" : "is-shake"); }
         var lastFw = 0;
         function particles(team, n, big) {
           var cx = barX(), cy = 1000;
