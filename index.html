@@ -54,6 +54,9 @@
       @keyframes x-hit { 0% { transform: rotate(0); } 40% { transform: rotate(var(--tilt)) scale(.95,1.04); } 100% { transform: rotate(0); } }
       .x-char--g img.is-hit { --tilt: -5deg; }
       .x-char--b img.is-hit { --tilt: 5deg; }
+      .x-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 600px; pointer-events: none; z-index: 3; }
+      .x-cv--fx { z-index: 4; }
+      .has-chars .x-char { display: none; }
       .x-shadow { position: absolute; bottom: -18px; left: -330px; width: 660px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
 
       .x-out { -webkit-text-stroke: 3px #1c0a2e; paint-order: stroke fill; text-shadow: 0 6px 0 #1c0a2e; }
@@ -111,9 +114,9 @@
       .x-float { position: absolute; font-weight: 800; font-size: 48px; animation: x-up 1s ease-out forwards; }
       @keyframes x-up { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -140px) scale(1.15); opacity: 0; } }
 
-      .x-banner { position: absolute; left: 0; right: 0; top: 170px; text-align: center; z-index: 15; pointer-events: none; display: none; }
+      .x-banner { position: absolute; left: 0; right: 0; top: 64px; text-align: center; z-index: 15; pointer-events: none; display: none; }
       .x-banner.is-on { display: block; }
-      .x-banner div { display: inline-block; padding: 20px 44px 14px; border: 7px solid #fff; border-radius: 30px; font-weight: 800; font-size: 74px; line-height: 1; transform: rotate(-4deg); animation: x-bannerin .6s cubic-bezier(.2,.9,.3,1.5), x-bannerpulse 1s ease-in-out .6s infinite; box-shadow: 0 16px 0 rgba(28,10,46,.5); }
+      .x-banner div { display: inline-block; padding: 20px 44px 14px; border: 7px solid #fff; border-radius: 30px; font-weight: 800; font-size: 58px; line-height: 1; transform: rotate(-4deg); animation: x-bannerin .6s cubic-bezier(.2,.9,.3,1.5), x-bannerpulse 1s ease-in-out .6s infinite; box-shadow: 0 16px 0 rgba(28,10,46,.5); }
       .x-banner.g div { background: linear-gradient(#ff5db6, #c50c78); }
       .x-banner.b div { background: linear-gradient(#4fd0ff, #0b78c4); }
       .x-banner small { display: block; font-size: 32px; margin-top: 10px; }
@@ -213,6 +216,8 @@
               <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Menina empurrando" /></div>
               <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Menino empurrando" /></div>
             </div>
+            <canvas class="x-cv" id="charGL" width="1080" height="600"></canvas>
+            <canvas class="x-cv x-cv--fx" id="charFX" width="1080" height="600"></canvas>
 
             <div class="x-live x-out"><i></i>AO VIVO</div>
             <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>MENINAS</span></div>
@@ -336,9 +341,11 @@
       </div>
     </div>
     <script src="hark.js"></script>
+    <script src="chars.js"></script>
     <script>
       (function () {
         var $ = function (id) { return document.getElementById(id); };
+        var Chars = window.Chars || { ready: false };
         var stage = $("stage"), shaker = $("shaker"), fx = $("fx");
         var S = { pos: 50, g: 0, b: 0, locked: false, users: {} };
         try { S.users = JSON.parse(localStorage.getItem("mvmUsers") || "{}") || {}; } catch (e) { S.users = {}; }
@@ -367,6 +374,7 @@
           $("halfB").style.left = p + "%";
           $("line").style.left = p + "%";
           $("fighters").style.left = p + "%";
+          if (Chars.ready) Chars.setPos(p);
         }
 
         function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
@@ -504,12 +512,13 @@
           render();
           if (kind !== "soft") {
             var me = team === "G" ? $("girl") : $("boy"), them = team === "G" ? $("boy") : $("girl");
-            if (kind === "normal") attack(team, false); else restart(me, "is-shove");
+            if (kind === "normal") { if (Chars.ready) { Chars.pushing(team); Chars.punch(team); } else attack(team, false); } else restart(me, "is-shove");
             restart(shaker, kind === "super" ? "is-bigshake" : "is-shake");
             particles(team, kind === "super" ? 26 : 5, kind === "super");
             if (kind === "normal" && Math.random() < .7) toss(team, false);
           } else {
             particles(team, 2, false);
+            if (Chars.ready) Chars.pushing(team);
           }
           if (S.pos >= 100) win("G"); else if (S.pos <= 0) win("B");
         }
@@ -524,7 +533,7 @@
           if (S.locked || total <= 0) return;
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
-          if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); }
+          if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); } tossBurst(team, 10, true); }
           if (queue.length > 60) {
             var sum = { G: 0, B: 0 }; queue.forEach(function (q) { sum[q[0]] += q[1]; });
             queue = []; ["G", "B"].forEach(function (tm) { if (sum[tm] > 0) for (var j = 0; j < 8; j++) queue.push([tm, sum[tm] / 8, "normal"]); });
@@ -543,9 +552,10 @@
           confetti(team, 140);
           restart(shaker, "is-bigshake");
           sndWin();
+          if (Chars.ready) Chars.win(team);
           setTimeout(function () {
             bn.className = "x-banner";
-            S.pos = 50; render(); S.locked = false;
+            S.pos = 50; render(); if (Chars.ready) Chars.reset(); S.locked = false;
           }, 4000);
         }
 
@@ -733,7 +743,7 @@
         $("closePanel").addEventListener("click", function () { togglePanel(false); });
         $("resetBtn").addEventListener("click", function () {
           S.g = 0; S.b = 0; $("scoreG").textContent = "0"; $("scoreB").textContent = "0";
-          queue.length = 0; S.pos = 50; render();
+          queue.length = 0; S.pos = 50; render(); if (Chars.ready) Chars.reset();
         });
         function syncLegend() { document.querySelectorAll(".x-lg").forEach(function (i) { $(i.getAttribute("data-lg")).textContent = i.value; }); }
         document.querySelectorAll(".x-lg").forEach(function (i) { i.addEventListener("input", syncLegend); });
@@ -1091,6 +1101,13 @@
 
         render();
         setStatus(false, "Desconectado");
+        if (window.Chars) window.Chars.init($("charGL"), $("charFX"), {
+          whoosh: function (team, big) { sndWhoosh(team, big); },
+          impact: function (team, kind) {
+            if (kind === "kick") { sndBoom(team); restart(shaker, "is-bigshake"); particles(team, 18, true); }
+            else { sndImpact(team, false); restart(shaker, "is-shake"); }
+          }
+        }).then(function () { document.body.classList.add("has-chars"); }).catch(function (e) { console.warn("Personagens animados indisponíveis:", e); });
       })();
     </script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}</script>
