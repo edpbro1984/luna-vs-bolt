@@ -11,7 +11,7 @@
   "use strict";
   var W = 1080, H = 1920;
   var FEET = 1140, DRAW_H = 400, IMG_W = 512, IMG_H = 590, K = DRAW_H / IMG_H, DW = IMG_W * K;
-  var BAR_TOP = 760, BAR_BOT = 1196, ARENA_T = 620, ARENA_H = 600;
+  var BAR_TOP = 620, BAR_BOT = 1220, ARENA_T = 620, ARENA_H = 600;
   // a barreira percorre a tela inteira (pos 0..100 = x 0..1080). O robô sai 100% da tela
   // quando a barreira chega a OUTX px da borda dele.
   var OUTX = 60, OUTP = OUTX / W * 100, MINGAP = 66, MAXRISE = 100;
@@ -239,7 +239,7 @@
       cx.restore();
       cx.strokeStyle = "rgba(0,0,0,0.6)"; cx.lineWidth = 2; cx.strokeRect(bx - 54, y, 108, 20);
     }
-    beam(top - 4); beam(bot - 26);
+    beam(top); beam(bot - 20);
     // lâmpadas
     var on = (Math.sin(t * 6) > 0) ? 1 : 0.35;
     cx.globalCompositeOperation = "lighter";

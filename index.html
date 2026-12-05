@@ -66,6 +66,7 @@
       .x-gear { position: fixed; top: 10px; left: 10px; width: 48px; height: 48px; border-radius: 14px; border: 3px solid #fff; background: #2a1440; color: #fff; font-size: 26px; cursor: pointer; z-index: 40; display: grid; place-items: center; opacity: .85; }
       .x-gear:hover { opacity: 1; }
       .x-live { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); background: #ff1f3d; color: #fff; font-weight: 800; font-size: 22px; padding: 2px 16px 0; border-radius: 999px; border: 3px solid #fff; display: flex; align-items: center; gap: 12px; z-index: 10; box-shadow: 0 6px 0 rgba(0,0,0,.25); letter-spacing: 1px; }
+      .x-live--bottom { top: 1550px; z-index: 12; }
       .x-live i { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: x-blink 1s steps(2) infinite; }
       @keyframes x-blink { 50% { opacity: 0; } }
 
@@ -224,12 +225,12 @@
               <div class="x-char x-char--b"><img id="boy" src="bolt_idle.webp" width="512" height="590" alt="Robô Bolt" /></div>
             </div>
 
-            <div class="x-live x-out"><i></i>AO VIVO</div>
             <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>LUNA</span></div>
             <div class="x-tag x-tag--b x-out"><span>BOLT</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             </div>
+            <div class="x-live x-live--bottom x-out"><i></i>AO VIVO</div>
 
             <div class="x-legend x-legend--g" id="legend">
               <p><span class="e">🌹</span><span id="lg1"></span></p>
