@@ -171,14 +171,11 @@
       .x-test:hover { background: #4d3168; }
       .x-alt { min-height: 44px; margin-top: 8px; padding: 0 10px; border: 0; background: none; color: #8fe1ff; font: 600 14px var(--sans); text-decoration: underline; cursor: pointer; }
       .x-entry__note { margin: 6px 0 0; font: 400 12px/1.4 var(--sans); color: #cbbde0; }
-          .x-pose { position: absolute; bottom: 0; height: 470px; width: auto; max-width: none; display: none; filter: drop-shadow(0 18px 0 rgba(0,0,0,.18)) drop-shadow(0 0 3px rgba(0,0,0,.35)); }
-      .x-char--g .x-pose { right: -24px; transform-origin: bottom right; }
-      .x-char--b .x-pose { left: -24px; transform-origin: bottom left; }
-      .x-char.is-attack > img:not(.x-pose) { visibility: hidden; }
-      .x-char .x-pose.on { display: block; animation: x-strike .32s cubic-bezier(.2,1.4,.4,1); }
-      .x-char--g .x-pose.on { --dx: 46px; }
-      .x-char--b .x-pose.on { --dx: -46px; }
-      @keyframes x-strike { 0% { transform: translateX(calc(var(--dx) * -.6)) scale(.97); } 45% { transform: translateX(var(--dx)) scale(1.06); } 100% { transform: translateX(0) scale(1); } }
+          .x-char img.is-lunge { animation: x-lunge .36s cubic-bezier(.2,1.3,.4,1); }
+      .x-char img.is-lunge-big { animation: x-lunge-big .55s cubic-bezier(.2,1.3,.4,1); }
+      .x-char--g img { --d: 1; } .x-char--b img { --d: -1; }
+      @keyframes x-lunge { 0% { transform: translateX(0) rotate(0) scale(1); } 25% { transform: translateX(calc(var(--d) * -22px)) rotate(calc(var(--d) * -4deg)) scale(.97,1.03); } 55% { transform: translateX(calc(var(--d) * 48px)) rotate(calc(var(--d) * 6deg)) scale(1.1,.94); } 100% { transform: translateX(0) rotate(0) scale(1); } }
+      @keyframes x-lunge-big { 0% { transform: translateX(0) scale(1); } 30% { transform: translateX(calc(var(--d) * -40px)) rotate(calc(var(--d) * -7deg)) scale(.94,1.06); } 55% { transform: translateX(calc(var(--d) * 90px)) rotate(calc(var(--d) * 9deg)) scale(1.18,.9); } 75% { transform: translateX(calc(var(--d) * 60px)) scale(1.05); } 100% { transform: translateX(0) scale(1); } }
       .x-impact { position: absolute; z-index: 32; pointer-events: none; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 10px solid #fff; box-shadow: 0 0 40px 14px rgba(255,255,255,.85), inset 0 0 30px rgba(255,240,180,.9); animation: x-ring .5s ease-out forwards; }
       .x-impact.big { border-color: #ffe27a; animation-duration: .8s; }
       @keyframes x-ring { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(9); opacity: 0; border-width: 2px; } }
@@ -202,8 +199,8 @@
             <div class="x-line" id="line"></div>
             <div class="x-fighters" id="fighters">
               <div class="x-shadow"></div>
-              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Menina empurrando" /><img class="x-pose" id="gPunch" src="girl_punch.webp" alt="" /><img class="x-pose" id="gKick" src="girl_kick.webp" alt="" /></div>
-              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Menino empurrando" /><img class="x-pose" id="bPunch" src="boy_punch.webp" alt="" /><img class="x-pose" id="bKick" src="boy_kick.webp" alt="" /></div>
+              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Menina empurrando" /></div>
+              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Menino empurrando" /></div>
             </div>
 
             <div class="x-live x-out"><i></i>AO VIVO</div>
@@ -459,14 +456,8 @@
         function attack(team, big) {
           var now = performance.now();
           if (!big && now - lastAtk < 160) return; lastAtk = now;
-          var ch = document.querySelector(team === "G" ? ".x-char--g" : ".x-char--b");
-          var kick = big ? Math.random() < .6 : Math.random() < .35;
-          var on = $(team === "G" ? (kick ? "gKick" : "gPunch") : (kick ? "bKick" : "bPunch"));
-          var off = $(team === "G" ? (kick ? "gPunch" : "gKick") : (kick ? "bPunch" : "bKick"));
-          off.classList.remove("on");
-          ch.classList.add("is-attack"); restart(on, "on");
-          clearTimeout(atkT[team]);
-          atkT[team] = setTimeout(function () { on.classList.remove("on"); ch.classList.remove("is-attack"); }, big ? 520 : 340);
+          var kick = Math.random() < .4, me = team === "G" ? $("girl") : $("boy");
+          me.classList.remove("is-lunge", "is-lunge-big", "is-shove"); void me.offsetWidth; me.classList.add(big ? "is-lunge-big" : "is-lunge");
           sndWhoosh(team, big);
           setTimeout(function () {
             var x = S.pos * 10.8, y = kick ? 1590 : 1500;
@@ -490,8 +481,7 @@
           render();
           if (kind !== "soft") {
             var me = team === "G" ? $("girl") : $("boy"), them = team === "G" ? $("boy") : $("girl");
-            restart(me, "is-shove");
-            if (kind === "normal") attack(team, false);
+            if (kind === "normal") attack(team, false); else restart(me, "is-shove");
             restart(shaker, kind === "super" ? "is-bigshake" : "is-shake");
             particles(team, kind === "super" ? 26 : 5, kind === "super");
             if (kind === "normal" && Math.random() < .7) toss(team, false);
