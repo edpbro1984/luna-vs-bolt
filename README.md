@@ -9,4 +9,4 @@ Jogo para TikTok LIVE: dois robôs, Luna (rosa, esquerda) e Bolt (azul, direita)
 
 Conexão via Euler Stream (tela de entrada) ou TikFinity (`ws://localhost:21213`). Abra ⚙ (ou tecla **S**) para configurações, presentes e modo teste. Atalhos de teste: **1**, **2**, **3**, **4**, **L**, **B**.
 
-Arquivos: `index.html` (jogo), `chars.js` (robôs e efeitos em Canvas 2D), `bg.jpg` (cenário), `luna_*.webp` / `bolt_*.webp` (poses dos robôs), `sw.js` + `manifest.json` (PWA).
+Arquivos: `index.html` (jogo), `chars.js` (robôs e efeitos em Canvas 2D), `controls.js` (painéis de fliperama, mãozinhas e cabos abaixo da arena), `bg.jpg` (cenário), `luna_*.webp` / `bolt_*.webp` (poses dos robôs), `sw.js` + `manifest.json` (PWA).
