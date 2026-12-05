@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Girls vs Boys Live</title>
+    <title>Luna vs Bolt Live</title>
     <link rel="manifest" href="manifest.json" />
     <meta name="theme-color" content="#000000" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -21,28 +21,34 @@
       .x-game, .x-game * { box-sizing: border-box; }
       .x-game { --pink: #ff3fa4; --blue: #22b8ff; font-family: "Baloo 2", var(--sans); }
       .x-viewport { position: fixed; inset: 0; background: #000; overflow: hidden; }
-      .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; }
+      .x-viewport::before { content: ""; position: absolute; inset: -40px; background: url(bg.jpg) center/cover no-repeat; filter: blur(24px) brightness(.35) saturate(1.2); }
+      .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; background: #120804; }
+      /* cenário: siderúrgica (bg.jpg). Fundo desfocado no palco inteiro + foto nítida na faixa da arena */
+      .x-scene { position: absolute; inset: -30px; background: url(bg.jpg) center 52%/auto 1920px no-repeat; filter: blur(14px) brightness(.42) saturate(1.15); }
+      .x-scene2 { position: absolute; left: 0; right: 0; top: 470px; height: 900px; background: url(bg.jpg) center 55%/cover no-repeat; -webkit-mask-image: linear-gradient(transparent 0, #000 22%, #000 80%, transparent 100%); mask-image: linear-gradient(transparent 0, #000 22%, #000 80%, transparent 100%); }
+      .x-scene2::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 55%, transparent 40%, rgba(10,4,2,.6) 100%), linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.28)); }
       .x-shaker { position: absolute; inset: 0; }
-      .x-arena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; }
+      .x-arena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; z-index: 6; pointer-events: none; }
+      .x-arena > * { pointer-events: auto; }
       .x-shaker.is-shake { animation: x-shake 0.28s ease-out; }
       .x-shaker.is-bigshake { animation: x-bigshake 0.55s ease-out; }
       @keyframes x-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-10px,4px); } 40% { transform: translate(9px,-5px); } 60% { transform: translate(-6px,3px); } 80% { transform: translate(4px,-2px); } }
       @keyframes x-bigshake { 0%,100% { transform: translate(0,0) rotate(0); } 10% { transform: translate(-28px,12px) rotate(-1deg); } 25% { transform: translate(26px,-14px) rotate(1deg); } 40% { transform: translate(-20px,10px) rotate(-.6deg); } 55% { transform: translate(16px,-8px); } 75% { transform: translate(-8px,4px); } }
 
-      .x-half { position: absolute; top: 0; bottom: 0; transition: width .25s cubic-bezier(.2,.9,.3,1.3), left .25s cubic-bezier(.2,.9,.3,1.3); overflow: hidden; }
+      .x-half { display: none; position: absolute; top: 0; bottom: 0; transition: width .25s cubic-bezier(.2,.9,.3,1.3), left .25s cubic-bezier(.2,.9,.3,1.3); overflow: hidden; }
       .x-half--g { left: 0; width: 50%; background: radial-gradient(120% 60% at 30% 35%, #ff8fd0 0%, transparent 60%), linear-gradient(170deg, #ff6ec7 0%, #e0128a 55%, #9c0a63 100%); }
       .x-half--b { left: 50%; right: 0; background: radial-gradient(120% 60% at 70% 35%, #a8ecff 0%, transparent 60%), linear-gradient(190deg, #6fe0ff 0%, #1497e6 55%, #0a4f9c 100%); }
       .x-half::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.14) 3px, transparent 4px); background-size: 46px 46px; }
       .x-stripes { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; border-top: 5px solid rgba(255,255,255,.85); }
       .x-half--g .x-stripes { background: repeating-linear-gradient(-45deg, #ff2d95 0 22px, #ffd1ea 22px 44px); }
       .x-half--b .x-stripes { background: repeating-linear-gradient(45deg, #0f8fe0 0 22px, #d4f3ff 22px 44px); }
-      .x-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 10px; margin-left: -5px; background: linear-gradient(#fff, rgba(255,255,255,.4)); box-shadow: 0 0 30px 8px rgba(255,255,255,.7); transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 2; }
+      .x-line { display: none; position: absolute; top: 0; bottom: 0; left: 50%; width: 10px; margin-left: -5px; background: linear-gradient(#fff, rgba(255,255,255,.4)); box-shadow: 0 0 30px 8px rgba(255,255,255,.7); transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 2; }
 
       .x-fighters { position: absolute; left: 50%; bottom: 56px; width: 0; height: 360px; overflow: visible; transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 3; }
       .x-char { position: absolute; bottom: 0; height: 360px; flex-shrink: 0; animation: x-bob 0.9s ease-in-out infinite; }
       .x-char--g { right: 0; width: 342px; min-width: 342px; transform-origin: bottom right; }
       .x-char--b { left: 0; width: 342px; min-width: 342px; transform-origin: bottom left; animation-delay: -.45s; }
-      .x-char img { width: 100%; height: 360px; min-width: 100%; max-width: none; object-fit: contain; display: block; filter: drop-shadow(0 18px 0 rgba(0,0,0,.18)) drop-shadow(0 0 3px rgba(0,0,0,.35)); }
+      .x-char img { width: 100%; height: 360px; min-width: 100%; max-width: none; object-fit: contain; display: block; }
       .x-char--g img { object-position: right bottom; }
       .x-char--b img { object-position: left bottom; }
       .x-char--g img { transform-origin: bottom right; }
@@ -54,10 +60,9 @@
       @keyframes x-hit { 0% { transform: rotate(0); } 40% { transform: rotate(var(--tilt)) scale(.95,1.04); } 100% { transform: rotate(0); } }
       .x-char--g img.is-hit { --tilt: -5deg; }
       .x-char--b img.is-hit { --tilt: 5deg; }
-      .x-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 600px; pointer-events: none; z-index: 3; }
-      .x-cv--fx { z-index: 4; }
+      .x-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 5; }
       .has-chars .x-char { display: none; }
-      .x-shadow { position: absolute; bottom: -18px; left: -330px; width: 660px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
+      .x-shadow { display: none; position: absolute; bottom: -18px; left: -330px; width: 660px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
 
       .x-out { -webkit-text-stroke: 3px #1c0a2e; paint-order: stroke fill; text-shadow: 0 6px 0 #1c0a2e; }
       .x-gear { position: fixed; top: 10px; left: 10px; width: 48px; height: 48px; border-radius: 14px; border: 3px solid #fff; background: #2a1440; color: #fff; font-size: 26px; cursor: pointer; z-index: 40; display: grid; place-items: center; opacity: .85; }
@@ -164,7 +169,7 @@
       body.is-entry .x-gear, body.is-entry .x-dot { visibility: hidden; }
       .x-gear, .x-dot { transition: opacity .4s; }
       body.ui-idle .x-gear, body.ui-idle .x-dot { opacity: 0; pointer-events: none; }
-      .x-entry { position: fixed; inset: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: max(24px, 5vh) 18px 32px; background: radial-gradient(80% 50% at 0% 0%, rgba(255,63,164,.45), transparent 70%), radial-gradient(80% 50% at 100% 100%, rgba(34,184,255,.45), transparent 70%), rgba(28,10,46,.45); color: #fff; text-align: center; }
+      .x-entry { position: fixed; inset: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: max(24px, 5vh) 18px 32px; background: radial-gradient(80% 50% at 0% 0%, rgba(255,63,164,.45), transparent 70%), radial-gradient(80% 50% at 100% 100%, rgba(34,184,255,.45), transparent 70%), rgba(20,8,4,.45); color: #fff; text-align: center; }
       .x-entry[hidden] { display: none; }
       .x-entry__inner { width: 100%; max-width: 460px; margin: auto 0; }
       .x-entry h1 { margin: 0; font: 800 clamp(34px, 10vw, 58px)/1.02 "Baloo 2", var(--sans); letter-spacing: .5px; filter: drop-shadow(0 5px 0 #1c0a2e); }
@@ -210,25 +215,26 @@
     <div class="page x-game" id="top">
       <div class="x-viewport">
         <div class="x-stage" id="stage">
+          <div class="x-scene"></div>
+          <div class="x-scene2"></div>
           <div class="x-shaker" id="shaker">
+            <canvas class="x-cv" id="charFX" width="1080" height="1920"></canvas>
             <div class="x-arena" id="arena">
             <div class="x-half x-half--g" id="halfG"><div class="x-stripes"></div></div>
             <div class="x-half x-half--b" id="halfB"><div class="x-stripes"></div></div>
             <div class="x-line" id="line"></div>
             <div class="x-fighters" id="fighters">
               <div class="x-shadow"></div>
-              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Girl empurrando" /></div>
-              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Boy empurrando" /></div>
+              <div class="x-char x-char--g"><img id="girl" src="luna_idle.webp" width="512" height="590" alt="Robô Luna" /></div>
+              <div class="x-char x-char--b"><img id="boy" src="bolt_idle.webp" width="512" height="590" alt="Robô Bolt" /></div>
             </div>
-            <canvas class="x-cv" id="charGL" width="1080" height="600"></canvas>
-            <canvas class="x-cv x-cv--fx" id="charFX" width="1080" height="600"></canvas>
 
             <div class="x-live x-out"><i></i>AO VIVO</div>
-            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>GIRLS</span></div>
-            <div class="x-tag x-tag--b x-out"><span>BOYS</span><b id="scoreB">0</b></div>
+            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>LUNA</span></div>
+            <div class="x-tag x-tag--b x-out"><span>BOLT</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
-            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">GIRLS VENCERAM!</span><small>Nova rodada em instantes…</small></div></div>
+            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">LUNA VENCEU!</span><small>Nova rodada em instantes…</small></div></div>
             </div>
 
             <div class="x-legend x-legend--g" id="legend">
@@ -267,18 +273,18 @@
 
         <h3>Modo teste</h3>
         <div class="x-row">
-          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="1">1 · Empurrão GIRLS</button>
-          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="2">2 · Empurrão BOYS</button>
-          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="3">3 · SUPER GIRLS</button>
-          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="4">4 · SUPER BOYS</button>
+          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="1">1 · Mísseis LUNA</button>
+          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="2">2 · Mísseis BOLT</button>
+          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="3">3 · SUPER LUNA (chuva)</button>
+          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="4">4 · SUPER BOLT (chuva)</button>
         </div>
         <div class="x-row" style="margin-top:10px">
-          <button class="x-btn x-btn--ghost" type="button" data-test="g">G · Comentário</button>
-          <button class="x-btn x-btn--ghost" type="button" data-test="b">B · Comentário</button>
+          <button class="x-btn x-btn--ghost" type="button" data-test="l">L · Comentário (raio)</button>
+          <button class="x-btn x-btn--ghost" type="button" data-test="b">B · Comentário (raio)</button>
         </div>
         <label class="x-check"><input type="checkbox" id="botsOn" /> Bots jogam quando não tem ninguém (risco de restrição no TikTok)</label>
         <label class="x-check"><input type="checkbox" id="demo" /> Demo automático (espectadores simulados)</label>
-        <p class="x-hint">Atalhos: 1, 2, 3, 4, G, B · S abre/fecha este painel.</p>
+        <p class="x-hint">Atalhos: 1, 2, 3, 4, L, B · S abre/fecha este painel.</p>
 
         <h3>Som</h3>
         <label>Volume geral <input type="range" id="vol" min="0" max="100" value="100" /></label>
@@ -289,13 +295,13 @@
         <div class="x-log" id="log" hidden aria-live="off"><p>Nenhum evento ainda.</p></div>
 
         <h3>Presentes</h3>
-        <label>GIRLS normal (nomes ou IDs) <input type="text" id="gNormal" value="Rose, Rosa, 5655" /></label>
-        <label>BOYS normal (nomes ou IDs) <input type="text" id="bNormal" value="TikTok, 5269" /></label>
-        <label>GIRLS super <input type="text" id="gSuper" value="Perfume, Friendship Necklace, Doughnut" /></label>
-        <label>BOYS super <input type="text" id="bSuper" value="Hand Hearts, Finger Heart, Cap" /></label>
+        <label>LUNA normal (nomes ou IDs) <input type="text" id="gNormal" value="Rose, Rosa, 5655" /></label>
+        <label>BOLT normal (nomes ou IDs) <input type="text" id="bNormal" value="TikTok, 5269" /></label>
+        <label>LUNA super <input type="text" id="gSuper" value="Perfume, Friendship Necklace, Doughnut" /></label>
+        <label>BOLT super <input type="text" id="bSuper" value="Hand Hearts, Finger Heart, Cap" /></label>
         <label>Moedas mínimas para super <input type="number" id="superMin" value="10" min="0" /></label>
 
-        <h3>Força dos empurrões</h3>
+        <h3>Força dos ataques (empurram a barreira)</h3>
         <div class="x-row">
           <label>Normal <input type="number" id="stNormal" value="1.5" step="0.1" min="0" /></label>
           <label>Super <input type="number" id="stSuper" value="12" step="0.5" min="0" /></label>
@@ -308,7 +314,7 @@
         <label class="x-check"><input type="checkbox" id="legendOn" /> Mostrar legenda de presentes (pode gerar restrição)</label>
         <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa" /></label>
         <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok" /></label>
-        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER G" /></label>
+        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER L" /></label>
         <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="SUPER B" /></label>
         <label>Linha 5 <input type="text" class="x-lg" data-lg="lg5" value="Outros presentes: seu time" /></label>
 
@@ -329,8 +335,8 @@
 
       <div class="x-entry" id="entry" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
         <div class="x-entry__inner">
-          <h1 id="entryTitle"><span class="x-em">💖</span> <span class="x-grad">GIRLS vs BOYS</span> <span class="x-em">💙</span></h1>
-          <p class="x-entry__sub">Dois times, uma linha. O chat escolhe com G ou B; os presentes empurram.</p>
+          <h1 id="entryTitle"><span class="x-em">🤖</span> <span class="x-grad">LUNA vs BOLT</span> <span class="x-em">⚡</span></h1>
+          <p class="x-entry__sub">Dois robôs, uma barreira. O chat escolhe com L ou B; os presentes disparam mísseis.</p>
           <form class="x-card" id="entryForm" autocomplete="off">
             <label>Seu @ do TikTok
               <span class="x-field"><input type="text" id="euUser" placeholder="seu_usuario" autocapitalize="off" spellcheck="false" /></span>
@@ -355,7 +361,7 @@
         var Chars = window.Chars || { ready: false };
         var stage = $("stage"), shaker = $("shaker"), fx = $("fx");
         var S = { pos: 50, g: 0, b: 0, locked: false, users: {} };
-        try { S.users = JSON.parse(localStorage.getItem("mvmUsers") || "{}") || {}; } catch (e) { S.users = {}; }
+        try { S.users = JSON.parse(localStorage.getItem("lvbUsers") || "{}") || {}; } catch (e) { S.users = {}; }
         var saveT = null;
         function setTeam(uid, team) {
           if (!uid) return;
@@ -363,7 +369,7 @@
           delete S.users[uid]; S.users[uid] = team;
           var uk = Object.keys(S.users); if (uk.length > 5000) for (var i = 0; i < uk.length - 5000; i++) delete S.users[uk[i]];
           clearTimeout(saveT);
-          saveT = setTimeout(function () { try { localStorage.setItem("mvmUsers", JSON.stringify(S.users)); } catch (e) {} }, 500);
+          saveT = setTimeout(function () { try { localStorage.setItem("lvbUsers", JSON.stringify(S.users)); } catch (e) {} }, 500);
         }
         var pending = {};
         var queue = [], qTimer = null;
@@ -386,6 +392,8 @@
           if (Chars.ready) Chars.setPos(p);
         }
 
+        // posição da barreira no palco (mesmo mapeamento do chars.js: 360..720 px)
+        function barX() { return 360 + S.pos * 3.6; }
         function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
         function rand(a, b) { return a + Math.random() * (b - a); }
@@ -396,8 +404,8 @@
         function shake(big) { var t = performance.now(); if (!big && t - lastShake < 140) return; lastShake = t; restart(shaker, big ? "is-bigshake" : "is-shake"); }
         var lastFw = 0;
         function particles(team, n, big) {
-          var cx = S.pos * 10.8, cy = 1080;
-          var set = team === "G" ? ["💖", "💗", "💕", "❤️"] : ["⭐", "🌟", "✨", "💫"];
+          var cx = barX(), cy = 1000;
+          var set = team === "G" ? ["💗", "✨", "💥", "⚡"] : ["💙", "✨", "💥", "⚡"];
           n = fxRoom(n);
           for (var i = 0; i < n; i++) {
             var e = document.createElement("span");
@@ -420,8 +428,8 @@
           var e = document.createElement("span");
           e.className = "x-float x-out";
           e.textContent = txt;
-          e.style.left = (team === "G" ? Math.max(12, S.pos - 14) : Math.min(88, S.pos + 14)) * 10.8 + "px";
-          e.style.top = "760px";
+          e.style.left = (team === "G" ? Math.max(150, barX() - 150) : Math.min(930, barX() + 150)) + "px";
+          e.style.top = "700px";
           e.style.color = team === "G" ? "#ffd1ea" : "#d4f3ff";
           fx.appendChild(e);
           setTimeout(e.remove.bind(e), 1000);
@@ -467,10 +475,10 @@
           sndFirework();
         }
 
-        var TOSS = { G: ["🍭", "💄", "🍫", "🧁", "🍬", "🎀", "🍓", "💅"], B: ["⚽", "🏀", "🎮", "🍔", "🏎️", "🛹", "🧢", "🏈"] };
+        var TOSS = { G: ["🔩", "⚙️", "💗", "⚡"], B: ["🔩", "⚙️", "💙", "⚡"] };
         function toss(team, big) {
           if (!fxRoom(2)) return;
-          var cx = S.pos * 10.8;
+          var cx = barX();
           var tx = team === "G" ? cx - rand(150, 330) : cx + rand(150, 330);
           var ty = rand(900, 1080);
           var sx = team === "G" ? rand(-60, Math.max(60, cx - 300)) : rand(Math.min(1020, cx + 300), 1140);
@@ -510,7 +518,7 @@
           me.classList.remove("is-lunge", "is-lunge-big", "is-shove"); void me.offsetWidth; me.classList.add(big ? "is-lunge-big" : "is-lunge");
           sndWhoosh(team, big);
           setTimeout(function () {
-            var x = S.pos * 10.8, y = kick ? 1110 : 1030;
+            var x = barX(), y = kick ? 1110 : 1030;
             var r = document.createElement("span"); r.className = "x-impact" + (big ? " big" : "");
             r.style.left = x + "px"; r.style.top = y + "px"; fx.appendChild(r); setTimeout(r.remove.bind(r), 900);
             if (big || Math.random() < .45) {
@@ -533,10 +541,10 @@
             if (kind === "normal") { if (Chars.ready) { Chars.pushing(team); Chars.punch(team); } else attack(team, false); }
             else if (Chars.ready) Chars.pushing(team); else restart(team === "G" ? $("girl") : $("boy"), "is-shove");
             shake(kind === "super");
-            particles(team, kind === "super" ? 26 : 5, kind === "super");
-            if (kind === "normal" && Math.random() < .7) toss(team, false);
+            particles(team, kind === "super" ? 14 : 3, kind === "super");
+            if (kind === "normal" && !Chars.ready && Math.random() < .7) toss(team, false);
           } else {
-            particles(team, 2, false);
+            if (!Chars.ready) particles(team, 2, false);
             if (Chars.ready) Chars.pushing(team);
           }
           if (S.pos >= 100) win("G"); else if (S.pos <= 0) win("B");
@@ -552,7 +560,7 @@
           if (S.locked || total <= 0) return;
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
-          if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); } tossBurst(team, 10, true); }
+          if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); } }
           if (queue.length > 60) {
             var sum = { G: 0, B: 0 }, hit = { G: false, B: false }; queue.forEach(function (q) { sum[q[0]] += q[1]; if (q[2] !== "soft") hit[q[0]] = true; });
             queue = []; ["G", "B"].forEach(function (tm) { if (sum[tm] > 0) for (var j = 0; j < 8; j++) queue.push([tm, sum[tm] / 8, hit[tm] && j % 3 === 0 ? "normal" : "soft"]); });
@@ -566,7 +574,7 @@
           var sc = team === "G" ? $("scoreG") : $("scoreB");
           sc.textContent = team === "G" ? S.g : S.b; restart(sc, "is-pop");
           var bn = $("banner");
-          $("bannerText").textContent = team === "G" ? "GIRLS VENCERAM!" : "BOYS VENCERAM!";
+          $("bannerText").textContent = team === "G" ? "LUNA VENCEU!" : "BOLT VENCEU!";
           bn.className = "x-banner is-on " + (team === "G" ? "g" : "b");
           confetti(team, fxRoom(140));
           shake(true);
@@ -583,14 +591,14 @@
           var av = el.querySelector(".x-sup__av");
           av.innerHTML = "";
           if (pic) { var im = document.createElement("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = pic; av.appendChild(im); }
-          else av.textContent = team === "G" ? "💖" : "⭐";
+          else av.textContent = team === "G" ? "💗" : "💙";
           el.querySelector(".x-sup__name").textContent = name || "Anônimo";
           el.querySelector(".x-sup__n").textContent = "x" + (count || 1);
           el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on");
         }
 
         // ---- event handlers ----
-        var G_WORDS = ["g", "girl", "girls", "menina", "meninas"], B_WORDS = ["b", "boy", "boys", "menino", "meninos"];
+        var G_WORDS = ["l", "luna"], B_WORDS = ["b", "bolt"]; // G = time Luna (interno), B = time Bolt
         function onChat(d) {
           lastReal = performance.now();
           var c = String(d.comment || "").trim().toLowerCase().replace(/[!.?,\s]+$/g, "").replace(/^[#@]/, ""), team = null;
@@ -599,6 +607,7 @@
           if (!d.uniqueId || S.users[d.uniqueId] !== team) sndJoin(team);
           setTeam(d.uniqueId, team);
           enqueue(team, num("stChat", 0.5), "soft", 1);
+          if (Chars.ready && !S.locked) Chars.beam(team); else if (!S.locked) attack(team, false);
           if (d.uniqueId && pending[d.uniqueId]) { var pg = pending[d.uniqueId]; delete pending[d.uniqueId]; pg.forEach(function (x) { applyGift(team, x.kind, x.d, x.n); }); }
         }
         function classify(d) {
@@ -627,7 +636,7 @@
             e.style.top = LANES[li] + "px";
             var av;
             if (d.profilePictureUrl) { av = document.createElement("img"); av.src = d.profilePictureUrl; av.referrerPolicy = "no-referrer"; av.onerror = function () { this.replaceWith(Object.assign(document.createElement("div"), { className: "av", textContent: "👤" })); }; }
-            else { av = document.createElement("div"); av.className = "av"; av.textContent = it.team === "G" ? "👧" : "👦"; }
+            else { av = document.createElement("div"); av.className = "av"; av.textContent = "🤖"; }
             var t = document.createElement("span");
             t.textContent = String(d.nickname || d.uniqueId || "alguém").slice(0, 18) + "  ";
             var g = document.createElement("small");
@@ -655,12 +664,12 @@
           var kind = dia >= num("superMin", 10) ? "super" : "normal";
           var team = d.uniqueId && S.users[d.uniqueId];
           if (team) { applyGift(team, kind, d, n); return; }
-          // ainda não escolheu time: guarda o presente e aplica quando comentar G ou B
+          // ainda não escolheu time: guarda o presente e aplica quando comentar L ou B
           if (!d.uniqueId) return;
           var pl = pending[d.uniqueId] || (pending[d.uniqueId] = []);
           if (pl.length < 20) pl.push({ kind: kind, d: d, n: n });
           var pk = Object.keys(pending); if (pk.length > 300) delete pending[pk[0]];
-          logEvent("JOGO", "pendente", "@" + d.uniqueId + " " + (d.giftName || "presente") + ": aguardando G ou B");
+          logEvent("JOGO", "pendente", "@" + d.uniqueId + " " + (d.giftName || "presente") + ": aguardando L ou B");
 
         }
         function onShare(d) {
@@ -737,7 +746,7 @@
           else if (k === "2") onGift({ giftName: "TikTok", giftId: 5269, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
           else if (k === "3") onGift({ giftName: list("gSuper")[0] || "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
           else if (k === "4") onGift({ giftName: list("bSuper")[0] || "Hand Hearts", repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who });
-          else if (k === "g" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who });
+          else if (k === "l" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who });
         }
         document.querySelectorAll("[data-test]").forEach(function (b) { b.addEventListener("click", function () { test(b.getAttribute("data-test")); }); });
 
@@ -769,7 +778,9 @@
           var amt = rand(1.2, 3.2);
           var nxt = S.pos + (team === "G" ? amt : -amt);
           if (nxt > 85 || nxt < 15) return;
-          enqueue(team, amt, Math.random() < 0.3 ? "normal" : "soft", 2);
+          var bk = Math.random() < 0.3 ? "normal" : "soft";
+          enqueue(team, amt, bk, 2);
+          if (bk === "soft" && Chars.ready) Chars.beam(team);
         }
         botTick();
 
@@ -787,8 +798,8 @@
         function syncLegend() { document.querySelectorAll(".x-lg").forEach(function (i) { $(i.getAttribute("data-lg")).textContent = i.value; }); }
         document.querySelectorAll(".x-lg").forEach(function (i) { i.addEventListener("input", syncLegend); });
         syncLegend();
-        function syncLegendVis() { var on = $("legendOn").checked; $("legend").style.display = on ? "" : "none"; $("legendB").style.display = on ? "" : "none"; try { localStorage.setItem("mvmLegend", on ? "1" : "0"); } catch (e) {} }
-        try { $("legendOn").checked = localStorage.getItem("mvmLegend") === "1"; } catch (e) {}
+        function syncLegendVis() { var on = $("legendOn").checked; $("legend").style.display = on ? "" : "none"; $("legendB").style.display = on ? "" : "none"; try { localStorage.setItem("lvbLegend", on ? "1" : "0"); } catch (e) {} }
+        try { $("legendOn").checked = localStorage.getItem("lvbLegend") === "1"; } catch (e) {}
         $("legendOn").addEventListener("change", syncLegendVis); syncLegendVis();
 
         document.addEventListener("keydown", function (e) {
@@ -798,7 +809,7 @@
           var k = e.key.toLowerCase();
           if (k === "s") togglePanel();
           else if (k === "escape") togglePanel(false);
-          else if (["1", "2", "3", "4", "g", "b"].indexOf(k) > -1) test(k);
+          else if (["1", "2", "3", "4", "l", "b"].indexOf(k) > -1) test(k);
         });
 
         // ---- sound (Web Audio, synthesized) ----
@@ -819,19 +830,16 @@
           var len = c.sampleRate, buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
           for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
           A.noise = buf;
-          A.voice = {};
-          [["G", "girls.m4a"], ["B", "boys.m4a"]].forEach(function (v) {
-            fetch(v[1]).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
-              return new Promise(function (ok, no) { c.decodeAudioData(ab, ok, no); });
-            }).then(function (b) { A.voice[v[0]] = b; }).catch(function () {});
-          });
         }
         var lastVoice = { G: 0, B: 0 };
+        // "voz" do robô: bip de servo curto (substitui os áudios antigos)
         function sndVoice(team) {
-          if (!sfxOk() || !A.voice || !A.voice[team]) return;
-          var t = A.ctx.currentTime; if (t - lastVoice[team] < A.voice[team].duration + 0.4) return; lastVoice[team] = t;
-          var src = A.ctx.createBufferSource(), g = A.ctx.createGain();
-          src.buffer = A.voice[team]; g.gain.value = 1.4; src.connect(g); g.connect(A.master); src.start(t + 0.05);
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime; if (t - lastVoice[team] < 0.8) return; lastVoice[team] = t;
+          var b = team === "G" ? 1.35 : 1;
+          tone(660 * b, 990 * b, t, 0.07, "square", 0.05);
+          tone(990 * b, 520 * b, t + 0.08, 0.1, "square", 0.045);
+          tone(1320 * b, 0, t + 0.2, 0.12, "sine", 0.06);
         }
         ["pointerdown", "keydown", "touchstart"].forEach(function (t) { document.addEventListener(t, audioInit, true); });
         var gateT = {};
@@ -926,6 +934,59 @@
             noise(t + 0.3, 0.25, 0.3, "lowpass", 1200, 200, 0.7);
             for (var i = 0; i < 18; i++) noise(t + 0.32 + rand(0, 0.7), 0.025, rand(0.08, 0.2), "highpass", rand(2500, 6000), 0, 1);
           }
+        }
+        // ---- sons dos robôs (sintetizados, com limite de taxa) ----
+        function sndCharge(team) {
+          if (!sfxOk() || !gate("sndCharge" + team, 400)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.15 : 1;
+          tone(260 * b, 1900 * b, t, 0.55, "sawtooth", 0.035, A.dist);
+          tone(520 * b, 3200 * b, t, 0.55, "sine", 0.05);
+          noise(t, 0.5, 0.06, "bandpass", 800, 6000, 6, null, 0.45);
+        }
+        function sndBlast(team) {
+          if (!sfxOk() || !gate("sndBlast" + team, 400)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.12 : 1, c = A.ctx;
+          tone(95 * b, 32, t, 0.7, "sine", 0.55);           // "thoom" grave
+          tone(190 * b, 60, t, 0.25, "triangle", 0.22, A.dist);
+          noise(t, 0.35, 0.3, "lowpass", 1600, 140, 0.8);
+          noise(t, 0.06, 0.18, "highpass", 3000, 1800, 0.7);
+          // zumbido do feixe enquanto dura (~2 s)
+          var o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+          o.type = "sawtooth"; o.frequency.value = 110 * b; o2.type = "sine"; o2.frequency.value = 220 * b;
+          var f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+          lfo.frequency.value = 14; lg.gain.value = 0.012; lfo.connect(lg); lg.connect(g.gain);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.1); g.gain.setValueAtTime(0.035, t + 1.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
+          o.connect(f); o2.connect(f); f.connect(g); g.connect(A.fx);
+          [o, o2, lfo].forEach(function (x) { x.start(t); x.stop(t + 2.35); });
+        }
+        function sndLaunch(team) {
+          if (!sfxOk() || !gate("sndLaunch", 90)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.15 : 1;
+          noise(t, 0.3, 0.12, "bandpass", 700 * b, 3200 * b, 2.2, null, 0.03);
+          tone(180 * b, 90, t, 0.08, "triangle", 0.12);
+        }
+        function sndExplode(team, big) {
+          if (!sfxOk() || !gate("sndExplode", big ? 70 : 110)) return;
+          var t = A.ctx.currentTime, v = rand(0.9, 1.1);
+          tone(110 * v, 30, t, big ? 0.6 : 0.4, "sine", big ? 0.45 : 0.35);
+          noise(t, big ? 0.5 : 0.3, big ? 0.32 : 0.24, "lowpass", 2600 * v, 160, 0.8);
+          noise(t, 0.04, 0.14, "highpass", 3500, 2000, 0.7);
+        }
+        function sndThud(team) {
+          if (!sfxOk() || !gate("sndThud", 140)) return;
+          var t = A.ctx.currentTime;
+          tone(72, 38, t, 0.18, "sine", 0.35);
+          noise(t, 0.08, 0.12, "bandpass", 420, 200, 1.2);
+        }
+        function sndWhistle(team) {
+          if (!sfxOk() || !gate("sndWhistle", 160)) return;
+          var t = A.ctx.currentTime, f = rand(1700, 2300);
+          tone(f, f * 0.35, t, 0.55, "sine", 0.025);
+        }
+        function sndSiren(team) {
+          if (!sfxOk() || !gate("sndSiren", 1200)) return;
+          var t = A.ctx.currentTime;
+          tone(500, 900, t, 0.35, "square", 0.03); tone(900, 500, t + 0.36, 0.35, "square", 0.03);
         }
         $("vol").addEventListener("input", function () { if (A.master) A.master.gain.value = this.value / 100; });
 
@@ -1133,13 +1194,17 @@
 
         render();
         setStatus(false, "Desconectado");
-        if (window.Chars) window.Chars.init($("charGL"), $("charFX"), {
-          whoosh: function (team, big) { sndWhoosh(team, big); },
-          lost: function () { document.body.classList.remove("has-chars"); $("charGL").style.display = "none"; $("charFX").style.display = "none"; },
-          impact: function (team, kind) {
-            if (kind === "kick") { sndBoom(team); shake(true); particles(team, 18, true); }
-            else { sndImpact(team, false); shake(false); }
-          }
+        if (window.Chars) window.Chars.init($("charFX"), {
+          sfx: function (name, team, a) {
+            if (name === "charge") sndCharge(team);
+            else if (name === "blast") { sndBlast(team); shake(false); }
+            else if (name === "launch") sndLaunch(team);
+            else if (name === "explode") sndExplode(team, !!a);
+            else if (name === "thud") sndThud(team);
+            else if (name === "whistle") sndWhistle(team);
+            else if (name === "siren") sndSiren(team);
+          },
+          impact: function (team, kind) { shake(kind === "kick" && gate("bigShake", 450)); }
         }).then(function () { document.body.classList.add("has-chars"); }).catch(function (e) { console.warn("Personagens animados indisponíveis:", e); });
       })();
     </script>
