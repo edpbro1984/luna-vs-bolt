@@ -305,6 +305,7 @@
         <label class="x-check"><input type="checkbox" id="likesOn" checked /> Curtidas empurram pelo time do espectador</label>
 
         <h3>Legenda na tela</h3>
+        <label class="x-check"><input type="checkbox" id="legendOn" /> Mostrar legenda de presentes (pode gerar restrição)</label>
         <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa" /></label>
         <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok" /></label>
         <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER G" /></label>
@@ -786,6 +787,9 @@
         function syncLegend() { document.querySelectorAll(".x-lg").forEach(function (i) { $(i.getAttribute("data-lg")).textContent = i.value; }); }
         document.querySelectorAll(".x-lg").forEach(function (i) { i.addEventListener("input", syncLegend); });
         syncLegend();
+        function syncLegendVis() { var on = $("legendOn").checked; $("legend").style.display = on ? "" : "none"; $("legendB").style.display = on ? "" : "none"; try { localStorage.setItem("mvmLegend", on ? "1" : "0"); } catch (e) {} }
+        try { $("legendOn").checked = localStorage.getItem("mvmLegend") === "1"; } catch (e) {}
+        $("legendOn").addEventListener("change", syncLegendVis); syncLegendVis();
 
         document.addEventListener("keydown", function (e) {
           var t = e.target.tagName;
