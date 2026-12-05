@@ -276,7 +276,7 @@
           <button class="x-btn x-btn--ghost" type="button" data-test="g">G · Comentário</button>
           <button class="x-btn x-btn--ghost" type="button" data-test="b">B · Comentário</button>
         </div>
-        <label class="x-check"><input type="checkbox" id="botsOn" checked /> Bots jogam quando não tem ninguém</label>
+        <label class="x-check"><input type="checkbox" id="botsOn" /> Bots jogam quando não tem ninguém (risco de restrição no TikTok)</label>
         <label class="x-check"><input type="checkbox" id="demo" /> Demo automático (espectadores simulados)</label>
         <p class="x-hint">Atalhos: 1, 2, 3, 4, G, B · S abre/fecha este painel.</p>
 
@@ -660,10 +660,7 @@
           if (pl.length < 20) pl.push({ kind: kind, d: d, n: n });
           var pk = Object.keys(pending); if (pk.length > 300) delete pending[pk[0]];
           logEvent("JOGO", "pendente", "@" + d.uniqueId + " " + (d.giftName || "presente") + ": aguardando G ou B");
-          var e = document.createElement("span");
-          e.className = "x-float x-out"; e.textContent = "🎁 " + String(d.nickname || d.uniqueId).slice(0, 14) + ", comente G ou B!";
-          e.style.left = "540px"; e.style.top = "1150px"; e.style.color = "#ffe27a"; e.style.fontSize = "32px";
-          if (fxRoom(1)) { fx.appendChild(e); setTimeout(e.remove.bind(e), 1000); }
+
         }
         function onShare(d) {
           lastReal = performance.now();
