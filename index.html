@@ -23,6 +23,7 @@
       .x-viewport { position: fixed; inset: 0; background: #000; overflow: hidden; }
       .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; }
       .x-shaker { position: absolute; inset: 0; }
+      .x-arena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; }
       .x-shaker.is-shake { animation: x-shake 0.28s ease-out; }
       .x-shaker.is-bigshake { animation: x-bigshake 0.55s ease-out; }
       @keyframes x-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-10px,4px); } 40% { transform: translate(9px,-5px); } 60% { transform: translate(-6px,3px); } 80% { transform: translate(4px,-2px); } }
@@ -32,16 +33,16 @@
       .x-half--g { left: 0; width: 50%; background: radial-gradient(120% 60% at 30% 35%, #ff8fd0 0%, transparent 60%), linear-gradient(170deg, #ff6ec7 0%, #e0128a 55%, #9c0a63 100%); }
       .x-half--b { left: 50%; right: 0; background: radial-gradient(120% 60% at 70% 35%, #a8ecff 0%, transparent 60%), linear-gradient(190deg, #6fe0ff 0%, #1497e6 55%, #0a4f9c 100%); }
       .x-half::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.14) 3px, transparent 4px); background-size: 46px 46px; }
-      .x-stripes { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; border-top: 8px solid rgba(255,255,255,.85); }
-      .x-half--g .x-stripes { background: repeating-linear-gradient(-45deg, #ff2d95 0 40px, #ffd1ea 40px 80px); }
-      .x-half--b .x-stripes { background: repeating-linear-gradient(45deg, #0f8fe0 0 40px, #d4f3ff 40px 80px); }
+      .x-stripes { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; border-top: 5px solid rgba(255,255,255,.85); }
+      .x-half--g .x-stripes { background: repeating-linear-gradient(-45deg, #ff2d95 0 22px, #ffd1ea 22px 44px); }
+      .x-half--b .x-stripes { background: repeating-linear-gradient(45deg, #0f8fe0 0 22px, #d4f3ff 22px 44px); }
       .x-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 10px; margin-left: -5px; background: linear-gradient(#fff, rgba(255,255,255,.4)); box-shadow: 0 0 30px 8px rgba(255,255,255,.7); transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 2; }
 
-      .x-fighters { position: absolute; left: 50%; bottom: 142px; width: 0; height: 470px; overflow: visible; transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 3; }
-      .x-char { position: absolute; bottom: 0; height: 470px; flex-shrink: 0; animation: x-bob 0.9s ease-in-out infinite; }
-      .x-char--g { right: 0; width: 447px; min-width: 447px; transform-origin: bottom right; }
-      .x-char--b { left: 0; width: 446px; min-width: 446px; transform-origin: bottom left; animation-delay: -.45s; }
-      .x-char img { width: 100%; height: 470px; min-width: 100%; max-width: none; object-fit: contain; display: block; filter: drop-shadow(0 18px 0 rgba(0,0,0,.18)) drop-shadow(0 0 3px rgba(0,0,0,.35)); }
+      .x-fighters { position: absolute; left: 50%; bottom: 56px; width: 0; height: 360px; overflow: visible; transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 3; }
+      .x-char { position: absolute; bottom: 0; height: 360px; flex-shrink: 0; animation: x-bob 0.9s ease-in-out infinite; }
+      .x-char--g { right: 0; width: 342px; min-width: 342px; transform-origin: bottom right; }
+      .x-char--b { left: 0; width: 342px; min-width: 342px; transform-origin: bottom left; animation-delay: -.45s; }
+      .x-char img { width: 100%; height: 360px; min-width: 100%; max-width: none; object-fit: contain; display: block; filter: drop-shadow(0 18px 0 rgba(0,0,0,.18)) drop-shadow(0 0 3px rgba(0,0,0,.35)); }
       .x-char--g img { object-position: right bottom; }
       .x-char--b img { object-position: left bottom; }
       .x-char--g img { transform-origin: bottom right; }
@@ -53,68 +54,69 @@
       @keyframes x-hit { 0% { transform: rotate(0); } 40% { transform: rotate(var(--tilt)) scale(.95,1.04); } 100% { transform: rotate(0); } }
       .x-char--g img.is-hit { --tilt: -5deg; }
       .x-char--b img.is-hit { --tilt: 5deg; }
-      .x-shadow { position: absolute; bottom: -24px; left: -420px; width: 840px; height: 50px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
+      .x-shadow { position: absolute; bottom: -18px; left: -330px; width: 660px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
 
       .x-out { -webkit-text-stroke: 3px #1c0a2e; paint-order: stroke fill; text-shadow: 0 6px 0 #1c0a2e; }
       .x-gear { position: fixed; top: 10px; left: 10px; width: 48px; height: 48px; border-radius: 14px; border: 3px solid #fff; background: #2a1440; color: #fff; font-size: 26px; cursor: pointer; z-index: 40; display: grid; place-items: center; opacity: .85; }
       .x-gear:hover { opacity: 1; }
-      .x-live { position: absolute; top: 36px; left: 50%; transform: translateX(-50%); background: #ff1f3d; color: #fff; font-weight: 800; font-size: 34px; padding: 4px 26px 2px; border-radius: 999px; border: 4px solid #fff; display: flex; align-items: center; gap: 12px; z-index: 10; box-shadow: 0 6px 0 rgba(0,0,0,.25); letter-spacing: 1px; }
-      .x-live i { width: 18px; height: 18px; border-radius: 50%; background: #fff; animation: x-blink 1s steps(2) infinite; }
+      .x-live { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); background: #ff1f3d; color: #fff; font-weight: 800; font-size: 22px; padding: 2px 16px 0; border-radius: 999px; border: 3px solid #fff; display: flex; align-items: center; gap: 12px; z-index: 10; box-shadow: 0 6px 0 rgba(0,0,0,.25); letter-spacing: 1px; }
+      .x-live i { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: x-blink 1s steps(2) infinite; }
       @keyframes x-blink { 50% { opacity: 0; } }
 
-      .x-tag { position: absolute; top: 120px; display: flex; align-items: center; gap: 18px; padding: 6px 40px 4px; font-weight: 800; font-size: 56px; line-height: 1.1; border: 6px solid #fff; box-shadow: 0 10px 0 rgba(28,10,46,.45); z-index: 10; }
+      .x-tag { position: absolute; top: 16px; display: flex; align-items: center; gap: 14px; padding: 2px 26px 0; font-weight: 800; font-size: 36px; line-height: 1.1; border: 4px solid #fff; box-shadow: 0 10px 0 rgba(28,10,46,.45); z-index: 10; }
       .x-tag--g { left: 18px; background: linear-gradient(#ff5db6, #e0128a); transform: skewX(-12deg); }
       .x-tag--b { right: 18px; background: linear-gradient(#4fd0ff, #0f8fe0); transform: skewX(12deg); }
       .x-tag > * { display: inline-block; }
       .x-tag--g > * { transform: skewX(12deg); }
       .x-tag--b > * { transform: skewX(-12deg); }
-      .x-tag b { font-size: 84px; min-width: 60px; text-align: center; }
+      .x-tag b { font-size: 52px; min-width: 44px; text-align: center; }
       .x-tag b.is-pop { animation: x-pop .5s ease-out; }
       @keyframes x-pop { 40% { transform: scale(1.6); } }
 
-      .x-sup { position: absolute; top: 250px; display: flex; align-items: center; gap: 12px; padding: 6px 22px 6px 6px; border-radius: 999px; background: rgba(28,10,46,.6); border: 3px solid rgba(255,255,255,.8); font-weight: 800; font-size: 30px; max-width: 460px; z-index: 10; opacity: 0; transform: scale(.8); transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.5); }
+      .x-sup { position: absolute; top: 100px; display: flex; align-items: center; gap: 10px; padding: 4px 18px 4px 4px; border-radius: 999px; background: rgba(28,10,46,.6); border: 3px solid rgba(255,255,255,.8); font-weight: 800; font-size: 24px; max-width: 360px; z-index: 10; opacity: 0; transform: scale(.8); transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.5); }
       .x-sup.is-on { opacity: 1; transform: scale(1); }
       .x-sup--g { left: 28px; }
-      .x-sup--b { right: 28px; flex-direction: row-reverse; padding: 6px 6px 6px 22px; }
-      .x-sup__av { width: 56px; height: 56px; border-radius: 50%; background: #fff center/cover; display: grid; place-items: center; font-size: 28px; color: #1c0a2e; flex: none; overflow: hidden; }
+      .x-sup--b { right: 28px; flex-direction: row-reverse; padding: 4px 4px 4px 18px; }
+      .x-sup__av { width: 44px; height: 44px; border-radius: 50%; background: #fff center/cover; display: grid; place-items: center; font-size: 28px; color: #1c0a2e; flex: none; overflow: hidden; }
       .x-sup__av img { width: 100%; height: 100%; object-fit: cover; }
       .x-sup__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .x-sup__n { color: #ffe14d; }
 
-      .x-legend { position: absolute; top: 345px; left: 50%; transform: translateX(-50%); width: 640px; padding: 18px 22px; border-radius: 0; background: none; border: none; z-index: 10; font-weight: 900; font-size: 28px; line-height: 1.25; color: #fff; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; text-shadow: 0 3px 0 #2a0f3d, 0 5px 10px rgba(0,0,0,.45); }
-      .x-legend p { margin: 6px 0; display: flex; gap: 12px; align-items: center; }
-      .x-legend span.e { font-size: 36px; width: 46px; text-align: center; flex: none; -webkit-text-stroke: 0; text-shadow: 0 3px 6px rgba(0,0,0,.4); }
+      .x-legend { position: absolute; top: 326px; right: 0; width: 470px; padding: 10px 14px; background: rgba(22,22,26,.92); border: 2px solid rgba(255,255,255,.12); border-right: 0; border-radius: 16px 0 0 16px; z-index: 10; font-family: var(--sans); font-weight: 700; font-size: 25px; line-height: 1.2; color: #fff; }
+      .x-legend p { margin: 0; padding: 5px 4px; display: flex; gap: 14px; align-items: center; border-bottom: 1px solid rgba(255,255,255,.08); }
+      .x-legend p:last-child { border-bottom: 0; }
+      .x-legend span.e { font-size: 32px; width: 42px; text-align: center; flex: none; }
       .x-legend .g { color: #ffd1ec; }
       .x-legend .b { color: #d3f3ff; }
 
-      .x-cta { position: absolute; left: 40px; right: 40px; bottom: 650px; text-align: center; font-weight: 800; font-size: 58px; z-index: 6; animation: x-cta 1.6s ease-in-out infinite; }
+      .x-cta { position: absolute; left: 20px; right: 20px; top: 1232px; text-align: center; font-weight: 800; font-size: 38px; z-index: 6; animation: x-cta 1.6s ease-in-out infinite; }
       .x-cta em { font-style: normal; display: inline-block; padding: 0 16px; border-radius: 16px; }
       .x-cta em.g { background: #c50c78; } .x-cta em.b { background: #0b6fb8; }
       @keyframes x-cta { 50% { transform: scale(1.05); } }
       .x-title { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 46px; font-weight: 800; opacity: .9; z-index: 1; }
 
       .x-fx { position: absolute; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
-      .x-p { position: absolute; font-size: 60px; will-change: transform, opacity; animation: x-fly var(--d, .9s) ease-out forwards; }
+      .x-p { position: absolute; font-size: 44px; will-change: transform, opacity; animation: x-fly var(--d, .9s) ease-out forwards; }
       @keyframes x-fly { 0% { transform: translate(0,0) scale(.3) rotate(0); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(var(--s,1.2)) rotate(var(--r)); opacity: 0; } }
       .x-conf { position: absolute; top: -40px; width: 22px; height: 34px; border-radius: 4px; animation: x-fall var(--d) linear forwards; }
       @keyframes x-fall { to { transform: translate(var(--x), 2050px) rotate(var(--r)); } }
-      .x-donor { position: absolute; left: 0; z-index: 12; display: flex; align-items: center; gap: 16px; padding: 10px 30px 10px 10px; border-radius: 60px; border: 5px solid #fff; color: #fff; font-weight: 900; font-size: 38px; white-space: nowrap; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 30px rgba(255,255,255,.35); animation: x-donor 4.6s linear forwards; will-change: transform; }
+      .x-donor { position: absolute; left: 0; z-index: 12; display: flex; align-items: center; gap: 12px; padding: 6px 24px 6px 6px; border-radius: 60px; border: 4px solid #fff; color: #fff; font-weight: 900; font-size: 30px; white-space: nowrap; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 30px rgba(255,255,255,.35); animation: x-donor 4.6s linear forwards; will-change: transform; }
       .x-donor.g { background: linear-gradient(90deg, #ff2d95, #ff7cc4); }
       .x-donor.b { background: linear-gradient(90deg, #0f8fe0, #49c2ff); }
-      .x-donor.sup { font-size: 46px; border-color: #ffe27a; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 40px 10px rgba(255,226,122,.7); }
-      .x-donor img, .x-donor .av { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #2a1440; display: grid; place-items: center; font-size: 44px; flex-shrink: 0; }
+      .x-donor.sup { font-size: 34px; border-color: #ffe27a; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 40px 10px rgba(255,226,122,.7); }
+      .x-donor img, .x-donor .av { width: 60px; height: 60px; border-radius: 50%; border: 3px solid #fff; object-fit: cover; background: #2a1440; display: grid; place-items: center; font-size: 32px; flex-shrink: 0; }
       .x-donor small { font-size: .7em; opacity: .95; }
       .x-donor span { -webkit-text-stroke: 5px #2a0f3d; paint-order: stroke fill; }
       @keyframes x-donor { 0% { transform: translateX(1120px); } 100% { transform: translateX(-1200px); } }
-      .x-float { position: absolute; font-weight: 800; font-size: 64px; animation: x-up 1s ease-out forwards; }
-      @keyframes x-up { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -220px) scale(1.2); opacity: 0; } }
+      .x-float { position: absolute; font-weight: 800; font-size: 48px; animation: x-up 1s ease-out forwards; }
+      @keyframes x-up { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -140px) scale(1.15); opacity: 0; } }
 
-      .x-banner { position: absolute; left: 0; right: 0; top: 700px; text-align: center; z-index: 15; pointer-events: none; display: none; }
+      .x-banner { position: absolute; left: 0; right: 0; top: 170px; text-align: center; z-index: 15; pointer-events: none; display: none; }
       .x-banner.is-on { display: block; }
-      .x-banner div { display: inline-block; padding: 30px 60px 20px; border: 10px solid #fff; border-radius: 40px; font-weight: 800; font-size: 104px; line-height: 1; transform: rotate(-4deg); animation: x-bannerin .6s cubic-bezier(.2,.9,.3,1.5), x-bannerpulse 1s ease-in-out .6s infinite; box-shadow: 0 16px 0 rgba(28,10,46,.5); }
+      .x-banner div { display: inline-block; padding: 20px 44px 14px; border: 7px solid #fff; border-radius: 30px; font-weight: 800; font-size: 74px; line-height: 1; transform: rotate(-4deg); animation: x-bannerin .6s cubic-bezier(.2,.9,.3,1.5), x-bannerpulse 1s ease-in-out .6s infinite; box-shadow: 0 16px 0 rgba(28,10,46,.5); }
       .x-banner.g div { background: linear-gradient(#ff5db6, #c50c78); }
       .x-banner.b div { background: linear-gradient(#4fd0ff, #0b78c4); }
-      .x-banner small { display: block; font-size: 44px; margin-top: 10px; }
+      .x-banner small { display: block; font-size: 32px; margin-top: 10px; }
       @keyframes x-bannerin { from { transform: rotate(-4deg) scale(0); } }
       @keyframes x-bannerpulse { 50% { transform: rotate(-4deg) scale(1.06); } }
 
@@ -187,12 +189,12 @@
       .x-impact { position: absolute; z-index: 32; pointer-events: none; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; border: 10px solid #fff; box-shadow: 0 0 40px 14px rgba(255,255,255,.85), inset 0 0 30px rgba(255,240,180,.9); animation: x-ring .5s ease-out forwards; }
       .x-impact.big { border-color: #ffe27a; animation-duration: .8s; }
       @keyframes x-ring { 0% { transform: scale(.2); opacity: 1; } 100% { transform: scale(9); opacity: 0; border-width: 2px; } }
-      .x-kapow { position: absolute; z-index: 33; pointer-events: none; font-weight: 900; font-size: 92px; color: #ffe27a; -webkit-text-stroke: 7px #2a0f3d; paint-order: stroke fill; text-shadow: 0 6px 0 #2a0f3d; transform: translate(-50%,-50%); animation: x-kapow .6s cubic-bezier(.2,1.6,.4,1) forwards; }
+      .x-kapow { position: absolute; z-index: 33; pointer-events: none; font-weight: 900; font-size: 68px; color: #ffe27a; -webkit-text-stroke: 7px #2a0f3d; paint-order: stroke fill; text-shadow: 0 6px 0 #2a0f3d; transform: translate(-50%,-50%); animation: x-kapow .6s cubic-bezier(.2,1.6,.4,1) forwards; }
       @keyframes x-kapow { 0% { transform: translate(-50%,-50%) scale(.2) rotate(-12deg); opacity: 0; } 30% { transform: translate(-50%,-50%) scale(1.25) rotate(4deg); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%,-80%) scale(1) rotate(0); opacity: 0; } }
-      .x-flash { position: absolute; inset: 0; z-index: 34; pointer-events: none; background: radial-gradient(circle at var(--fx,50%) 72%, rgba(255,255,255,.95), rgba(255,240,200,.35) 40%, transparent 70%); animation: x-flash .35s ease-out forwards; }
+      .x-flash { position: absolute; left: 0; right: 0; top: 620px; height: 600px; z-index: 34; pointer-events: none; background: radial-gradient(circle at var(--fx,50%) 72%, rgba(255,255,255,.95), rgba(255,240,200,.35) 40%, transparent 70%); animation: x-flash .35s ease-out forwards; }
       @keyframes x-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
-      .x-toss { position: absolute; z-index: 30; font-size: 78px; line-height: 1; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
-      .x-toss.big { font-size: 104px; }
+      .x-toss { position: absolute; z-index: 30; font-size: 56px; line-height: 1; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
+      .x-toss.big { font-size: 76px; }
       .x-bonk { position: absolute; z-index: 31; font-size: 54px; pointer-events: none; animation: x-bonk .45s ease-out forwards; }
       @keyframes x-bonk { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.6); opacity: 0; } }
 </style>
@@ -202,6 +204,7 @@
       <div class="x-viewport">
         <div class="x-stage" id="stage">
           <div class="x-shaker" id="shaker">
+            <div class="x-arena" id="arena">
             <div class="x-half x-half--g" id="halfG"><div class="x-stripes"></div></div>
             <div class="x-half x-half--b" id="halfB"><div class="x-stripes"></div></div>
             <div class="x-line" id="line"></div>
@@ -216,17 +219,19 @@
             <div class="x-tag x-tag--b x-out"><span>MENINOS</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
+            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">MENINAS VENCERAM!</span><small>Nova rodada em instantes…</small></div></div>
+            </div>
 
             <div class="x-legend" id="legend">
               <p><span class="e">🌹</span><span id="lg1"></span></p>
               <p><span class="e">🎵</span><span id="lg2"></span></p>
               <p><span class="e">💖</span><span id="lg3"></span></p>
               <p><span class="e">⭐</span><span id="lg4"></span></p>
+              <p><span class="e">🎁</span><span id="lg5"></span></p>
             </div>
 
             <div class="x-cta x-out">Comente <em class="g">G</em> ou <em class="b">B</em> para escolher seu time!</div>
             <div class="x-fx" id="fx"></div>
-            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">MENINAS VENCERAM!</span><small>Nova rodada em instantes…</small></div></div>
           </div>
         </div>
       </div>
@@ -289,10 +294,11 @@
         <label class="x-check"><input type="checkbox" id="likesOn" checked /> Curtidas empurram pelo time do espectador</label>
 
         <h3>Legenda na tela</h3>
-        <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa → MENINAS +1" /></label>
-        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok → MENINOS +1" /></label>
-        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER G (presente 10 moedas) → MENINAS +10" /></label>
-        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="SUPER B (presente 10 moedas) → MENINOS +10" /></label>
+        <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa → MENINAS" /></label>
+        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok → MENINOS" /></label>
+        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER G → MENINAS" /></label>
+        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="SUPER B → MENINOS" /></label>
+        <label>Linha 5 <input type="text" class="x-lg" data-lg="lg5" value="Outros presentes → seu time" /></label>
 
         <h3>Placar</h3>
         <button class="x-btn x-btn--ghost" id="resetBtn" type="button" style="width:100%">Zerar placar</button>
@@ -335,6 +341,15 @@
         var $ = function (id) { return document.getElementById(id); };
         var stage = $("stage"), shaker = $("shaker"), fx = $("fx");
         var S = { pos: 50, g: 0, b: 0, locked: false, users: {} };
+        try { S.users = JSON.parse(localStorage.getItem("mvmUsers") || "{}") || {}; } catch (e) { S.users = {}; }
+        var saveT = null;
+        function setTeam(uid, team) {
+          if (!uid) return;
+          S.users[uid] = team;
+          clearTimeout(saveT);
+          saveT = setTimeout(function () { try { localStorage.setItem("mvmUsers", JSON.stringify(S.users)); } catch (e) {} }, 500);
+        }
+        var pending = {};
         var queue = [], qTimer = null;
 
         function fit() {
@@ -358,13 +373,13 @@
 
         function rand(a, b) { return a + Math.random() * (b - a); }
         function particles(team, n, big) {
-          var cx = S.pos * 10.8, cy = 1320;
+          var cx = S.pos * 10.8, cy = 1080;
           var set = team === "G" ? ["💖", "💗", "💕", "❤️"] : ["⭐", "🌟", "✨", "💫"];
           for (var i = 0; i < n; i++) {
             var e = document.createElement("span");
             e.className = "x-p";
             e.textContent = set[i % set.length];
-            var ang = rand(-Math.PI, 0), dist = rand(200, big ? 700 : 380);
+            var ang = rand(-Math.PI, 0), dist = rand(140, big ? 420 : 260);
             var dir = team === "G" ? -1 : 1;
             e.style.left = cx + "px"; e.style.top = cy + "px";
             e.style.setProperty("--x", (Math.cos(ang) * dist * 0.8 + dir * rand(0, 160)) + "px");
@@ -381,7 +396,7 @@
           e.className = "x-float x-out";
           e.textContent = txt;
           e.style.left = (team === "G" ? Math.max(12, S.pos - 14) : Math.min(88, S.pos + 14)) * 10.8 + "px";
-          e.style.top = "820px";
+          e.style.top = "760px";
           e.style.color = team === "G" ? "#ffd1ea" : "#d4f3ff";
           fx.appendChild(e);
           setTimeout(e.remove.bind(e), 1000);
@@ -405,10 +420,10 @@
           [["G", 270], ["B", 810]].forEach(function (s, k) {
             for (var burst = 0; burst < 2; burst++) {
               setTimeout(function () {
-                var cx = s[1] + rand(-120, 120), cy = rand(650, 1000);
+                var cx = s[1] + rand(-120, 120), cy = rand(720, 960);
                 var cols = ["#ffe14d", "#ffffff", s[0] === "G" ? "#ff3fa4" : "#22b8ff"];
                 for (var i = 0; i < 22; i++) {
-                  var e = document.createElement("span"), a = (i / 22) * Math.PI * 2, d = rand(160, 260);
+                  var e = document.createElement("span"), a = (i / 22) * Math.PI * 2, d = rand(110, 180);
                   e.className = "x-p";
                   e.style.cssText = "width:16px;height:16px;border-radius:50%;font-size:0;left:" + cx + "px;top:" + cy + "px;background:" + cols[i % 3] + ";box-shadow:0 0 12px " + cols[i % 3];
                   e.style.setProperty("--x", Math.cos(a) * d + "px");
@@ -430,22 +445,22 @@
         function toss(team, big) {
           var cx = S.pos * 10.8;
           var tx = team === "G" ? cx - rand(150, 330) : cx + rand(150, 330);
-          var ty = rand(1330, 1560);
+          var ty = rand(900, 1080);
           var sx = team === "G" ? rand(-60, Math.max(60, cx - 300)) : rand(Math.min(1020, cx + 300), 1140);
-          var sy = rand(560, 760);
+          var sy = rand(640, 720);
           var e = document.createElement("span");
           e.className = "x-toss" + (big ? " big" : "");
           e.textContent = pick(TOSS[team]);
           e.style.left = "0px"; e.style.top = "0px";
           fx.appendChild(e);
-          var mx = (sx + tx) / 2, my = Math.min(sy, ty) - rand(220, 380), spin = rand(360, 900) * (Math.random() < .5 ? -1 : 1);
+          var mx = (sx + tx) / 2, my = Math.min(sy, ty) - rand(80, 160), spin = rand(360, 900) * (Math.random() < .5 ? -1 : 1);
           var dur = rand(650, 900);
           var bx = tx + (team === "G" ? -1 : 1) * rand(90, 180);
           var anim = e.animate([
             { transform: "translate(" + sx + "px," + sy + "px) rotate(0deg) scale(.7)", opacity: 0 },
             { transform: "translate(" + mx + "px," + my + "px) rotate(" + spin / 2 + "deg) scale(1)", opacity: 1, offset: .45 },
             { transform: "translate(" + tx + "px," + ty + "px) rotate(" + spin + "deg) scale(1)", opacity: 1, offset: .75 },
-            { transform: "translate(" + bx + "px," + (ty + 260) + "px) rotate(" + (spin * 1.3) + "deg) scale(.8)", opacity: 0 }
+            { transform: "translate(" + bx + "px," + (ty + 140) + "px) rotate(" + (spin * 1.3) + "deg) scale(.8)", opacity: 0 }
           ], { duration: dur * 1.4, easing: "ease-in-out" });
           setTimeout(function () {
             var b = document.createElement("span");
@@ -468,12 +483,12 @@
           me.classList.remove("is-lunge", "is-lunge-big", "is-shove"); void me.offsetWidth; me.classList.add(big ? "is-lunge-big" : "is-lunge");
           sndWhoosh(team, big);
           setTimeout(function () {
-            var x = S.pos * 10.8, y = kick ? 1590 : 1500;
+            var x = S.pos * 10.8, y = kick ? 1110 : 1030;
             var r = document.createElement("span"); r.className = "x-impact" + (big ? " big" : "");
             r.style.left = x + "px"; r.style.top = y + "px"; fx.appendChild(r); setTimeout(r.remove.bind(r), 900);
             if (big || Math.random() < .45) {
               var k = document.createElement("span"); k.className = "x-kapow"; k.textContent = pick(KAPOW);
-              k.style.left = (x + (team === "G" ? -60 : 60)) + "px"; k.style.top = (y - 170) + "px";
+              k.style.left = (x + (team === "G" ? -60 : 60)) + "px"; k.style.top = (y - 120) + "px";
               fx.appendChild(k); setTimeout(k.remove.bind(k), 700);
             }
             if (big) { var f = document.createElement("div"); f.className = "x-flash"; f.style.setProperty("--fx", S.pos + "%"); fx.appendChild(f); setTimeout(f.remove.bind(f), 400); }
@@ -552,8 +567,9 @@
           if (G_WORDS.indexOf(c) > -1) team = "G"; else if (B_WORDS.indexOf(c) > -1) team = "B";
           if (!team) return;
           if (!d.uniqueId || S.users[d.uniqueId] !== team) sndJoin(team);
-          if (d.uniqueId) S.users[d.uniqueId] = team;
+          setTeam(d.uniqueId, team);
           enqueue(team, num("stChat", 0.5), "soft", 1);
+          if (d.uniqueId && pending[d.uniqueId]) { var pg = pending[d.uniqueId]; delete pending[d.uniqueId]; pg.forEach(function (x) { applyGift(team, x.kind, x.d, x.n); }); }
         }
         function classify(d) {
           var name = String(d.giftName || "").trim().toLowerCase(), id = String(d.giftId || "");
@@ -565,7 +581,7 @@
           if (has(list("bNormal"))) return ["B", "normal"];
           return null;
         }
-        var dq = [], dLane = [0, 0], LANES = [690, 860];
+        var dq = [], dLane = [0], LANES = [228];
         function donor(team, d, n, sup) {
           if (dq.length > 12) dq.shift();
           dq.push({ team: team, d: d, n: n, sup: sup }); pumpDonors();
@@ -573,7 +589,7 @@
         function pumpDonors() {
           var now = Date.now();
           while (dq.length) {
-            var li = dLane[0] <= dLane[1] ? 0 : 1;
+            var li = 0;
             if (dLane[li] > now) { setTimeout(pumpDonors, dLane[li] - now + 20); return; }
             var it = dq.shift(), d = it.d;
             var e = document.createElement("div");
@@ -588,19 +604,34 @@
             g.textContent = "🎁 " + String(d.giftName || "presente").slice(0, 16) + (it.n > 1 ? " x" + it.n : "");
             t.appendChild(g); e.appendChild(av); e.appendChild(t);
             fx.appendChild(e); setTimeout(e.remove.bind(e), 4700);
-            dLane[li] = now + 1700;
+            dLane[li] = now + 1300;
           }
+        }
+        function applyGift(team, kind, d, n) {
+          var st = kind === "super" ? num("stSuper", 12) : num("stNormal", 1.5);
+          supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, n);
+          donor(team, d, n, kind === "super");
+          sndVoice(team);
+          enqueue(team, st * n, kind, n);
         }
         function onGift(d) {
           if (Number(d.giftType) === 1 && !d.repeatEnd) return;
-          var c = classify(d); if (!c) return;
           var n = Math.max(1, Number(d.repeatCount) || 1);
-          var st = c[1] === "super" ? num("stSuper", 12) : num("stNormal", 1.5);
-          if (d.uniqueId) S.users[d.uniqueId] = c[0];
-          supporter(c[0], d.nickname || d.uniqueId, d.profilePictureUrl, n);
-          donor(c[0], d, n, c[1] === "super");
-          sndVoice(c[0]);
-          enqueue(c[0], st * n, c[1], n);
+          var c = classify(d);
+          if (c) { setTeam(d.uniqueId, c[0]); applyGift(c[0], c[1], d, n); return; }
+          // presente fora da legenda: vai para o time que esse espectador escolheu
+          var dia = Number(d.diamondCount) || 0;
+          var kind = dia >= num("superMin", 10) ? "super" : "normal";
+          var team = d.uniqueId && S.users[d.uniqueId];
+          if (team) { applyGift(team, kind, d, n); return; }
+          // ainda não escolheu time: guarda o presente e aplica quando comentar G ou B
+          if (!d.uniqueId) return;
+          (pending[d.uniqueId] = pending[d.uniqueId] || []).push({ kind: kind, d: d, n: n });
+          logEvent("JOGO", "pendente", "@" + d.uniqueId + " " + (d.giftName || "presente") + ": aguardando G ou B");
+          var e = document.createElement("span");
+          e.className = "x-float x-out"; e.textContent = "🎁 " + String(d.nickname || d.uniqueId).slice(0, 14) + ", comente G ou B!";
+          e.style.left = "540px"; e.style.top = "1150px"; e.style.color = "#ffe27a"; e.style.fontSize = "32px";
+          fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
         }
         function onShare(d) {
           var team = d.uniqueId && S.users[d.uniqueId];
@@ -613,7 +644,7 @@
           var now = Date.now(); if (now - lastJoin < 1500) return; lastJoin = now;
           var e = document.createElement("span");
           e.className = "x-float x-out"; e.textContent = "👋 " + String(d.nickname || d.uniqueId || "alguém").slice(0, 16) + " entrou";
-          e.style.left = "540px"; e.style.top = "1100px"; e.style.color = "#fff"; e.style.fontSize = "40px";
+          e.style.left = "540px"; e.style.top = "1150px"; e.style.color = "#fff"; e.style.fontSize = "30px";
           fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
         }
         function onLike(d) {
