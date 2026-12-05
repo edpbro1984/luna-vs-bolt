@@ -85,10 +85,10 @@
       .x-sup__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .x-sup__n { color: #ffe14d; }
 
-      .x-legend { position: absolute; top: 548px; right: 6px; width: 470px; padding: 4px 6px; z-index: 10; font-family: var(--sans); font-weight: 700; font-size: 25px; line-height: 1.2; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.9), 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000; transform-origin: right top; transform: translateX(120%) scale(.75); animation: x-legcycle 30s ease-in-out infinite; will-change: transform; }
-      .x-legend--g { right: auto; left: 6px; transform-origin: left top; animation-name: x-legcycleg; transform: translateX(-120%) scale(.75); }
-      @keyframes x-legcycleg { 0% { transform: translateX(-120%) scale(.75); } 4%, 50% { transform: translateX(0) scale(.75); } 54%, 100% { transform: translateX(-120%) scale(.75); } }
-      @keyframes x-legcycle { 0% { transform: translateX(120%) scale(.75); } 4%, 50% { transform: translateX(0) scale(.75); } 54%, 100% { transform: translateX(120%) scale(.75); } }
+      .x-legend { position: absolute; top: 548px; right: 25%; width: auto; white-space: nowrap; padding: 4px 6px; z-index: 10; font-family: var(--sans); font-weight: 700; font-size: 25px; line-height: 1.2; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.9), 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000; transform-origin: right top; transform: scale(.75); }
+      .x-legend--g { right: auto; left: 25%; transform-origin: left top; transform: scale(.75); }
+      @keyframes x-legcycleg { 0% { transform: translateX(-260%) scale(.75); } 4%, 50% { transform: translateX(0) scale(.75); } 54%, 100% { transform: translateX(-260%) scale(.75); } }
+      @keyframes x-legcycle { 0% { transform: translateX(260%) scale(.75); } 4%, 50% { transform: translateX(0) scale(.75); } 54%, 100% { transform: translateX(260%) scale(.75); } }
       .x-legend p { margin: 0; padding: 4px 4px; display: flex; gap: 14px; align-items: center; }
       .x-legend span.e { font-size: 32px; width: 42px; text-align: center; flex: none; }
       .x-legend .g { color: #ffd1ec; }
@@ -305,11 +305,11 @@
         <label class="x-check"><input type="checkbox" id="likesOn" checked /> Curtidas empurram pelo time do espectador</label>
 
         <h3>Legenda na tela</h3>
-        <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa → MENINAS" /></label>
-        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok → MENINOS" /></label>
-        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER G → MENINAS" /></label>
-        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="SUPER B → MENINOS" /></label>
-        <label>Linha 5 <input type="text" class="x-lg" data-lg="lg5" value="Outros presentes → seu time" /></label>
+        <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa" /></label>
+        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok" /></label>
+        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER G" /></label>
+        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="SUPER B" /></label>
+        <label>Linha 5 <input type="text" class="x-lg" data-lg="lg5" value="Outros presentes: seu time" /></label>
 
         <h3>Placar</h3>
         <button class="x-btn x-btn--ghost" id="resetBtn" type="button" style="width:100%">Zerar placar</button>
