@@ -98,6 +98,14 @@
       @keyframes x-fly { 0% { transform: translate(0,0) scale(.3) rotate(0); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(var(--s,1.2)) rotate(var(--r)); opacity: 0; } }
       .x-conf { position: absolute; top: -40px; width: 22px; height: 34px; border-radius: 4px; animation: x-fall var(--d) linear forwards; }
       @keyframes x-fall { to { transform: translate(var(--x), 2050px) rotate(var(--r)); } }
+      .x-donor { position: absolute; left: 0; z-index: 12; display: flex; align-items: center; gap: 16px; padding: 10px 30px 10px 10px; border-radius: 60px; border: 5px solid #fff; color: #fff; font-weight: 900; font-size: 38px; white-space: nowrap; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 30px rgba(255,255,255,.35); animation: x-donor 4.6s linear forwards; will-change: transform; }
+      .x-donor.g { background: linear-gradient(90deg, #ff2d95, #ff7cc4); }
+      .x-donor.b { background: linear-gradient(90deg, #0f8fe0, #49c2ff); }
+      .x-donor.sup { font-size: 46px; border-color: #ffe27a; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 40px 10px rgba(255,226,122,.7); }
+      .x-donor img, .x-donor .av { width: 84px; height: 84px; border-radius: 50%; border: 4px solid #fff; object-fit: cover; background: #2a1440; display: grid; place-items: center; font-size: 44px; flex-shrink: 0; }
+      .x-donor small { font-size: .7em; opacity: .95; }
+      .x-donor span { -webkit-text-stroke: 5px #2a0f3d; paint-order: stroke fill; }
+      @keyframes x-donor { 0% { transform: translateX(1120px); } 100% { transform: translateX(-1200px); } }
       .x-float { position: absolute; font-weight: 800; font-size: 64px; animation: x-up 1s ease-out forwards; }
       @keyframes x-up { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -220px) scale(1.2); opacity: 0; } }
 
@@ -551,6 +559,32 @@
           if (has(list("bNormal"))) return ["B", "normal"];
           return null;
         }
+        var dq = [], dLane = [0, 0], LANES = [690, 860];
+        function donor(team, d, n, sup) {
+          if (dq.length > 12) dq.shift();
+          dq.push({ team: team, d: d, n: n, sup: sup }); pumpDonors();
+        }
+        function pumpDonors() {
+          var now = Date.now();
+          while (dq.length) {
+            var li = dLane[0] <= dLane[1] ? 0 : 1;
+            if (dLane[li] > now) { setTimeout(pumpDonors, dLane[li] - now + 20); return; }
+            var it = dq.shift(), d = it.d;
+            var e = document.createElement("div");
+            e.className = "x-donor " + (it.team === "G" ? "g" : "b") + (it.sup ? " sup" : "");
+            e.style.top = LANES[li] + "px";
+            var av;
+            if (d.profilePictureUrl) { av = document.createElement("img"); av.src = d.profilePictureUrl; av.referrerPolicy = "no-referrer"; av.onerror = function () { this.replaceWith(Object.assign(document.createElement("div"), { className: "av", textContent: "👤" })); }; }
+            else { av = document.createElement("div"); av.className = "av"; av.textContent = it.team === "G" ? "👧" : "👦"; }
+            var t = document.createElement("span");
+            t.textContent = String(d.nickname || d.uniqueId || "alguém").slice(0, 18) + "  ";
+            var g = document.createElement("small");
+            g.textContent = "🎁 " + String(d.giftName || "presente").slice(0, 16) + (it.n > 1 ? " x" + it.n : "");
+            t.appendChild(g); e.appendChild(av); e.appendChild(t);
+            fx.appendChild(e); setTimeout(e.remove.bind(e), 4700);
+            dLane[li] = now + 1700;
+          }
+        }
         function onGift(d) {
           if (Number(d.giftType) === 1 && !d.repeatEnd) return;
           var c = classify(d); if (!c) return;
@@ -558,6 +592,7 @@
           var st = c[1] === "super" ? num("stSuper", 12) : num("stNormal", 1.5);
           if (d.uniqueId) S.users[d.uniqueId] = c[0];
           supporter(c[0], d.nickname || d.uniqueId, d.profilePictureUrl, n);
+          donor(c[0], d, n, c[1] === "super");
           enqueue(c[0], st * n, c[1], n);
         }
         function onShare(d) {
