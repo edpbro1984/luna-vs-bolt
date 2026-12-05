@@ -499,16 +499,22 @@
           if (S.pos >= 100) win("G"); else if (S.pos <= 0) win("B");
         }
 
+        function qTick() {
+          var t = queue.shift();
+          if (!t) { qTimer = null; return; }
+          step(t[0], t[1], t[2]);
+          qTimer = setTimeout(qTick, queue.length > 20 ? 25 : queue.length > 6 ? 45 : 70);
+        }
         function enqueue(team, total, kind, count) {
           if (S.locked || total <= 0) return;
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
           if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); }
-          if (!qTimer) qTimer = setInterval(function () {
-            var t = queue.shift();
-            if (!t) { clearInterval(qTimer); qTimer = null; return; }
-            step(t[0], t[1], t[2]);
-          }, 90);
+          if (queue.length > 60) {
+            var sum = { G: 0, B: 0 }; queue.forEach(function (q) { sum[q[0]] += q[1]; });
+            queue = []; ["G", "B"].forEach(function (tm) { if (sum[tm] > 0) for (var j = 0; j < 8; j++) queue.push([tm, sum[tm] / 8, "normal"]); });
+          }
+          if (!qTimer) { var first = queue.shift(); if (first) step(first[0], first[1], first[2]); qTick(); }
         }
 
         function win(team) {
@@ -542,7 +548,7 @@
         // ---- event handlers ----
         var G_WORDS = ["g", "girl", "menina", "meninas"], B_WORDS = ["b", "boy", "menino", "meninos"];
         function onChat(d) {
-          var c = String(d.comment || "").trim().toLowerCase(), team = null;
+          var c = String(d.comment || "").trim().toLowerCase().replace(/[!.?,\s]+$/g, "").replace(/^[#@]/, ""), team = null;
           if (G_WORDS.indexOf(c) > -1) team = "G"; else if (B_WORDS.indexOf(c) > -1) team = "B";
           if (!team) return;
           if (!d.uniqueId || S.users[d.uniqueId] !== team) sndJoin(team);
