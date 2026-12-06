@@ -34,12 +34,16 @@
   var outF = { G: false, B: false }, jetT = 0;
   var bar = { hit: 0, wob: 0, wobV: 0, hitCol: "255,220,150" };
   var R = {}; // estado de cada robô
-  var missiles = [], parts = [], rings = [], flares = [], lasers = [];
+  var missiles = [], parts = [], rings = [], flares = [], lasers = [], petals = [], hearts = [], bolts = [];
+  var CB = { G: { lvl: 0, until: -99, nextP: 0, nextL: 0, lt: 0 }, B: { lvl: 0, until: -99, nextP: 0, nextL: 0, lt: 0 } }, ULT = { G: -99, B: -99 }, DUO = { G: -99, B: -99 };
+  var HEAD = { G: [262, 108], B: [196, 112] };
   // pistolas laser (curtidas): energia em segundos por time; enquanto houver energia, a mão livre segura a pistola e atira
   function mkGun() { return { e: 0, st: "in", a: 0, idle: 0, next: 0, recoil: 0 }; }
   var GUN = { G: mkGun(), B: mkGun() }, GUN_MAX = 8, MAX_LASERS = 30, GS = 0.40, HS = 0.42, T_DRAW = 0.55, T_HOL = 0.8;
 
-  function now() { return (performance.now() - t0) / 1000; }
+  var vt = 0, lastR = 0, slowUntil = -1, slowK = 1;   // relógio do jogo (permite câmera lenta)
+  function realNow() { return (performance.now() - t0) / 1000; }
+  function now() { return vt; }
   function rand(a, b) { return a + Math.random() * (b - a); }
   function cl(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
   function sstep(a, b, x) { var u = cl((x - a) / (b - a)); return u * u * (3 - 2 * u); }
@@ -575,7 +579,10 @@
 
   function frame() {
     requestAnimationFrame(frame);
-    var t = now(), gap = t - lastT, dt = Math.min(0.05, gap); lastT = t;
+    var r = realNow(), gap = r - lastR; lastR = r;
+    var ts = r < slowUntil ? slowK + (1 - slowK) * sstep(slowUntil - 0.25, slowUntil, r) : 1;
+    vt += gap > 1 ? gap : gap * ts;
+    var t = vt, dt = Math.min(0.05, gap * ts); lastT = t;
     if (gap > 1) { parts.length = 0; flares.length = 0; rings.length = 0; lasers.length = 0; }
     logic(t, dt);
     stepMissiles(t, dt);
@@ -587,13 +594,142 @@
     cx.save();
     drawBg(t);
     drawBarrier(t);
+    stepCombo(t, dt);
+    drawAura("G", t, R.G.tf); drawAura("B", t, R.B.tf);
     var tfG = drawBot("G", t), tfB = drawBot("B", t);
     drawGun("G", t, tfG); drawGun("B", t, tfB);
     drawBeam("G", t, tfG); drawBeam("B", t, tfB);
     drawLasers(t);
     drawMissiles(t);
     drawParts(t, dt);
+    drawComboFx(t, dt);
+    drawFinish("G", t, tfG); drawFinish("B", t, tfB);
     cx.restore();
+  }
+
+  // ---------- combo de presentes (só visual: o placar continua sendo contado pelo index) ----------
+  function lvlOf(n) { return n >= 20 ? 4 : n >= 15 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; }   // x20 já é o máximo; acima disso só prolonga
+  function stepCombo(t, dt) {
+    ["G", "B"].forEach(function (tm) {
+      var c = CB[tm], live = t < c.until, d = DEF[tm];
+      c.lt += ((live ? 1 : 0) - c.lt) * Math.min(1, dt * (live ? 4 : 1.5));     // intensidade suave (entra e sai sem corte)
+      if (!live) return;
+      var half0 = tm === "G" ? 0 : W / 2;
+      if (c.lvl >= 1 && t >= c.nextP && petals.length < 70) {                    // nível 1: chuva de pétalas do lado do time
+        c.nextP = t + (c.lvl >= 3 ? 0.04 : c.lvl >= 2 ? 0.07 : 0.11);
+        petals.push({ tm: tm, x: half0 + rand(20, W / 2 - 20), y: ARENA_T - 20, vx: rand(-30, 30), vy: rand(120, 220), a: rand(0, 6.28), va: rand(-4, 4), s: rand(7, 13), sw: rand(0, 6.28), t: t, life: rand(2.6, 3.6) });
+      }
+      if (c.lvl >= 3 && t >= c.nextL) {                                          // nível 3: raios na borda do lado do time
+        c.nextL = t + rand(0.18, 0.4);
+        var ex = tm === "G" ? rand(8, 90) : W - rand(8, 90), pts = [], y = ARENA_T;
+        while (y < ARENA_T + ARENA_H) { pts.push([ex + rand(-34, 34), y]); y += rand(30, 70); }
+        pts.push([ex + rand(-20, 20), ARENA_T + ARENA_H]);
+        bolts.push({ tm: tm, p: pts, t: t, life: 0.16 }); if (bolts.length > 8) bolts.shift();
+      }
+    });
+  }
+  // nível 2+: aura de energia atrás do robô e olhos acesos
+  function drawAura(tm, t, tf) {
+    var c = CB[tm], k = c.lt * (c.lvl >= 2 ? 1 : 0); if (k < 0.02) return;
+    var d = DEF[tm], col = d.col, cxp = tf.pivotX, cyp = tf.top + DRAW_H * 0.52, pul = 1 + Math.sin(t * 6) * 0.06;
+    var R0 = DRAW_H * (c.lvl >= 4 ? 0.72 : c.lvl >= 3 ? 0.64 : 0.56) * pul;
+    cx.save(); cx.globalCompositeOperation = "lighter";
+    var g = cx.createRadialGradient(cxp, cyp, R0 * 0.15, cxp, cyp, R0);
+    g.addColorStop(0, "rgba(" + col.glow + "," + 0.0 + ")"); g.addColorStop(0.55, "rgba(" + col.glow + "," + 0.28 * k + ")");
+    g.addColorStop(0.8, "rgba(" + col.mid + "," + 0.16 * k + ")"); g.addColorStop(1, "rgba(" + col.glow + ",0)");
+    cx.fillStyle = g; cx.beginPath(); cx.ellipse(cxp, cyp, R0 * 0.8, R0, 0, 0, 6.283); cx.fill();
+    // chamas de energia subindo em volta (linhas onduladas)
+    cx.lineCap = "round";
+    for (var i = 0; i < 7; i++) {
+      var f = (t * 0.9 + i / 7) % 1, ang = i / 7 * 6.283 + t * 0.7, rx = Math.cos(ang) * R0 * 0.62, by = cyp + R0 * 0.75 - f * R0 * 1.6;
+      cx.strokeStyle = "rgba(" + col.mid + "," + 0.5 * k * Math.sin(f * Math.PI) + ")"; cx.lineWidth = 5;
+      cx.beginPath(); cx.moveTo(cxp + rx, by + 34); cx.quadraticCurveTo(cxp + rx + Math.sin(t * 8 + i) * 10, by + 17, cxp + rx, by); cx.stroke();
+    }
+    var e = pt(tm, tf, HEAD[tm][0], HEAD[tm][1]), er = 34 + Math.sin(t * 11) * 4;
+    var eg = cx.createRadialGradient(e[0], e[1], 0, e[0], e[1], er);
+    eg.addColorStop(0, "rgba(255,255,255," + 0.75 * k + ")"); eg.addColorStop(0.4, "rgba(" + col.mid + "," + 0.5 * k + ")"); eg.addColorStop(1, "rgba(" + col.glow + ",0)");
+    cx.fillStyle = eg; cx.fillRect(e[0] - er, e[1] - er, er * 2, er * 2);
+    cx.restore();
+  }
+  function heartPath(x, y, s) {
+    cx.beginPath(); cx.moveTo(x, y + s * 0.35);
+    cx.bezierCurveTo(x - s * 1.1, y - s * 0.4, x - s * 0.45, y - s * 1.05, x, y - s * 0.45);
+    cx.bezierCurveTo(x + s * 0.45, y - s * 1.05, x + s * 1.1, y - s * 0.4, x, y + s * 0.35); cx.closePath();
+  }
+  function drawComboFx(t, dt) {
+    cx.save();
+    for (var i = petals.length - 1; i >= 0; i--) {               // pétalas
+      var p = petals[i], u = (t - p.t) / p.life;
+      if (u >= 1 || p.y > ARENA_T + ARENA_H + 20) { petals.splice(i, 1); continue; }
+      p.sw += dt * 2.2; p.x += (p.vx + Math.sin(p.sw) * 40) * dt; p.y += p.vy * dt; p.a += p.va * dt;
+      var c = DEF[p.tm].col, al = Math.min(1, u * 6) * (1 - sstep(0.75, 1, u));
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.scale(1, 0.55 + 0.45 * Math.abs(Math.sin(p.sw * 1.7)));
+      cx.fillStyle = "rgba(" + c.glow + "," + 0.85 * al + ")"; cx.beginPath(); cx.ellipse(0, 0, p.s, p.s * 0.6, 0, 0, 6.283); cx.fill();
+      cx.fillStyle = "rgba(255,255,255," + 0.45 * al + ")"; cx.beginPath(); cx.ellipse(-p.s * 0.25, -p.s * 0.15, p.s * 0.4, p.s * 0.22, 0, 0, 6.283); cx.fill();
+      cx.restore();
+    }
+    cx.globalCompositeOperation = "lighter";
+    for (i = hearts.length - 1; i >= 0; i--) {                   // curtidas: corações discretos
+      var h = hearts[i], v = (t - h.t) / h.life;
+      if (v >= 1) { hearts.splice(i, 1); continue; }
+      h.y -= h.vy * dt; h.sw += dt * 3;
+      var hc = DEF[h.tm].col, ha = (v < 0.15 ? v / 0.15 : 1 - sstep(0.5, 1, v)) * 0.75;
+      cx.fillStyle = "rgba(" + hc.mid + "," + ha + ")"; heartPath(h.x + Math.sin(h.sw) * 9, h.y, h.s * (0.8 + 0.2 * Math.min(1, v * 5))); cx.fill();
+    }
+    for (i = bolts.length - 1; i >= 0; i--) {                    // raios
+      var b = bolts[i], w = (t - b.t) / b.life;
+      if (w >= 1) { bolts.splice(i, 1); continue; }
+      var bc = DEF[b.tm].col;
+      [[12, bc.glow, 0.35], [5, bc.mid, 0.8], [2, "255,255,255", 1]].forEach(function (L) {
+        cx.strokeStyle = "rgba(" + L[1] + "," + L[2] * (1 - w) + ")"; cx.lineWidth = L[0]; cx.lineJoin = "round";
+        cx.beginPath(); cx.moveTo(b.p[0][0], b.p[0][1]); for (var j = 1; j < b.p.length; j++) cx.lineTo(b.p[j][0], b.p[j][1]); cx.stroke();
+      });
+    }
+    cx.restore();
+  }
+  // golpe final do combo: x10+ tiro duplo, x50+ feixe gigante que atravessa a tela
+  function drawFinish(tm, t, tf) {
+    var d = DEF[tm], c = d.col, p = pt(tm, tf, d.palm[0], d.palm[1]), px = p[0], py = p[1];
+    var u = t - DUO[tm];
+    if (u >= 0 && u < 0.9) {
+      cx.save(); cx.globalCompositeOperation = "lighter";
+      [0, 0.28].forEach(function (off, k) {
+        var v = (u - off) / 0.32; if (v < 0 || v > 1.6) return;
+        var ex = faceX(tm), x1 = px + (ex - px) * Math.min(1, v), x0 = px + (ex - px) * Math.max(0, v - 0.45), yy = py + (k ? 18 : -18) * (1 - Math.min(1, v));
+        var al = v > 1 ? 1 - (v - 1) / 0.6 : 1;
+        [[40, c.glow, 0.4], [20, c.mid, 0.85], [8, "255,255,255", 1]].forEach(function (L) {
+          cx.strokeStyle = "rgba(" + L[1] + "," + L[2] * al + ")"; cx.lineWidth = L[0]; cx.lineCap = "round";
+          cx.beginPath(); cx.moveTo(x0, yy); cx.lineTo(x1, py); cx.stroke();
+        });
+        if (v >= 1 && !DUO[tm + k]) { DUO[tm + k] = 1; ring(ex, py, c.core, 150, 0.5, 9); flare(ex, py, c.glow, 120, 0.3); spark(ex, py, 14, c.mid, 520, 0.5); hitBarrier(tm, 0.5); sfx("blast", tm); }
+      });
+      cx.restore();
+    }
+    var q = t - ULT[tm], DUR = 1.8;
+    if (q >= 0 && q < DUR) {
+      var ch = 0.45, end = d.dir > 0 ? W + 40 : -40;
+      cx.save(); cx.globalCompositeOperation = "lighter";
+      var cr = (q < ch ? 20 + 70 * (q / ch) : 90 + Math.sin(t * 40) * 8), fade = q > DUR - 0.35 ? (DUR - q) / 0.35 : 1;
+      var g = cx.createRadialGradient(px, py, 0, px, py, cr * 2);
+      g.addColorStop(0, "rgba(255,255,255," + fade + ")"); g.addColorStop(0.35, "rgba(" + c.core + "," + 0.9 * fade + ")"); g.addColorStop(1, "rgba(" + c.glow + ",0)");
+      cx.fillStyle = g; cx.beginPath(); cx.arc(px, py, cr * 2, 0, 6.283); cx.fill();
+      if (q >= ch) {
+        var w = Math.min(1, (q - ch) / 0.08) * fade, pul = 1 + Math.sin(t * 60) * 0.08;
+        [[190, c.glow, 0.3], [120, c.glow, 0.45], [70, c.mid, 0.8], [32, "255,255,255", 1]].forEach(function (L) {
+          cx.strokeStyle = "rgba(" + L[1] + "," + L[2] * w + ")"; cx.lineWidth = L[0] * pul * (0.5 + 0.5 * w); cx.lineCap = "round";
+          cx.beginPath(); cx.moveTo(px, py); cx.lineTo(end, py); cx.stroke();
+        });
+        for (var k = 0; k < 6; k++) {
+          var f = (t * 3 + k / 6) % 1, qx = px + (end - px) * f, pr = 60, pg = cx.createRadialGradient(qx, py, 0, qx, py, pr);
+          pg.addColorStop(0, "rgba(255,255,255," + 0.7 * w + ")"); pg.addColorStop(1, "rgba(" + c.glow + ",0)");
+          cx.fillStyle = pg; cx.fillRect(qx - pr, py - pr, pr * 2, pr * 2);
+        }
+        if (!ULT[tm + "f"]) { ULT[tm + "f"] = 1; ring(px, py, c.core, 220, 0.6, 12); ring(faceX(tm), py, "255,255,255", 260, 0.7, 10); sfx("ultblast", tm); if (hooks.shake) try { hooks.shake(true); } catch (e) {} }
+        if (Math.random() < 0.7) spark(faceX(tm), py + rand(-60, 60), 3, Math.random() < 0.5 ? c.mid : "255,255,255", 600, 0.5);
+        if (!ULT[tm + "h"] || t - ULT[tm + "h"] > 0.3) { ULT[tm + "h"] = t; hitBarrier(tm, 0.4); }
+      }
+      cx.restore();
+    }
   }
 
   function loadImg(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error("img " + src)); }; i.src = src; }); }
@@ -601,6 +737,7 @@
   window.Chars = {
     ready: false,
     init: function (canvas, h) {
+      lastR = realNow(); vt = 0;
       hooks = h || {};
       cv = canvas; cx = cv.getContext("2d");
       if (!cx) return Promise.reject(new Error("sem canvas 2D"));
@@ -641,6 +778,24 @@
     like: function (tm, n) {
       if (!ready) return; var g = GUN[tm]; n = Math.max(1, n || 1);
       g.e = Math.min(GUN_MAX, g.e + 0.8 + Math.min(n, 15) * 0.25);
+      // corações discretos subindo do robô (com limite para não poluir)
+      var t = now(), tf = R[tm].tf;
+      if (hearts.length < 14 && t - (g.lastHeart || 0) > 0.18) {
+        g.lastHeart = t; var hp = pt(tm, tf, DEF[tm].hand[0], DEF[tm].hand[1]);
+        hearts.push({ tm: tm, x: hp[0] + rand(-30, 30), y: hp[1] - 10, vy: rand(70, 110), s: rand(9, 14), sw: rand(0, 6.28), t: t, life: rand(1.3, 1.8) });
+      }
+    },
+    // combo ao vivo: n = contagem atual; end = combo terminou (dispara o golpe final)
+    combo: function (tm, n, end) {
+      if (!ready) return; var c = CB[tm], t = now(), L = lvlOf(n), r = realNow();
+      if (L >= 4 && c.lvl < 4) { slowK = 0.35; slowUntil = r + 0.6; }          // nível 4: meio segundo de câmera lenta
+      if (L > c.lvl) sfx("tier", tm, L);
+      c.lvl = Math.max(L, t < c.until ? c.lvl : 0); c.until = t + (end ? 1.6 : 6);
+      if (end) {
+        if (n >= 20) { ULT[tm] = t + 0.15; ULT[tm + "f"] = 0; ULT[tm + "h"] = 0; }
+        else if (n >= 10) { DUO[tm] = t + 0.1; DUO[tm + "0"] = 0; DUO[tm + "1"] = 0; }
+        else if (n >= 5) { var p = pt(tm, R[tm].tf, DEF[tm].palm[0], DEF[tm].palm[1]); ring(p[0], p[1], DEF[tm].col.mid, 120, 0.5, 8); flare(p[0], p[1], DEF[tm].col.glow, 90, 0.3); }
+      }
     },
     OUT: OUTP,
     // robô tm foi empurrado para fora: ele volta voando (a barreira anima até 30% pelo setPos do index)

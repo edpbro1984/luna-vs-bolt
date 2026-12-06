@@ -65,6 +65,37 @@
       @keyframes x-hit { 0% { transform: rotate(0); } 40% { transform: rotate(var(--tilt)) scale(.95,1.04); } 100% { transform: rotate(0); } }
       .x-char--g img.is-hit { --tilt: -5deg; }
       .x-char--b img.is-hit { --tilt: 5deg; }
+
+      /* combo de presentes */
+      .x-combo { position: absolute; top: 318px; width: 520px; text-align: center; z-index: 16; pointer-events: none; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .3s cubic-bezier(.2,1.4,.4,1); font-weight: 900; color: #fff; line-height: 1; }
+      .x-combo.g { left: 10px; } .x-combo.b { right: 10px; }
+      .x-combo.on { opacity: 1; transform: scale(1); }
+      .x-combo .who { display: block; font-size: 30px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .x-combo .num { display: inline-block; font-size: 110px; -webkit-text-stroke: 12px #2a0f3d; paint-order: stroke fill; transition: font-size .2s; }
+      .x-combo .lab { display: block; font-size: 34px; letter-spacing: 8px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; }
+      .x-combo.g .num { color: #ffd1ea; text-shadow: 0 0 28px #ff2d95; } .x-combo.b .num { color: #d4f3ff; text-shadow: 0 0 28px #0f8fe0; }
+      .x-combo.t2 .num { font-size: 128px; } .x-combo.t3 .num { font-size: 144px; } .x-combo.t4 .num { font-size: 160px; color: #fff3b0; text-shadow: 0 0 34px #ffcc00, 0 0 60px #ffcc00; }
+      .x-combo.t4 .lab { color: #ffe27a; }
+      .x-combo .num.pop { animation: x-cpop .2s ease-out; }
+      @keyframes x-cpop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+      .x-combo.fin { animation: x-cfin .9s ease-in forwards; }
+      @keyframes x-cfin { 0% { transform: scale(1); opacity: 1; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-30px); opacity: 0; } }
+      .x-cflash { position: absolute; left: 0; right: 0; top: 620px; height: 600px; z-index: 13; pointer-events: none; opacity: 0; }
+      .x-cflash.g { box-shadow: inset 0 0 140px 40px rgba(255,45,149,.85); } .x-cflash.b { box-shadow: inset 0 0 140px 40px rgba(15,143,224,.85); }
+      .x-cflash.go { animation: x-cfl .5s ease-out; }
+      @keyframes x-cfl { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+      .x-lbox { position: absolute; left: 0; right: 0; height: 74px; background: #000; z-index: 13; pointer-events: none; transition: transform .35s cubic-bezier(.2,.9,.3,1); }
+      .x-lbox.top { top: 620px; transform: translateY(-100%); } .x-lbox.bot { top: 1146px; transform: translateY(100%); }
+      .x-stage { --lb: 0; }
+      .is-cine .x-lbox { transform: translateY(0); }
+      #scene, #charFX { transition: transform .45s cubic-bezier(.2,.9,.3,1), clip-path .45s; }
+      #scene, #charFX { clip-path: inset(0 0 0 0); }
+      .is-cine #scene, .is-cine #charFX { transform: scale(1.1); clip-path: inset(28px 0 28px 0); }
+      .x-cbanner { position: absolute; left: 0; right: 0; top: 860px; text-align: center; z-index: 17; pointer-events: none; font-weight: 900; color: #fff; animation: x-cban 1.8s ease-out forwards; }
+      .x-cbanner b { display: block; font-size: 120px; line-height: 1; -webkit-text-stroke: 12px #2a0f3d; paint-order: stroke fill; }
+      .x-cbanner span { display: block; font-size: 40px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; }
+      .x-cbanner.g b { color: #ffd1ea; text-shadow: 0 0 40px #ff2d95; } .x-cbanner.b b { color: #d4f3ff; text-shadow: 0 0 40px #0f8fe0; }
+      @keyframes x-cban { 0% { transform: scale(.3); opacity: 0; } 15% { transform: scale(1.15); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1.05) translateY(-40px); opacity: 0; } }
       .x-cv { position: absolute; left: 0; top: 620px; width: 1080px; height: 600px; pointer-events: none; z-index: 5; }
       .has-chars .x-char { display: none; }
       .x-shadow { display: none; position: absolute; bottom: -18px; left: -330px; width: 660px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
@@ -257,6 +288,10 @@
             </div>
             
             <div class="x-fx" id="fx"></div>
+            <div class="x-cflash g" id="cflG"></div><div class="x-cflash b" id="cflB"></div>
+            <div class="x-lbox top"></div><div class="x-lbox bot"></div>
+            <div class="x-combo g" id="comboG"><span class="who"></span><span class="num">x0</span><span class="lab">COMBO</span></div>
+            <div class="x-combo b" id="comboB"><span class="who"></span><span class="num">x0</span><span class="lab">COMBO</span></div>
           </div>
           <!-- HUD fixo: não treme com os efeitos -->
           <div class="x-hud">
@@ -702,17 +737,73 @@
           var m = kind === "super" ? comboOf(d, n) : n;
           supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
           donor(team, d, m, kind === "super");
+          if (m >= 5 || (CMB[team] && CMB[team].key === comboKey(d) && !CMB[team].done)) comboShow(team, d, m, true);
           sndVoice(team);
           // placar/empurrão conta o combo inteiro; os efeitos visuais têm teto (enqueue limita a 30 passos, chuva com teto no chars.js)
           enqueue(team, st * m, kind, m, kind === "super" ? m : 0);
           var cg = classify(d); pad(team, cg && cg[0] === team ? (kind === "super" ? 2 : 1) : 3, m);
           if (m > 1) logEvent("JOGO", "combo", (team === "G" ? "LUNA" : "BOLT") + " " + kind + " x" + m);
         }
+        // ---- combo de presentes: contador ao vivo + níveis (x5, x10, x15, x20 máximo) + golpe final ----
+        // só visual: o placar continua contando o presente no fim do combo (applyGift)
+        var CMB = { G: null, B: null };
+        function cTier(n) { return n >= 20 ? 4 : n >= 15 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; }
+        function comboTeamOf(d) { var c = classify(d); return c ? c[0] : (d.uniqueId && S.users[d.uniqueId]) || null; }
+        function comboKey(d) { return (d.uniqueId || "?") + "|" + (d.giftId || d.giftName || ""); }
+        function cineSync() {
+          var on = (CMB.G && CMB.G.tier >= 4 && !CMB.G.done) || (CMB.B && CMB.B.tier >= 4 && !CMB.B.done);
+          var st = $("stage"), both = CMB.G && CMB.B && CMB.G.tier >= 4 && CMB.B.tier >= 4;
+          if (on) {
+            var tm = both ? null : (CMB.G && CMB.G.tier >= 4 ? "G" : "B");
+            var ox = tm && Chars.ready ? Chars.state()[tm].x0 + 170 : 540;
+            $("scene").style.transformOrigin = $("charFX").style.transformOrigin = Math.max(200, Math.min(880, ox)) + "px 340px";
+          }
+          st.classList.toggle("is-cine", !!on);
+        }
+        function comboShow(team, d, n, end) {
+          if (n < 2 && !end) return;
+          var c = CMB[team], key = comboKey(d), el = $(team === "G" ? "comboG" : "comboB");
+          if (!c || c.key !== key || c.done) {
+            if (c && c.done && c.key === key && c.n >= n) return;      // evento repetido do mesmo fim de combo
+            c = CMB[team] = { key: key, n: 0, tier: 0, done: false, timer: 0 };
+            el.classList.remove("fin", "t1", "t2", "t3", "t4");
+            el.querySelector(".who").textContent = String(d.nickname || d.uniqueId || "alguém").slice(0, 18);
+          }
+          if (n <= c.n && !end) return;
+          c.n = Math.max(c.n, n);
+          var t = cTier(c.n), num = el.querySelector(".num");
+          num.textContent = "x" + c.n; num.classList.remove("pop"); void num.offsetWidth; num.classList.add("pop");
+          el.classList.add("on");
+          if (t > c.tier) {
+            for (var i = 1; i <= 4; i++) el.classList.toggle("t" + i, i === t);
+            if (t >= 3) restart($(team === "G" ? "cflG" : "cflB"), "go");
+            c.tier = t;
+          } else if (t >= 3 && c.n % 5 === 0) restart($(team === "G" ? "cflG" : "cflB"), "go");
+          if (Chars.ready && Chars.combo) Chars.combo(team, c.n, !!end);
+          clearTimeout(c.timer);
+          if (end) {
+            c.done = true;
+            if (c.n >= 5) { el.classList.add("fin"); comboBanner(team, d, c.n); sndComboEnd(team, c.n); }
+            c.timer = setTimeout(function () { el.classList.remove("on", "fin"); if (CMB[team] === c) CMB[team] = null; cineSync(); }, c.n >= 20 ? 1900 : 900);
+            if (c.n >= 20) setTimeout(cineSync, 1700); else cineSync();
+          } else {
+            // combo sem aviso de fim (sinal perdido): some sozinho depois de 6 s parado
+            c.timer = setTimeout(function () { c.done = true; el.classList.remove("on"); if (CMB[team] === c) CMB[team] = null; cineSync(); }, 6000);
+            cineSync();
+          }
+        }
+        function comboBanner(team, d, n) {
+          if (!fxRoom(1)) return;
+          var e = document.createElement("div"); e.className = "x-cbanner " + (team === "G" ? "g" : "b");
+          var b = document.createElement("b"); b.textContent = "COMBO x" + n + "!";
+          var sp = document.createElement("span"); sp.textContent = String(d.nickname || d.uniqueId || "alguém").slice(0, 18);
+          e.appendChild(b); e.appendChild(sp); fx.appendChild(e); setTimeout(e.remove.bind(e), 1900);
+        }
         // fliperama: 0 = letra (L/B), 1 = Rosa/GG, 2 = Perfume/Pimenta, 3 = outros presentes; combo aperta algumas vezes (teto 5)
         function pad(team, btn, n) { if (window.Ctrls) window.Ctrls.press(team, btn, Math.min(5, n || 1)); }
         function onGift(d) {
           lastReal = performance.now();
-          if (Number(d.giftType) === 1 && !d.repeatEnd) return;
+          if (Number(d.giftType) === 1 && !d.repeatEnd) { var ct = comboTeamOf(d); if (ct) comboShow(ct, d, Math.max(1, Number(d.repeatCount) || 1), false); return; }
           var n = Math.max(1, Number(d.repeatCount) || 1);
           var c = classify(d);
           if (c) { setTeam(d.uniqueId, c[0]); applyGift(c[0], c[1], d, n); return; }
@@ -821,13 +912,19 @@
         function setTestMode(on) { document.body.classList.toggle("is-testmode", !!on); }
 
         var demoTimer = null;
+        // combo de demonstração: manda a contagem ao vivo (como o TikTok) e depois o fim
+        function demoStreak(team, who, n) {
+          var g = { giftName: team === "G" ? "Rosa" : "GG", giftId: team === "G" ? 5655 : 0, giftType: 1, diamondCount: 1, nickname: who, uniqueId: who };
+          setTeam(who, team);
+          for (var i = 1; i <= n; i++) (function (i) { setTimeout(function () { onGift(Object.assign({}, g, { repeatCount: i, repeatEnd: i === n })); }, i * 140); })(i);
+        }
         function demoTick() {
           lastReal = performance.now();
           var r = Math.random(), who = pick(NAMES) + Math.floor(Math.random() * 90);
           var team = Math.random() < 0.5 ? "G" : "B";
           if (r < 0.3) onChat({ comment: team === "G" ? pick(G_WORDS) : pick(B_WORDS), uniqueId: who, nickname: who });
           else if (r < 0.55) { var u = Object.keys(S.users); if (u.length) onLike({ uniqueId: pick(u), likeCount: 1 + Math.floor(Math.random() * 6) }); }
-          else if (r < 0.92) onGift({ giftName: team === "G" ? "Rosa" : "GG", giftId: team === "G" ? 5655 : 0, giftType: 1, repeatEnd: true, repeatCount: 1 + Math.floor(Math.random() * (Math.random() < 0.2 ? 12 : 3)), diamondCount: 1, nickname: who, uniqueId: who });
+          else if (r < 0.92) demoStreak(team, who, Math.random() < 0.12 ? 18 + Math.floor(Math.random() * 20) : Math.random() < 0.3 ? 5 + Math.floor(Math.random() * 10) : 1 + Math.floor(Math.random() * 3));
           else if (r < 0.98) onGift({ giftName: pick(list(team === "G" ? "gSuper" : "bSuper")) || "Cap", repeatCount: 1, diamondCount: 30, nickname: who, uniqueId: who });
           else fireworks();
           demoTimer = setTimeout(demoTick, rand(300, 1000));
@@ -1034,6 +1131,24 @@
           noise(t, 0.5, 0.06, "bandpass", 800, 6000, 6, null, 0.45);
         }
         // pistola: sacar (raspão metálico + trava), giro (assobio curto) e guardar (encaixe seco)
+        // combo: subida de nível (fica mais aguda a cada nível), fim do combo e feixe gigante
+        function sndTier(team, lvl) {
+          if (!sfxOk() || !gate("sndTier" + team, 250)) return;
+          var t = A.ctx.currentTime, base = (team === "G" ? 520 : 440) * Math.pow(1.26, (lvl || 1) - 1);
+          tone(base, base * 2, t, 0.18, "sawtooth", 0.07); tone(base * 1.5, base * 3, t + 0.06, 0.2, "triangle", 0.08);
+          if (lvl >= 4) noise(t, 0.6, 0.09, "bandpass", 600, 4000, 1.5);
+        }
+        function sndComboEnd(team, n) {
+          if (!sfxOk() || !gate("sndComboEnd" + team, 400)) return;
+          var t = A.ctx.currentTime, f = team === "G" ? 660 : 550;
+          [0, 0.09, 0.18].forEach(function (o, i) { tone(f * [1, 1.25, 1.5][i], f * [1, 1.25, 1.5][i], t + o, 0.22, "square", 0.05); });
+          tone(f * 2, f * 2, t + 0.27, 0.4, "triangle", 0.08);
+        }
+        function sndUlt(team) {
+          if (!sfxOk() || !gate("sndUlt" + team, 800)) return;
+          var t = A.ctx.currentTime;
+          tone(90, 40, t, 1.2, "sawtooth", 0.18); noise(t, 1.3, 0.2, "lowpass", 2400, 300, 1); tone(1200, 300, t, 0.5, "square", 0.05);
+        }
         function sndGunDraw(team) {
           if (!sfxOk() || !gate("sndGunDraw" + team, 300)) return;
           var t = A.ctx.currentTime;
@@ -1325,10 +1440,13 @@
             else if (name === "siren") sndSiren(team);
             else if (name === "jetboost") sndWhoosh(team, true);
             else if (name === "laser") sndLaser(team);
+            else if (name === "tier") sndTier(team, a);
+            else if (name === "ultblast") sndUlt(team);
             else if (name === "gundraw") sndGunDraw(team);
             else if (name === "gunspin") sndGunSpin(team);
             else if (name === "holster") sndHolster(team);
           },
+          shake: function (big) { shake(!!big); },
           impact: function (team, kind) { shake(kind === "kick" && gate("bigShake", 450)); },
           out: function (team) { pushedOut(team); },
           jet: function (level) { jetHum(level); }
