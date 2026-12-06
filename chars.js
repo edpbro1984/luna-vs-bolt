@@ -92,7 +92,7 @@
     var kick = Math.max(0, b.kick - t) * 3;
     b.climb = Math.max(-1, Math.min(1, b.yv / 110));
     var pose = "idle";
-    if (t - b.beamT < ATTACK) pose = "beam";
+    if (t - b.beamT < bdur(b)) pose = "beam";
     else if (b.salvoLeft > 0 || t - b.salvoT < 0.9 || t < b.rainEnd) pose = "missile";
     if (pose !== b.pose) { if (b.mix > 0.5) b.prevPose = b.pose; b.pose = pose; b.mix = 0; }
     b.mix = Math.min(1, b.mix + dt * 6);
@@ -465,10 +465,10 @@
     return b.flow;
   }
   function drawBeam(tm, t, tf) {
-    var b = R[tm], d = DEF[tm], c = d.col, u = t - b.beamT, fm = b.flow || 1;
-    if (u < 0 || u > ATTACK) return;
+    var b = R[tm], d = DEF[tm], c = d.col, u = t - b.beamT, fm = Math.max(b.flow || 1, b.bw || 1), DUR = bdur(b);
+    if (u < 0 || u > DUR) return;
     var p = pt(tm, tf, d.palm[0], d.palm[1]), px = p[0] + d.dir * 6, py = p[1];
-    var CH = 0.55, END = ATTACK - 0.3;
+    var CH = 0.55, END = DUR - 0.3;
     cx.save(); cx.globalCompositeOperation = "lighter";
     // carga na palma
     var cr = (u < CH ? 6 + 26 * (u / CH) : 30 + Math.sin(t * 40) * 3) * (0.7 + 0.3 * fm);
@@ -588,7 +588,7 @@
     var jl = 0;
     ["G", "B"].forEach(function (tm) {
       var b = R[tm];
-      if (t - b.beamT >= ATTACK && b.beamQ > 0) { b.beamQ--; startBeam(tm, t); }
+      if (t - b.beamT >= bdur(b) && b.beamQ > 0) { b.beamQ--; startBeam(tm, t); }
       if (b.salvoLeft > 0 && t >= b.nextShot) { b.salvoLeft--; b.salvoT = t; b.nextShot = t + 0.24; launchMissile(tm, false); if (missiles.length < MAX_MISSILES - 10) setTimeout(function () { launchMissile(tm, false); }, 90); }
       if (t < b.rainEnd && t >= b.nextRain) { b.nextRain = t + rand(0.09, 0.16) / (b.rainBoost || 1); launchMissile(tm, true); } else if (t >= b.rainEnd) b.rainBoost = 1;
       updBot(tm, t, dt);
@@ -596,7 +596,9 @@
     });
     if (hooks.jet && t - jetT > 0.15) { jetT = t; try { hooks.jet(jl); } catch (e) {} }
   }
-  function startBeam(tm, t) { var b = R[tm]; b.beamT = t; b.firedRing = false; b.lastHit = 0; sfx("charge", tm); }
+  function startBeam(tm, t, w, dur) { var b = R[tm]; b.beamT = t; b.bw = w || 1; b.bdur = dur || ATTACK; b.firedRing = false; b.lastHit = 0; sfx("charge", tm); }
+  // duração do feixe atual: comentário/curtida = 5 s; presente e combo podem esticar (b.bdur)
+  function bdur(b) { return b.bdur || ATTACK; }
 
   function frame() {
     requestAnimationFrame(frame);
@@ -774,10 +776,17 @@
     snapPos: function (p) { view.target = p; view.pos = p; },
     pushing: function (tm) { if (ready) R[tm].push = now(); },
     // comentário: raio repulsor (1 ativo + até 1 na fila por robô)
-    beam: function (tm) {
+    // opt (presentes): { w: espessura base (2x Rosa/GG, 4x combo), dur: segundos } — estica o feixe ativo em vez de enfileirar
+    beam: function (tm, opt) {
       if (!ready) return; var b = R[tm], t = now();
+      if (opt) {
+        var w = opt.w || 1, dur = opt.dur || ATTACK, on = t - b.beamT < bdur(b);
+        if (!on) startBeam(tm, t, w, dur);
+        else { b.bw = Math.max(b.bw || 1, w); b.bdur = Math.max(bdur(b), t - b.beamT + dur); }
+        return;
+      }
       b.flowHits = (b.flowHits || []).filter(function (x) { return t - x < 3; }); b.flowHits.push(t);
-      if (t - b.beamT >= ATTACK) startBeam(tm, t); else if (b.beamQ < 1) b.beamQ++;
+      if (t - b.beamT >= bdur(b)) startBeam(tm, t); else if (b.beamQ < 1) b.beamQ++;
     },
     // presente normal: salva de mini mísseis (~3 s)
     punch: function (tm) {
@@ -816,7 +825,7 @@
     arsenal: function (tm) {
       if (!ready) return; var b = R[tm], t = now();
       b.flowHits = []; for (var i = 0; i < 16; i++) b.flowHits.push(t + 2);   // feixe na espessura máxima
-      startBeam(tm, t); b.beamQ = 0;
+      startBeam(tm, t, 4, 9); b.beamQ = 0;
       b.salvoLeft = 34; b.nextShot = t + 0.1;
       b.rainT = t; b.rainEnd = t + GIFT + 2; b.nextRain = t + 0.1; b.rainBoost = 1.8; sfx("siren", tm);
       DUO[tm] = t + 0.3; DUO[tm + "0"] = 0; DUO[tm + "1"] = 0;

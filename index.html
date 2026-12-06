@@ -266,6 +266,9 @@
       .x-toss.big { font-size: 76px; }
       .x-bonk { position: absolute; z-index: 31; font-size: 54px; pointer-events: none; animation: x-bonk .45s ease-out forwards; }
       @keyframes x-bonk { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.6); opacity: 0; } }
+      /* botão discreto do simulador de usuários (canto inferior direito) */
+      .x-simbtn { position: fixed; right: max(4px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); z-index: 40; width: 26px; height: 26px; border: 0; border-radius: 50%; padding: 0; background: rgba(0,0,0,.18); color: #fff; font-size: 13px; line-height: 26px; opacity: .22; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .x-simbtn.on { opacity: .55; background: rgba(46,204,113,.45); }
 </style>
   </head>
   <body class="is-entry">
@@ -398,7 +401,7 @@
         <h3>Força dos ataques (empurram a barreira)</h3>
         <div class="x-row">
           <label>Normal <input type="number" id="stNormal" value="1.5" step="0.1" min="0" /></label>
-          <label>Super <input type="number" id="stSuper" value="12" step="0.5" min="0" /></label>
+          <label>Super <input type="number" id="stSuper" value="20" step="0.5" min="0" /></label>
           <label>Curtida <input type="number" id="stLike" value="0.7" step="0.1" min="0" /></label>
           <label>Comentário <input type="number" id="stChat" value="1.5" step="0.1" min="0" /></label>
         </div>
@@ -713,7 +716,7 @@
           drawSup(team, name, pic, "x" + (count || 1), "d");
         }
         function trackLiker(team, d, n) {
-          if (!d || !d.uniqueId) return;
+          if (!d || !d.uniqueId || d._sim) return;                       // simulador/teste: não conta
           var L = likers[team], u = L[d.uniqueId];
           if (!u) { var ks = Object.keys(L); if (ks.length > 800) delete L[ks[0]]; u = L[d.uniqueId] = { name: d.nickname || d.uniqueId, pic: d.profilePictureUrl, n: 0 }; }
           u.n += n; if (d.profilePictureUrl) u.pic = d.profilePictureUrl;
@@ -757,6 +760,7 @@
         }
         var dq = [], dLane = [0], LANES = [228];
         function donor(team, d, n, sup) {
+          if (d && d._sim) return;                                        // simulador/teste: não aparece
           if (dq.length > 12) dq.shift();
           dq.push({ team: team, d: d, n: n, sup: sup }); pumpDonors(); // n = quantidade (normal) ou combo (super)
         }
@@ -789,11 +793,24 @@
         // combo grande rende menos no excesso (o visual continua igual): cheio até x20, metade de x21 a x50, um quarto acima
         function dampCombo(m) { return Math.min(m, 20) + 0.5 * Math.max(0, Math.min(m, 50) - 20) + 0.25 * Math.max(0, m - 50); }
         function bigShot(team, d, n) { if (Chars.ready && Chars.torpedo) Chars.torpedo(team, (Number(d.diamondCount) || num("superMin", 20)) * (n || 1)); }
+        // força por presente: Rosa/GG (e 1 moeda) = Normal; presentes entre 2 e (mínimo-1) moedas sobem em linha reta até o Super
+        function stOf(kind, d) {
+          var sn = num("stNormal", 1.5), ss = num("stSuper", 20);
+          if (kind === "super") return ss;
+          var c = classify(d); if (c && c[1] === "normal") return sn;
+          var dia = Number(d.diamondCount) || 0, min = num("superMin", 20); if (!(min > 1)) min = 20;
+          if (dia <= 1) return sn;
+          return sn + (Math.min(dia, min - 1) - 1) * (ss - sn) / (min - 1);
+        }
+        // feixe dos presentes: Rosa/GG avulso = 2x (5 s); combo = 4x (9 s, continua enquanto o combo segue)
+        function giftBeam(team, w, dur) { if (Chars.ready && Chars.beam) Chars.beam(team, { w: w, dur: dur }); }
         function applyGift(team, kind, d, n) {
           if (kind === "super") bigShot(team, d, n);
-          var st = kind === "super" ? num("stSuper", 12) : num("stNormal", 1.5);
+          var st = stOf(kind, d);
           var m = kind === "super" ? comboOf(d, n) : n;
-          supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
+          if (!d._sim) supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
+          var cgb = classify(d);
+          if (n > 1 || m > 1) giftBeam(team, 4, 9); else if (cgb && cgb[1] === "normal") giftBeam(team, 2, 5);
           donor(team, d, m, kind === "super");
           if (m >= 5 || (CMB[team] && CMB[team].key === comboKey(d) && !CMB[team].done)) comboShow(team, d, m, true);
           sndVoice(team);
@@ -875,6 +892,7 @@
         }
         function ghLog(d) {
           if (!(eu.on || tfOn)) return;                                   // modo teste/demo não entra
+          if (d._sim) return;                                             // presente simulado (bots/teste) nunca entra
           if (Number(d.giftType) === 1 && !d.repeatEnd) return;           // combo: registra só o final
           gh.push({ t: Date.now(), l: eu.user || "", u: d.nickname || d.uniqueId || "?", g: d.giftName || d.giftId || "?", n: Math.max(1, Number(d.repeatCount) || 1), c: Number(d.diamondCount) || 0 });
           if (gh.length > 5000) gh.splice(0, gh.length - 5000);
@@ -917,11 +935,13 @@
           }
           var m = kind === "super" ? comboOf(d, n) : n;
           if (m > s.m) {
-            var st = kind === "super" ? num("stSuper", 12) : num("stNormal", 1.5), dm = m - s.m;
+            var st = stOf(kind, d), dm = m - s.m;
             var amt = st * (dampCombo(m) - dampCombo(s.m)), first = s.m === 0;
             s.m = m; s.n = n;
-            supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
+            if (!d._sim) supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
             if (first) sndVoice(team);
+            if (n >= 2) { if (!s.cb) { s.cb = true; giftBeam(team, 4, 9); } else giftBeam(team, 4, 2); }
+            else if (first) { var cgs = classify(d); if (cgs && cgs[1] === "normal") giftBeam(team, 2, 5); }
             // passos visuais: no máximo 3 por tique (a fila espaça); super só faz o "SUPER" no 1º tique e a cada 1,5 s
             var loud = kind === "super" && (first || performance.now() - s.t > 1500); if (loud) s.t = performance.now();
             enqueue(team, amt, kind, Math.min(3, dm), kind === "super" ? m : 0, !loud);
@@ -966,14 +986,14 @@
           applyLikes(team, n);
         }
         var pendingLikes = {};
-        // curtidas por time: a cada 20 o robô solta o feixe (extra; Chars.beam já limita a fila a 1, sem enxurrada)
+        // curtidas por time: a cada 50 o robô solta o feixe (extra; Chars.beam já limita a fila a 1, sem enxurrada)
         var likeTot = { G: 0, B: 0 };
         function applyLikes(team, n) {
           enqueue(team, num("stLike", 0.7) * n, "soft", Math.min(n, 5));
           if (Chars.ready && Chars.like) Chars.like(team, n);
-          var before = Math.floor(likeTot[team] / 20);
+          var before = Math.floor(likeTot[team] / 50);
           likeTot[team] += Math.max(0, Number(n) || 0);
-          if (Math.floor(likeTot[team] / 20) > before && Chars.ready && Chars.beam) Chars.beam(team);
+          if (Math.floor(likeTot[team] / 50) > before && Chars.ready && Chars.beam) Chars.beam(team);
         }
         // frase das curtidas: aparece 5 s, a cada 20 s
         (function () {
@@ -1029,12 +1049,12 @@
         function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
         function test(k) {
           var who = pick(NAMES); lastReal = performance.now();
-          if (k === "1") onGift({ giftName: "Rosa", giftId: 5655, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
-          else if (k === "2") onGift({ giftName: "GG", repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
-          else if (k === "3") onGift({ giftName: "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
-          else if (k === "4") onGift({ giftName: "Pimenta", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
-          else if (k === "5" || k === "6") { setTeam(who, k === "5" ? "G" : "B"); onGift({ giftName: "Presente 100", giftId: 999100, repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who }); }
-          else if (k === "l" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who });
+          if (k === "1") onGift({ giftName: "Rosa", giftId: 5655, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who, _sim: true });
+          else if (k === "2") onGift({ giftName: "GG", repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who, _sim: true });
+          else if (k === "3") onGift({ giftName: "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who, _sim: true });
+          else if (k === "4") onGift({ giftName: "Pimenta", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who, _sim: true });
+          else if (k === "5" || k === "6") { setTeam(who, k === "5" ? "G" : "B"); onGift({ giftName: "Presente 100", giftId: 999100, repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who, _sim: true }); }
+          else if (k === "l" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who, _sim: true });
           else if (k === "c10") demoStreak("G", who, 10); else if (k === "c10b") demoStreak("B", who, 10);
           else if (k === "c20") demoStreak("G", who, 20); else if (k === "c20b") demoStreak("B", who, 20);
           else if (k === "c50") demoStreak("G", who, 50);
@@ -1047,7 +1067,7 @@
         var demoTimer = null;
         // combo de demonstração: manda a contagem ao vivo (como o TikTok) e depois o fim
         function demoStreak(team, who, n) {
-          var g = { giftName: team === "G" ? "Rosa" : "GG", giftId: team === "G" ? 5655 : 0, giftType: 1, diamondCount: 1, nickname: who, uniqueId: who };
+          var g = { giftName: team === "G" ? "Rosa" : "GG", giftId: team === "G" ? 5655 : 0, giftType: 1, diamondCount: 1, nickname: who, uniqueId: who, _sim: true };
           setTeam(who, team);
           var i = 0, gap = n > 25 ? 90 : 140;
           (function tick() { i++; onGift(Object.assign({}, g, { repeatCount: i, repeatEnd: i === n })); if (i < n) setTimeout(tick, gap); })();
@@ -1056,10 +1076,10 @@
           lastReal = performance.now();
           var r = Math.random(), who = pick(NAMES) + Math.floor(Math.random() * 90);
           var team = Math.random() < 0.5 ? "G" : "B";
-          if (r < 0.3) onChat({ comment: team === "G" ? pick(G_WORDS) : pick(B_WORDS), uniqueId: who, nickname: who });
-          else if (r < 0.55) { var u = Object.keys(S.users); if (u.length) onLike({ uniqueId: pick(u), likeCount: 1 + Math.floor(Math.random() * 6) }); }
+          if (r < 0.3) onChat({ comment: team === "G" ? pick(G_WORDS) : pick(B_WORDS), uniqueId: who, nickname: who, _sim: true });
+          else if (r < 0.55) { var u = Object.keys(S.users); if (u.length) onLike({ uniqueId: pick(u), likeCount: 1 + Math.floor(Math.random() * 6), _sim: true }); }
           else if (r < 0.92) demoStreak(team, who, Math.random() < 0.12 ? 18 + Math.floor(Math.random() * 20) : Math.random() < 0.3 ? 5 + Math.floor(Math.random() * 10) : 1 + Math.floor(Math.random() * 3));
-          else if (r < 0.98) onGift({ giftName: pick(list(team === "G" ? "gSuper" : "bSuper")) || "Cap", repeatCount: 1, diamondCount: 30, nickname: who, uniqueId: who });
+          else if (r < 0.98) onGift({ giftName: pick(list(team === "G" ? "gSuper" : "bSuper")) || "Cap", repeatCount: 1, diamondCount: 30, nickname: who, uniqueId: who, _sim: true });
           else fireworks();
           demoTimer = setTimeout(demoTick, rand(300, 1000));
         }
@@ -1610,5 +1630,14 @@
       })();
     </script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}</script>
+  <button type="button" class="x-simbtn" id="simBtn" title="Simulador de usuários (liga/desliga)" aria-label="Simulador de usuários">🤖</button>
+  <script>
+    (function () {
+      var b = document.getElementById("simBtn"), c = document.getElementById("demo"); if (!b || !c) return;
+      function sync() { b.classList.toggle("on", c.checked); }
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); c.checked = !c.checked; c.dispatchEvent(new Event("change")); sync(); });
+      c.addEventListener("change", sync); sync();
+    })();
+  </script>
 </body>
 </html>
