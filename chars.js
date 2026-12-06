@@ -580,7 +580,7 @@
   function frame() {
     requestAnimationFrame(frame);
     var r = realNow(), gap = r - lastR; lastR = r;
-    var ts = r < slowUntil ? slowK + (1 - slowK) * sstep(slowUntil - 0.25, slowUntil, r) : 1;
+    var ts = r < slowUntil ? 1 - (1 - slowK) * sstep(slowUntil - 0.7, slowUntil - 0.55, r) * (1 - sstep(slowUntil - 0.3, slowUntil, r)) : 1;   // entra e sai suave (sem tranco)
     vt += gap > 1 ? gap : gap * ts;
     var t = vt, dt = Math.min(0.05, gap * ts); lastT = t;
     if (gap > 1) { parts.length = 0; flares.length = 0; rings.length = 0; lasers.length = 0; }
@@ -788,7 +788,7 @@
     // combo ao vivo: n = contagem atual; end = combo terminou (dispara o golpe final)
     combo: function (tm, n, end) {
       if (!ready) return; var c = CB[tm], t = now(), L = lvlOf(n), r = realNow();
-      if (L >= 4 && c.lvl < 4) { slowK = 0.35; slowUntil = r + 0.6; }          // nível 4: meio segundo de câmera lenta
+      if (L >= 4 && c.lvl < 4) { slowK = 0.65; slowUntil = r + 0.7; }          // nível 4: câmera lenta leve e suave
       if (L > c.lvl) sfx("tier", tm, L);
       c.lvl = Math.max(L, t < c.until ? c.lvl : 0); c.until = t + (end ? 1.6 : 6);
       if (end) {

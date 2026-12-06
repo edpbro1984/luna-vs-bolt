@@ -71,29 +71,29 @@
       .x-combo.g { left: 10px; } .x-combo.b { right: 10px; }
       .x-combo.on { opacity: 1; transform: scale(1); }
       .x-combo .who { display: block; font-size: 30px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .x-combo .num { display: inline-block; will-change: transform; font-size: 110px; -webkit-text-stroke: 12px #2a0f3d; paint-order: stroke fill; transition: font-size .2s; }
+      .x-combo .num { display: inline-block; will-change: transform; font-size: 110px; -webkit-text-stroke: 12px #2a0f3d; paint-order: stroke fill; }
       .x-combo .lab { display: block; font-size: 34px; letter-spacing: 8px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; }
-      .x-combo.g .num { color: #ffd1ea; text-shadow: 0 0 28px #ff2d95; } .x-combo.b .num { color: #d4f3ff; text-shadow: 0 0 28px #0f8fe0; }
-      .x-combo.t2 .num { font-size: 128px; } .x-combo.t3 .num { font-size: 144px; } .x-combo.t4 .num { font-size: 160px; color: #fff3b0; text-shadow: 0 0 34px #ffcc00, 0 0 60px #ffcc00; }
+      .x-combo.g .num { color: #ffd1ea; text-shadow: 0 0 14px #ff2d95; } .x-combo.b .num { color: #d4f3ff; text-shadow: 0 0 14px #0f8fe0; }
+      .x-combo.t2 .num { font-size: 128px; } .x-combo.t3 .num { font-size: 144px; } .x-combo.t4 .num { font-size: 160px; color: #fff3b0; text-shadow: 0 0 18px #ffcc00; }
       .x-combo.t4 .lab { color: #ffe27a; }
       .x-combo .num.pop { animation: x-cpop .2s ease-out; }
       @keyframes x-cpop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
       .x-combo.fin { animation: x-cfin .9s ease-in forwards; }
       @keyframes x-cfin { 0% { transform: scale(1); opacity: 1; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-30px); opacity: 0; } }
       .x-cflash { will-change: opacity; position: absolute; left: 0; right: 0; top: 620px; height: 600px; z-index: 13; pointer-events: none; opacity: 0; }
-      .x-cflash.g { box-shadow: inset 0 0 140px 40px rgba(255,45,149,.85); } .x-cflash.b { box-shadow: inset 0 0 140px 40px rgba(15,143,224,.85); }
+      .x-cflash.g { background: radial-gradient(ellipse at center, rgba(255,45,149,0) 45%, rgba(255,45,149,.8) 100%); } .x-cflash.b { background: radial-gradient(ellipse at center, rgba(15,143,224,0) 45%, rgba(15,143,224,.8) 100%); }
       .x-cflash.go { animation: x-cfl .5s ease-out; }
       @keyframes x-cfl { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
       .x-lbox { will-change: transform; position: absolute; left: 0; right: 0; height: 74px; background: #000; z-index: 13; pointer-events: none; transition: transform .35s cubic-bezier(.2,.9,.3,1); }
       .x-lbox.top { top: 620px; transform: translateY(-100%); } .x-lbox.bot { top: 1146px; transform: translateY(100%); }
       .x-stage { --lb: 0; }
       .is-cine .x-lbox { transform: translateY(0); }
-      #scene, #charFX { transition: transform .45s cubic-bezier(.2,.9,.3,1); }
-      .is-cine #scene, .is-cine #charFX { transform: scale(1.1); will-change: transform; }
-      .x-cbanner { position: absolute; left: 0; right: 0; top: 860px; text-align: center; z-index: 17; pointer-events: none; font-weight: 900; color: #fff; animation: x-cban 1.8s ease-out forwards; }
+      #scene, #charFX { transition: transform .45s cubic-bezier(.2,.9,.3,1); will-change: transform; }
+      .is-cine #scene, .is-cine #charFX { transform: scale(1.1); }
+      .x-cbanner { will-change: transform, opacity; position: absolute; left: 0; right: 0; top: 860px; text-align: center; z-index: 17; pointer-events: none; font-weight: 900; color: #fff; animation: x-cban 1.8s ease-out forwards; }
       .x-cbanner b { display: block; font-size: 120px; line-height: 1; -webkit-text-stroke: 12px #2a0f3d; paint-order: stroke fill; }
       .x-cbanner span { display: block; font-size: 40px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; }
-      .x-cbanner.g b { color: #ffd1ea; text-shadow: 0 0 40px #ff2d95; } .x-cbanner.b b { color: #d4f3ff; text-shadow: 0 0 40px #0f8fe0; }
+      .x-cbanner.g b { color: #ffd1ea; text-shadow: 0 0 16px #ff2d95; } .x-cbanner.b b { color: #d4f3ff; text-shadow: 0 0 16px #0f8fe0; }
       @keyframes x-cban { 0% { transform: scale(.3); opacity: 0; } 15% { transform: scale(1.15); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1.05) translateY(-40px); opacity: 0; } }
       .x-cv { position: absolute; left: 0; top: 620px; width: 1080px; height: 600px; pointer-events: none; z-index: 5; }
       .has-chars .x-char { display: none; }
@@ -485,7 +485,13 @@
 
         // posição da barreira no palco (mesmo mapeamento do chars.js: tela inteira, 0..1080 px)
         function barX() { return S.pos * 10.8; }
-        function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+        function restart(el, cls) {
+          // sem "offsetWidth" (forçava layout síncrono a cada efeito e travava em enxurrada): tira a classe e recoloca 2 quadros depois
+          if (!el) return; var k = "_rs" + cls; if (el[k]) return; el[k] = 1;
+          if (!el.classList.contains(cls)) { el.classList.add(cls); el[k] = 0; return; }
+          el.classList.remove(cls);
+          requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add(cls); el[k] = 0; }); });
+        }
 
         function rand(a, b) { return a + Math.random() * (b - a); }
         // limite de efeitos na tela: protege contra enxurradas de eventos
@@ -606,7 +612,7 @@
           var now = performance.now();
           if (!big && now - lastAtk < 160) return; lastAtk = now;
           var kick = Math.random() < .4, me = team === "G" ? $("girl") : $("boy");
-          me.classList.remove("is-lunge", "is-lunge-big", "is-shove"); void me.offsetWidth; me.classList.add(big ? "is-lunge-big" : "is-lunge");
+          me.classList.remove(big ? "is-lunge" : "is-lunge-big", "is-shove"); restart(me, big ? "is-lunge-big" : "is-lunge");
           sndWhoosh(team, big);
           setTimeout(function () {
             var x = barX(), y = kick ? 1110 : 1030;
@@ -619,7 +625,7 @@
             }
             if (big) { var f = document.createElement("div"); f.className = "x-flash"; f.style.setProperty("--fx", S.pos + "%"); fx.appendChild(f); setTimeout(f.remove.bind(f), 400); }
             var them = team === "G" ? $("boy") : $("girl");
-            them.classList.remove("is-hit"); void them.offsetWidth; them.classList.add("is-hit");
+            restart(them, "is-hit");
             if (big) sndBoom(team); else sndImpact(team, kick);
           }, 110);
         }
@@ -647,11 +653,11 @@
           step(t[0], t[1], t[2]);
           qTimer = setTimeout(qTick, queue.length > 20 ? 25 : queue.length > 6 ? 45 : 70);
         }
-        function enqueue(team, total, kind, count, combo) {
+        function enqueue(team, total, kind, count, combo, quiet) {
           if (total <= 0) return;
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
-          if (kind === "super") { floatText(team, combo > 1 ? "SUPER x" + combo + "! 💥" : "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team, combo || 1); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); } }
+          if (kind === "super" && !quiet) { floatText(team, combo > 1 ? "SUPER x" + combo + "! 💥" : "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team, combo || 1); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); } }
           if (queue.length > 60) {
             var sum = { G: 0, B: 0 }, hit = { G: false, B: false }; queue.forEach(function (q) { sum[q[0]] += q[1]; if (q[2] !== "soft") hit[q[0]] = true; });
             queue = []; ["G", "B"].forEach(function (tm) { if (sum[tm] > 0) for (var j = 0; j < 8; j++) queue.push([tm, sum[tm] / 8, hit[tm] && j % 3 === 0 ? "normal" : "soft"]); });
@@ -675,15 +681,19 @@
           sndPoint(team);
         }
 
+        var supLast = { G: "", B: "" };
         function supporter(team, name, pic, count) {
           var el = team === "G" ? $("supG") : $("supB");
+          var sk = (name || "") + "|" + (pic || "");
+          if (supLast[team] === sk) { el.querySelector(".x-sup__n").textContent = "x" + (count || 1); return; }   // mesmo doador (combo): só troca o número
+          supLast[team] = sk;
           var av = el.querySelector(".x-sup__av");
           av.innerHTML = "";
           if (pic) { var im = document.createElement("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = pic; av.appendChild(im); }
           else av.textContent = team === "G" ? "💗" : "💙";
           el.querySelector(".x-sup__name").textContent = name || "Anônimo";
           el.querySelector(".x-sup__n").textContent = "x" + (count || 1);
-          el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on");
+          restart(el, "is-on");
         }
 
         // ---- event handlers ----
@@ -819,7 +829,7 @@
         function pad(team, btn, n) { if (window.Ctrls) window.Ctrls.press(team, btn, Math.min(5, n || 1)); }
         function onGift(d) {
           lastReal = performance.now();
-          if (Number(d.giftType) === 1 && !d.repeatEnd) { var ct = comboTeamOf(d); if (ct) comboShow(ct, d, Math.max(1, Number(d.repeatCount) || 1), false); return; }
+          if (Number(d.giftType) === 1) { if (streakGift(d)) return; if (!d.repeatEnd) return; }   // sem time ainda: só o fim do combo vale (fica pendente)
           var n = Math.max(1, Number(d.repeatCount) || 1);
           var c = classify(d);
           if (c) { setTeam(d.uniqueId, c[0]); applyGift(c[0], c[1], d, n); return; }
@@ -835,6 +845,41 @@
           var pk = Object.keys(pending); if (pk.length > 300) delete pending[pk[0]];
           logEvent("JOGO", "pendente", "@" + d.uniqueId + " " + (d.giftName || "presente") + ": aguardando L ou B");
 
+        }
+        // combo do TikTok (presente em sequência): o empurrão/placar entra AO VIVO a cada tique, pela diferença do combo,
+        // com o mesmo amortecimento. No fim só falta o golpe final (antes tudo caía de uma vez no fim e travava).
+        var STK = {};
+        function streakKind(d) { var c = classify(d); if (c) return c[1]; return (Number(d.diamondCount) || 0) >= num("superMin", 20) ? "super" : "normal"; }
+        function streakGift(d) {
+          var team = comboTeamOf(d); if (!team) return false;           // ainda sem time: segue o fluxo normal (fica pendente)
+          var c = classify(d); if (c) setTeam(d.uniqueId, c[0]);
+          var kind = streakKind(d), n = Math.max(1, Number(d.repeatCount) || 1), key = comboKey(d), end = !!d.repeatEnd;
+          var s = STK[key];
+          if (!s || s.done || n < s.n) {
+            if (s && s.done && n <= s.n) return true;                   // fim repetido do mesmo combo
+            s = STK[key] = { n: 0, m: 0, done: false, t: 0 };
+            var ks = Object.keys(STK); if (ks.length > 200) delete STK[ks[0]];
+          }
+          var m = kind === "super" ? comboOf(d, n) : n;
+          if (m > s.m) {
+            var st = kind === "super" ? num("stSuper", 12) : num("stNormal", 1.5), dm = m - s.m;
+            var amt = st * (dampCombo(m) - dampCombo(s.m)), first = s.m === 0;
+            s.m = m; s.n = n;
+            supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
+            if (first) sndVoice(team);
+            // passos visuais: no máximo 3 por tique (a fila espaça); super só faz o "SUPER" no 1º tique e a cada 1,5 s
+            var loud = kind === "super" && (first || performance.now() - s.t > 1500); if (loud) s.t = performance.now();
+            enqueue(team, amt, kind, Math.min(3, dm), kind === "super" ? m : 0, !loud);
+            pad(team, kind === "super" ? 2 : 1, Math.min(2, dm));
+          }
+          s.n = Math.max(s.n, n);
+          comboShow(team, d, m, end);
+          if (end) {
+            s.done = true;
+            donor(team, d, m, kind === "super");
+            if (m > 1) logEvent("JOGO", "combo", (team === "G" ? "LUNA" : "BOLT") + " " + kind + " x" + m);
+          }
+          return true;
         }
         function onShare(d) {
           lastReal = performance.now();
@@ -1006,13 +1051,17 @@
         function audioInit() {
           if (A.ctx) { if (A.ctx.state === "suspended") A.ctx.resume(); return; }
           var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-          try { A.ctx = new C(); } catch (e) { return; }
+          try { A.ctx = new C({ latencyHint: "balanced" }); } catch (e) { try { A.ctx = new C(); } catch (e2) { return; } }
+          A.voices = 0;
           var c = A.ctx;
-          A.comp = c.createDynamicsCompressor(); A.comp.threshold.value = -14; A.comp.knee.value = 8; A.comp.ratio.value = 6; A.comp.attack.value = 0.003; A.comp.release.value = 0.25; A.comp.connect(c.destination);
+          A.comp = c.createDynamicsCompressor(); A.comp.threshold.value = -14; A.comp.knee.value = 8; A.comp.ratio.value = 6; A.comp.attack.value = 0.003; A.comp.release.value = 0.25;
+          // limitador final: nada passa de 0 dB (evita estalo/"pino" quando muitos sons somam)
+          A.lim = c.createDynamicsCompressor(); A.lim.threshold.value = -3; A.lim.knee.value = 0; A.lim.ratio.value = 20; A.lim.attack.value = 0.001; A.lim.release.value = 0.1;
+          A.comp.connect(A.lim); A.lim.connect(c.destination);
           A.master = c.createGain(); A.master.gain.value = $("vol").value / 100; A.master.connect(A.comp);
           A.fx = c.createGain(); A.fx.gain.value = 0.8; A.fx.connect(A.master);
-          var rl = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, rl, c.sampleRate);
-          for (var chn = 0; chn < 2; chn++) { var dch = ir.getChannelData(chn); for (var k = 0; k < rl; k++) dch[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / rl, 3.2); }
+          var rl = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(1, rl, c.sampleRate);   // reverb mais leve (celular fraco engasgava)
+          for (var chn = 0; chn < 1; chn++) { var dch = ir.getChannelData(chn); for (var k = 0; k < rl; k++) dch[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / rl, 3.2); }
           A.rev = c.createConvolver(); A.rev.buffer = ir; A.revOut = c.createGain(); A.revOut.gain.value = 0.42; A.rev.connect(A.revOut); A.revOut.connect(A.master);
           A.fx.connect(A.rev);
           A.dist = c.createWaveShaper(); var cv = new Float32Array(1024); for (var q = 0; q < 1024; q++) { var xx = q / 512 - 1; cv[q] = Math.tanh(xx * 4); } A.dist.curve = cv; A.distOut = c.createGain(); A.distOut.gain.value = 0.5; A.dist.connect(A.distOut); A.distOut.connect(A.fx);
@@ -1035,15 +1084,21 @@
         function gate(k, ms) { var t = performance.now(); if (t - (gateT[k] || 0) < ms) return false; gateT[k] = t; return true; }
         function sfxOk() { return A.ctx && A.ctx.state === "running" && $("sfxOn").checked; }
         function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+        // teto de vozes simultâneas: em enxurrada os sons extras são descartados (os baixinhos primeiro) em vez de engasgar o áudio
+        var VMAX = 36;
+        function voiceOk(vol) { if (A.voices >= VMAX) return false; if (A.voices >= VMAX * 0.6 && vol < 0.1) return false; A.voices++; return true; }
+        function voiceEnd() { A.voices = Math.max(0, A.voices - 1); }
         function tone(f0, f1, t, dur, type, vol, dest) {
-          var c = A.ctx, o = c.createOscillator(), g = c.createGain();
+          if (!voiceOk(vol)) return;
+          var c = A.ctx, o = c.createOscillator(), g = c.createGain(); o.onended = voiceEnd;
           o.type = type || "sine"; o.frequency.setValueAtTime(f0, t);
           if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
           env(g, t, vol, 0.005, dur); o.connect(g); g.connect(dest || A.fx);
           o.start(t); o.stop(t + dur + 0.05);
         }
         function noise(t, dur, vol, ftype, f0, f1, q, dest, attack) {
-          var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+          if (!voiceOk(vol)) return;
+          var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.onended = voiceEnd;
           s.buffer = A.noise; s.loop = true;
           f.type = ftype; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t);
           if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -1076,7 +1131,7 @@
           noise(t, 0.08, 0.9, "highpass", 3000, 1500, 0.7);
           noise(t, 0.5, 0.8, "lowpass", 4000, 200, 0.8);
           noise(t + 0.02, 2.6, 0.55, "lowpass", 700, 50, 0.7, null, 0.05);
-          for (var i = 0; i < 10; i++) noise(t + 0.15 + rand(0, 1.2), rand(0.02, 0.06), rand(0.06, 0.16), "highpass", rand(2500, 7000), 0, 1);
+          for (var i = 0; i < 4; i++) noise(t + 0.15 + rand(0, 1.2), rand(0.02, 0.06), rand(0.06, 0.16), "highpass", rand(2500, 7000), 0, 1);
           var notes = team === "G" ? [1318, 1976, 2637] : [1046, 1568, 2093];
           notes.forEach(function (f, i) { tone(f, f * 1.01, t + 0.2 + i * 0.07, 0.6, "triangle", 0.07); });
         }
