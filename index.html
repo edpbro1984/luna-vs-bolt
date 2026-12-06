@@ -87,7 +87,6 @@
       .x-lbox { will-change: transform; position: absolute; left: 0; right: 0; height: 74px; background: #000; z-index: 13; pointer-events: none; transition: transform .35s cubic-bezier(.2,.9,.3,1); }
       .x-lbox.top { top: 620px; transform: translateY(-100%); } .x-lbox.bot { top: 1146px; transform: translateY(100%); }
       .x-stage { --lb: 0; }
-      .is-cine .x-lbox { transform: translateY(0); }
       #scene, #charFX { transition: transform .45s cubic-bezier(.2,.9,.3,1); will-change: transform; }
       .is-cine #scene, .is-cine #charFX { transform: scale(1.1); }
       .x-cbanner { will-change: transform, opacity; position: absolute; left: 0; right: 0; top: 860px; text-align: center; z-index: 17; pointer-events: none; font-weight: 900; color: #fff; animation: x-cban 1.8s ease-out forwards; }
@@ -288,7 +287,7 @@
             
             <div class="x-fx" id="fx"></div>
             <div class="x-cflash g" id="cflG"></div><div class="x-cflash b" id="cflB"></div>
-            <div class="x-lbox top"></div><div class="x-lbox bot"></div>
+            
             <div class="x-combo g" id="comboG"><span class="who"></span><span class="num">x0</span><span class="lab">COMBO</span></div>
             <div class="x-combo b" id="comboB"><span class="who"></span><span class="num">x0</span><span class="lab">COMBO</span></div>
           </div>
@@ -451,7 +450,7 @@
         var stage = $("stage"), shaker = $("shaker"), fx = $("fx");
         var S = { pos: 50, g: 0, b: 0, users: {}, lastPt: 0 };
         var OUTP = (window.Chars && window.Chars.OUT) || (60 / 1080 * 100); // robô 100% fora da tela
-        var BACK = 30; // depois do ponto, o lado que perdeu fica com 30% da tela
+        var BACK = 10; // depois do ponto, o lado que perdeu volta com 10% da tela
         try { S.users = JSON.parse(localStorage.getItem("lvbUsers") || "{}") || {}; } catch (e) { S.users = {}; }
         var saveT = null;
         function setTeam(uid, team) {
@@ -755,7 +754,9 @@
         }
         // combo grande rende menos no excesso (o visual continua igual): cheio até x20, metade de x21 a x50, um quarto acima
         function dampCombo(m) { return Math.min(m, 20) + 0.5 * Math.max(0, Math.min(m, 50) - 20) + 0.25 * Math.max(0, m - 50); }
+        function bigShot(team, d, n) { if (Chars.ready && Chars.torpedo) Chars.torpedo(team, (Number(d.diamondCount) || num("superMin", 20)) * (n || 1)); }
         function applyGift(team, kind, d, n) {
+          if (kind === "super") bigShot(team, d, n);
           var st = kind === "super" ? num("stSuper", 12) : num("stNormal", 1.5);
           var m = kind === "super" ? comboOf(d, n) : n;
           supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
@@ -870,6 +871,7 @@
             // passos visuais: no máximo 3 por tique (a fila espaça); super só faz o "SUPER" no 1º tique e a cada 1,5 s
             var loud = kind === "super" && (first || performance.now() - s.t > 1500); if (loud) s.t = performance.now();
             enqueue(team, amt, kind, Math.min(3, dm), kind === "super" ? m : 0, !loud);
+            if (loud) bigShot(team, d, n);
             pad(team, kind === "super" ? 2 : 1, Math.min(2, dm));
           }
           s.n = Math.max(s.n, n);
