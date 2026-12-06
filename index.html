@@ -453,7 +453,7 @@
         var stage = $("stage"), shaker = $("shaker"), fx = $("fx");
         var S = { pos: 50, g: 0, b: 0, users: {}, lastPt: 0 };
         var OUTP = (window.Chars && window.Chars.OUT) || (60 / 1080 * 100); // robô 100% fora da tela
-        var BACK = 10; // depois do ponto, o lado que perdeu volta com 10% da tela
+        var BACK = 23, HOLD_MS = 5000; // depois do ponto, quem perdeu volta com meio corpo na tela (23%) e segura 5 s
         try { S.users = JSON.parse(localStorage.getItem("lvbUsers") || "{}") || {}; } catch (e) { S.users = {}; }
         var saveT = null;
         function setTeam(uid, team) {
@@ -634,6 +634,11 @@
 
         function step(team, amount, kind) {
           S.pos = Math.max(0, Math.min(100, S.pos + (team === "G" ? amount : -amount)));
+          // fôlego: quem acabou de perder fica 5 s com meio corpo na tela, sem ser empurrado para trás
+          if (S.hold && performance.now() < S.hold.until) {
+            if (S.hold.team === "G" && S.pos < BACK) S.pos = BACK;
+            if (S.hold.team === "B" && S.pos > 100 - BACK) S.pos = 100 - BACK;
+          }
           render();
           if (kind !== "soft") {
             if (kind === "normal") { if (Chars.ready) { Chars.pushing(team); Chars.punch(team); } else attack(team, false); }
@@ -677,7 +682,7 @@
           var pt = document.createElement("div"); pt.className = "x-point " + (team === "G" ? "g" : "b");
           var inner = document.createElement("div"); inner.className = "x-out"; inner.textContent = "+1 " + (team === "G" ? "LUNA" : "BOLT");
           pt.appendChild(inner); $("arena").appendChild(pt); setTimeout(function () { pt.remove(); }, 1450);
-          S.pos = loser === "G" ? BACK : 100 - BACK; render();
+          S.pos = loser === "G" ? BACK : 100 - BACK; S.hold = { team: loser, until: tnow + HOLD_MS }; render();
           if (Chars.ready) Chars.point(loser);
           shake(true);
           sndPoint(team);
@@ -1043,7 +1048,7 @@
         $("closePanel").addEventListener("click", function () { togglePanel(false); });
         $("resetBtn").addEventListener("click", function () {
           S.g = 0; S.b = 0; $("scoreG").textContent = "0"; $("scoreB").textContent = "0";
-          queue.length = 0; S.pos = 50; render(); if (Chars.ready) Chars.reset();
+          queue.length = 0; S.pos = 50; S.hold = null; render(); if (Chars.ready) Chars.reset();
         });
         function syncLegend() { document.querySelectorAll(".x-lg").forEach(function (i) { $(i.getAttribute("data-lg")).textContent = i.value; }); }
         document.querySelectorAll(".x-lg").forEach(function (i) { i.addEventListener("input", syncLegend); });
