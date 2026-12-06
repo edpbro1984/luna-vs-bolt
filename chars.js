@@ -444,8 +444,10 @@
     if (gap > 1) { parts.length = 0; flares.length = 0; rings.length = 0; }
     logic(t, dt);
     stepMissiles(t, dt);
-    cx.clearRect(0, 0, W, H);
-    cx.save(); cx.beginPath(); cx.rect(0, ARENA_T, W, ARENA_H); cx.clip(); // só a faixa da arena (tarjas pretas ficam limpas)
+    // o canvas cobre só a faixa da arena (1080x600, em y 620): desloca a origem para manter as coordenadas do palco
+    cx.setTransform(1, 0, 0, 1, 0, -ARENA_T);
+    cx.clearRect(0, ARENA_T, W, ARENA_H);
+    cx.save();
     drawBg(t);
     drawBarrier(t);
     var tfG = drawBot("G", t), tfB = drawBot("B", t);

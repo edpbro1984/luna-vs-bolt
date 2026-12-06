@@ -24,17 +24,17 @@
       .x-viewport { position: fixed; inset: 0; background: #000; overflow: hidden; }
       .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; background: #000; }
       /* cenário: siderúrgica (bg.jpg) só na faixa da arena; acima e abaixo, tarjas pretas puras (#000) como no original */
-      .x-scene { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; background: url(bg.jpg) center -150px/1350px 900px no-repeat; }
+      .x-scene { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; contain: strict; }
+      .x-scene::before { content: ""; position: absolute; left: -40px; right: -40px; top: -40px; bottom: -40px; background: url(bg.jpg) center -110px/1350px 900px no-repeat; will-change: transform; }
       .x-scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 55%, transparent 40%, rgba(10,4,2,.6) 100%), linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.28)); }
-      .x-shaker { position: absolute; inset: 0; }
+      .x-shaker { position: absolute; inset: 0; will-change: transform; }
       .x-hud { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
       .x-hudarena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; }
       .x-arena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; z-index: 6; pointer-events: none; }
       .x-arena > * { pointer-events: auto; }
-      .x-scene.is-shake { animation: x-bgshake 0.28s ease-out; }
-      .x-scene.is-bigshake { animation: x-bgbigshake 0.55s ease-out; }
-      @keyframes x-bgshake { 0%,100% { background-position: center -150px; } 20% { background-position: calc(50% - 10px) -146px; } 40% { background-position: calc(50% + 9px) -155px; } 60% { background-position: calc(50% - 6px) -147px; } 80% { background-position: calc(50% + 4px) -152px; } }
-      @keyframes x-bgbigshake { 0%,100% { background-position: center -150px; } 10% { background-position: calc(50% - 28px) -138px; } 25% { background-position: calc(50% + 26px) -164px; } 40% { background-position: calc(50% - 20px) -140px; } 55% { background-position: calc(50% + 16px) -158px; } 75% { background-position: calc(50% - 8px) -146px; } }
+      .x-scene.is-shake::before { animation: x-shake 0.28s ease-out; }
+      .x-scene.is-bigshake::before { animation: x-bgbigshake 0.55s ease-out; }
+            @keyframes x-bgbigshake { 0%,100% { transform: translate(0,0); } 10% { transform: translate(-28px,12px); } 25% { transform: translate(26px,-14px); } 40% { transform: translate(-20px,10px); } 55% { transform: translate(16px,-8px); } 75% { transform: translate(-8px,4px); } }
       .x-shaker.is-shake { animation: x-shake 0.28s ease-out; }
       .x-shaker.is-bigshake { animation: x-bigshake 0.55s ease-out; }
       @keyframes x-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-10px,4px); } 40% { transform: translate(9px,-5px); } 60% { transform: translate(-6px,3px); } 80% { transform: translate(4px,-2px); } }
@@ -65,7 +65,7 @@
       @keyframes x-hit { 0% { transform: rotate(0); } 40% { transform: rotate(var(--tilt)) scale(.95,1.04); } 100% { transform: rotate(0); } }
       .x-char--g img.is-hit { --tilt: -5deg; }
       .x-char--b img.is-hit { --tilt: 5deg; }
-      .x-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 5; }
+      .x-cv { position: absolute; left: 0; top: 620px; width: 1080px; height: 600px; pointer-events: none; z-index: 5; }
       .has-chars .x-char { display: none; }
       .x-shadow { display: none; position: absolute; bottom: -18px; left: -330px; width: 660px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
 
@@ -231,7 +231,7 @@
       @keyframes x-kapow { 0% { transform: translate(-50%,-50%) scale(.2) rotate(-12deg); opacity: 0; } 30% { transform: translate(-50%,-50%) scale(1.25) rotate(4deg); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%,-80%) scale(1) rotate(0); opacity: 0; } }
       .x-flash { position: absolute; left: 0; right: 0; top: 620px; height: 600px; z-index: 34; pointer-events: none; background: radial-gradient(circle at var(--fx,50%) 72%, rgba(255,255,255,.95), rgba(255,240,200,.35) 40%, transparent 70%); animation: x-flash .35s ease-out forwards; }
       @keyframes x-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
-      .x-toss { position: absolute; z-index: 30; font-size: 56px; line-height: 1; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
+      .x-toss { position: absolute; z-index: 30; font-size: 56px; line-height: 1; pointer-events: none; will-change: transform, opacity; text-shadow: 0 6px 4px rgba(0,0,0,.35); }
       .x-toss.big { font-size: 76px; }
       .x-bonk { position: absolute; z-index: 31; font-size: 54px; pointer-events: none; animation: x-bonk .45s ease-out forwards; }
       @keyframes x-bonk { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.6); opacity: 0; } }
@@ -243,7 +243,7 @@
         <div class="x-stage" id="stage">
           <div class="x-scene" id="scene"></div>
           <div class="x-shaker" id="shaker">
-            <canvas class="x-cv" id="charFX" width="1080" height="1920"></canvas>
+            <canvas class="x-cv" id="charFX" width="1080" height="600"></canvas>
             <div class="x-arena" id="arena">
             <div class="x-half x-half--g" id="halfG"><div class="x-stripes"></div></div>
             <div class="x-half x-half--b" id="halfB"><div class="x-stripes"></div></div>

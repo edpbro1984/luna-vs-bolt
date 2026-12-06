@@ -276,7 +276,9 @@
   var last = 0;
   function tick(t) {
     requestAnimationFrame(tick);
-    var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
+    // painéis SVG a ~30 fps: metade do trabalho de redesenho, sem diferença visível
+    if (last && t - last < 30) return;
+    var dt = Math.min(0.1, (t - (last || t)) / 1000); last = t;
     var ts = t / 1000;
     for (var k in sides) frame(sides[k], ts, dt, t);
   }
