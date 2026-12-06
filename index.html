@@ -344,6 +344,10 @@
           <button class="x-close" id="closePanel" type="button" aria-label="Fechar">✕</button>
         </div>
 
+        <h3>Presentes recebidos</h3>
+        <div id="ghSum" style="color:#e8def5;line-height:1.5">Nenhum ainda.</div>
+        <div id="ghList" style="max-height:260px;overflow-y:auto;margin-top:8px;font-size:13px;line-height:1.5;color:#e8def5"></div>
+        <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="ghCsv" style="min-height:40px;padding:0 14px;border-radius:10px;border:0;background:#8fe1ff;color:#1a0b2e;font-weight:700">Baixar planilha</button><button type="button" id="ghClear" style="min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff">Apagar histórico</button></p>
         <h3>Live (Euler Stream)</h3>
         <div class="x-status" id="euStatus"><i></i><span id="euStatusText">Não conectado</span></div>
         <button class="x-btn" id="reopenEntry" type="button" style="width:100%">Trocar conta / reconectar</button>
@@ -858,8 +862,28 @@
         }
         // fliperama: 0 = letra (L/B), 1 = Rosa/GG, 2 = Perfume/Pimenta, 3 = outros presentes; combo aperta algumas vezes (teto 5)
         function pad(team, btn, n) { if (window.Ctrls) window.Ctrls.press(team, btn, Math.min(5, n || 1)); }
+        // ---- histórico de presentes (só live conectada; fica salvo neste aparelho) ----
+        var GH_KEY = "lvb-gifts", gh = []; try { gh = JSON.parse(localStorage.getItem(GH_KEY) || "[]"); } catch (e) { gh = []; }
+        function ghEsc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+        function ghRender() {
+          var sum = $("ghSum"), list = $("ghList"); if (!sum || !list) return;
+          if (!gh.length) { sum.textContent = "Nenhum ainda."; list.innerHTML = ""; return; }
+          var coins = 0, byGift = {}; gh.forEach(function (r) { coins += r.c * r.n; byGift[r.g] = (byGift[r.g] || 0) + r.n; });
+          var top = Object.keys(byGift).sort(function (a, b) { return byGift[b] - byGift[a]; }).slice(0, 5).map(function (k) { return ghEsc(k) + " x" + byGift[k]; }).join(", ");
+          sum.innerHTML = "<b>" + gh.length + "</b> envios · <b>" + coins + "</b> moedas<br>" + top;
+          list.innerHTML = gh.slice(-200).reverse().map(function (r) { var dt = new Date(r.t); return dt.toLocaleDateString("pt-BR") + " " + dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + " · " + ghEsc(r.u) + " · " + ghEsc(r.g) + " x" + r.n + " (" + (r.c * r.n) + " moedas)" + (r.l ? " · @" + ghEsc(r.l) : ""); }).join("<br>");
+        }
+        function ghLog(d) {
+          if (!(eu.on || tfOn)) return;                                   // modo teste/demo não entra
+          if (Number(d.giftType) === 1 && !d.repeatEnd) return;           // combo: registra só o final
+          gh.push({ t: Date.now(), l: eu.user || "", u: d.nickname || d.uniqueId || "?", g: d.giftName || d.giftId || "?", n: Math.max(1, Number(d.repeatCount) || 1), c: Number(d.diamondCount) || 0 });
+          if (gh.length > 5000) gh.splice(0, gh.length - 5000);
+          try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {}
+          if ($("panel").classList.contains("is-open")) ghRender();
+        }
         function onGift(d) {
           lastReal = performance.now();
+          try { ghLog(d); } catch (e) {}
           if (Number(d.giftType) === 1) { if (streakGift(d)) return; if (!d.repeatEnd) return; }   // sem time ainda: só o fim do combo vale (fica pendente)
           var n = Math.max(1, Number(d.repeatCount) || 1);
           var c = classify(d);
@@ -1062,6 +1086,18 @@
         }
         botTick();
 
+
+        (function () {
+          var b1 = $("ghCsv"), b2 = $("ghClear");
+          if (b1) b1.onclick = function () {
+            var rows = [["data", "hora", "live", "quem", "presente", "qtd", "moedas"]].concat(gh.map(function (r) { var dt = new Date(r.t); return [dt.toLocaleDateString("pt-BR"), dt.toLocaleTimeString("pt-BR"), r.l, r.u, r.g, r.n, r.c * r.n]; }));
+            var csv = rows.map(function (a) { return a.map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n");
+            var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "presentes.csv"; document.body.appendChild(a); a.click(); a.remove();
+          };
+          if (b2) b2.onclick = function () { if (confirm("Apagar todo o histórico de presentes?")) { gh = []; try { localStorage.removeItem(GH_KEY); } catch (e) {} ghRender(); } };
+          new MutationObserver(function () { if ($("panel").classList.contains("is-open")) ghRender(); }).observe($("panel"), { attributes: true, attributeFilter: ["class"] });
+          ghRender();
+        })();
         // ---- panel ----
         function togglePanel(open) {
           var p = $("panel"), on = open === undefined ? !p.classList.contains("is-open") : open;
