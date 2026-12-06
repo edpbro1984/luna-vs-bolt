@@ -689,19 +689,41 @@
         }
 
         var supLast = { G: "", B: "" };
-        function supporter(team, name, pic, count) {
+        // selo de cada lado: alterna entre o último doador e o maior curtidor (mesmo lugar, nada novo na tela)
+        var supDonor = { G: null, B: null }, supMode = { G: "d", B: "d" }, likers = { G: {}, B: {} }, topLiker = { G: null, B: null };
+        function drawSup(team, name, pic, label, key) {
           var el = team === "G" ? $("supG") : $("supB");
-          var sk = (name || "") + "|" + (pic || "");
-          if (supLast[team] === sk) { el.querySelector(".x-sup__n").textContent = "x" + (count || 1); return; }   // mesmo doador (combo): só troca o número
+          var sk = key + "|" + (name || "") + "|" + (pic || "");
+          if (supLast[team] === sk) { el.querySelector(".x-sup__n").textContent = label; return; }   // mesmo (combo): só troca o número
           supLast[team] = sk;
           var av = el.querySelector(".x-sup__av");
           av.innerHTML = "";
           if (pic) { var im = document.createElement("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = pic; av.appendChild(im); }
           else av.textContent = team === "G" ? "💗" : "💙";
           el.querySelector(".x-sup__name").textContent = name || "Anônimo";
-          el.querySelector(".x-sup__n").textContent = "x" + (count || 1);
+          el.querySelector(".x-sup__n").textContent = label;
           restart(el, "is-on");
         }
+        function supporter(team, name, pic, count) {
+          supDonor[team] = { name: name, pic: pic, count: count || 1 }; supMode[team] = "d";
+          drawSup(team, name, pic, "x" + (count || 1), "d");
+        }
+        function trackLiker(team, d, n) {
+          if (!d || !d.uniqueId) return;
+          var L = likers[team], u = L[d.uniqueId];
+          if (!u) { var ks = Object.keys(L); if (ks.length > 800) delete L[ks[0]]; u = L[d.uniqueId] = { name: d.nickname || d.uniqueId, pic: d.profilePictureUrl, n: 0 }; }
+          u.n += n; if (d.profilePictureUrl) u.pic = d.profilePictureUrl;
+          if (!topLiker[team] || u.n >= topLiker[team].n) topLiker[team] = u;
+          if (supMode[team] === "l" || !supDonor[team]) { supMode[team] = "l"; drawSup(team, u === topLiker[team] ? u.name : topLiker[team].name, topLiker[team].pic, "❤️" + topLiker[team].n, "l"); }
+        }
+        setInterval(function () {
+          ["G", "B"].forEach(function (t) {
+            var d = supDonor[t], l = topLiker[t];
+            if (!d || !l) return;
+            if (supMode[t] === "d") { supMode[t] = "l"; drawSup(t, l.name, l.pic, "❤️" + l.n, "l"); }
+            else { supMode[t] = "d"; drawSup(t, d.name, d.pic, "x" + d.count, "d"); }
+          });
+        }, 8000);
 
         // ---- event handlers ----
         var G_WORDS = ["l", "luna"], B_WORDS = ["b", "bolt"]; // G = time Luna (interno), B = time Bolt
@@ -715,7 +737,7 @@
           enqueue(team, num("stChat", 1.5), "soft", 1);
           if (Chars.ready) Chars.beam(team); else attack(team, false);
           pad(team, 0, 1);
-          if (d.uniqueId && pendingLikes[d.uniqueId]) { var pl0 = pendingLikes[d.uniqueId]; delete pendingLikes[d.uniqueId]; if ($("likesOn").checked) applyLikes(team, pl0); }
+          if (d.uniqueId && pendingLikes[d.uniqueId]) { var pl0 = pendingLikes[d.uniqueId]; delete pendingLikes[d.uniqueId]; if ($("likesOn").checked) { trackLiker(team, d, pl0); applyLikes(team, pl0); } }
           if (d.uniqueId && pending[d.uniqueId]) { var pg = pending[d.uniqueId]; delete pending[d.uniqueId]; pg.forEach(function (x) { applyGift(team, x.kind, x.d, x.n); }); }
         }
         function classify(d) {
@@ -916,6 +938,7 @@
             if (d.uniqueId) { pendingLikes[d.uniqueId] = Math.min(500, (pendingLikes[d.uniqueId] || 0) + n); var lk = Object.keys(pendingLikes); if (lk.length > 500) delete pendingLikes[lk[0]]; }
             return;
           }
+          trackLiker(team, d, n);
           applyLikes(team, n);
         }
         var pendingLikes = {};
