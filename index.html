@@ -262,6 +262,11 @@
       @keyframes x-kapow { 0% { transform: translate(-50%,-50%) scale(.2) rotate(-12deg); opacity: 0; } 30% { transform: translate(-50%,-50%) scale(1.25) rotate(4deg); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%,-80%) scale(1) rotate(0); opacity: 0; } }
       .x-flash { position: absolute; left: 0; right: 0; top: 620px; height: 600px; z-index: 34; pointer-events: none; background: radial-gradient(circle at var(--fx,50%) 72%, rgba(255,255,255,.95), rgba(255,240,200,.35) 40%, transparent 70%); animation: x-flash .35s ease-out forwards; }
       @keyframes x-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
+      body.is-lowfx *, body.is-lowfx *::before, body.is-lowfx *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+      .is-superzoom { animation: x-szoom .7s cubic-bezier(.2,.8,.3,1); }
+      @keyframes x-szoom { 0% { transform: scale(1); } 35% { transform: scale(1.04); } 100% { transform: scale(1); } }
+      .x-superflash { position: absolute; inset: 0; z-index: 60; pointer-events: none; background: #fff; animation: x-sflash .45s ease-out forwards; }
+      @keyframes x-sflash { 0% { opacity: .85; } 100% { opacity: 0; } }
       .x-toss { position: absolute; z-index: 30; font-size: 56px; line-height: 1; pointer-events: none; will-change: transform, opacity; text-shadow: 0 6px 4px rgba(0,0,0,.35); }
       .x-toss.big { font-size: 76px; }
       .x-bonk { position: absolute; z-index: 31; font-size: 54px; pointer-events: none; animation: x-bonk .45s ease-out forwards; }
@@ -494,7 +499,7 @@
 
         function rand(a, b) { return a + Math.random() * (b - a); }
         // limite de efeitos na tela: protege contra enxurradas de eventos
-        var FX_MAX = 140;
+        var FX_MAX = 140, FX_MAX0 = 140;
         function fxRoom(n) { if (document.hidden) return 0; var free = FX_MAX - fx.childElementCount; return free <= 0 ? 0 : Math.min(n, free); }
         var lastShake = 0;
         function shake(big) { var t = performance.now(); if (!big && t - lastShake < 140) return; lastShake = t; restart(shaker, big ? "is-bigshake" : "is-shake"); var sc = document.getElementById("scene"); if (sc) restart(sc, big ? "is-bigshake" : "is-shake"); }
@@ -794,8 +799,18 @@
         }
         // feixe dos presentes: Pimenta/Perfume = 3x (5 s); combo = 4x (9 s). Rosa/GG usam a pistola
         function giftBeam(team, w, dur) { if (Chars.ready && Chars.beam) Chars.beam(team, { w: w, dur: dur }); }
+        // Super: clarão branco na tela inteira + câmera lenta curta (no máx. 1 a cada 2,5 s para não cansar)
+        var lastSuperFx = 0;
+        function superHit() {
+          var t = performance.now(); if (t - lastSuperFx < 2500 || document.hidden) return; lastSuperFx = t;
+          var st = $("stage") || document.body, f = document.createElement("div"); f.className = "x-superflash"; st.appendChild(f); setTimeout(f.remove.bind(f), 500);
+          // câmera lenta leve (70%), com entrada e saída suaves e um zoom curto junto, para ler como efeito e não como travada.
+          // no modo leve (celular já engasgando) ela não roda: lá pareceria travamento
+          if (!LOWFX && Chars.ready && Chars.slowmo) { Chars.slowmo(0.7, 0.7); if (!$("stage").classList.contains("is-cine")) ["scene", "charFX"].forEach(function (id) { var el = $(id); if (el) restart(el, "is-superzoom"); }); }
+        }
         function applyGift(team, kind, d, n) {
           if (kind === "super") bigShot(team, d, n);
+          if (kind === "super") superHit();
           var st = stOf(kind, d);
           var m = kind === "super" ? comboOf(d, n) : n;
           if (!d._sim) supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
@@ -1179,10 +1194,13 @@
         function sfxOk() { return A.ctx && A.ctx.state === "running" && $("sfxOn").checked; }
         function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
         // teto de vozes simultâneas: em enxurrada os sons extras são descartados (os baixinhos primeiro) em vez de engasgar o áudio
-        var VMAX = 36;
-        function voiceOk(vol) { if (A.voices >= VMAX) return false; if (A.voices >= VMAX * 0.6 && vol < 0.1) return false; A.voices++; return true; }
+        var VMAX = 22, VLAST = {};   // teto de sons simultâneos (celular fraco estalava no combo); modo leve baixa para 14
+        function voiceOk(vol) { if (A.voices >= (LOWFX ? 14 : VMAX)) return false; if (A.voices >= VMAX * 0.6 && vol < 0.1) return false; A.voices++; return true; }
         function voiceEnd() { A.voices = Math.max(0, A.voices - 1); }
+        // mesmo som repetido em menos de 45 ms (rajada de combo) toca uma vez só: soa igual e não engasga
+        function sameTooSoon(key) { var n = performance.now(); if (n - (VLAST[key] || 0) < 45) return true; VLAST[key] = n; return false; }
         function tone(f0, f1, t, dur, type, vol, dest) {
+          if (sameTooSoon("t" + (type || "s") + Math.round(f0 / 40))) return;
           if (!voiceOk(vol)) return;
           var c = A.ctx, o = c.createOscillator(), g = c.createGain(); o.onended = voiceEnd;
           o.type = type || "sine"; o.frequency.setValueAtTime(f0, t);
@@ -1191,6 +1209,7 @@
           o.start(t); o.stop(t + dur + 0.05);
         }
         function noise(t, dur, vol, ftype, f0, f1, q, dest, attack) {
+          if (sameTooSoon("n" + ftype + Math.round(f0 / 80))) return;
           if (!voiceOk(vol)) return;
           var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.onended = voiceEnd;
           s.buffer = A.noise; s.loop = true;
@@ -1432,6 +1451,7 @@
           try { sock = new WebSocket("wss://ws.eulerstream.com?uniqueId=" + encodeURIComponent(eu.user) + "&apiKey=" + encodeURIComponent(eu.key)); }
           catch (e) { entryStatus("Falha na conexão", "err"); $("euGo").disabled = false; return; }
           sock.binaryType = "arraybuffer";
+          try { getDecoder(); } catch (e) {}                              // já baixa o leitor do Euler na conexão (antes só no 1º evento)
           eu.ws = sock;
           euPanel(false, "Conectando…");
           sock.onopen = function () {
@@ -1552,6 +1572,26 @@
           idleT = setTimeout(function () { if (started) document.body.classList.add("ui-idle"); }, 4000);
         }
         document.addEventListener("pointerdown", function () { if (started) goFull(); wakeUI(); }, { passive: true });
+
+        // ---- modo leve automático: se o celular cair abaixo de ~30 quadros/s, corta desfoque, sombras e metade das partículas;
+        // volta ao normal depois de 6 s fluido ----
+        var LOWFX = false;
+        (function () {
+          var last = performance.now(), acc = 0, cnt = 0, bad = 0, good = 0;
+          function setLow(v) { if (LOWFX === v) return; LOWFX = v; document.body.classList.toggle("is-lowfx", v); if (window.Chars && Chars.quality) Chars.quality(v); FX_MAX = v ? 16 : FX_MAX0; }
+          function f(t) {
+            var g = t - last; last = t; requestAnimationFrame(f);
+            if (g > 250 || document.hidden) return;                       // aba em segundo plano: ignora
+            acc += g; cnt++;
+            if (acc >= 1000) {
+              var fps = cnt * 1000 / acc; acc = 0; cnt = 0;
+              if (fps < 32) { bad++; good = 0; if (bad >= 2) setLow(true); }
+              else if (fps > 50) { good++; bad = 0; if (good >= 6) setLow(false); }
+              else { bad = 0; good = 0; }
+            }
+          }
+          requestAnimationFrame(f);
+        })();
 
         // ---- tela sempre acesa durante a live ----
         var wakeLock = null;

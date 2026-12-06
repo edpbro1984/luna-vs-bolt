@@ -831,6 +831,10 @@
       DUO[tm] = t + 0.3; DUO[tm + "0"] = 0; DUO[tm + "1"] = 0;
       for (var k = 0; k < 3; k++) (function (k) { setTimeout(function () { launchTorpedo(tm, 2.4); }, 400 + k * 450); })(k);
     },
+    // qualidade automática: celular engasgando = menos partículas/mísseis (visual continua, só mais leve)
+    quality: function (low) { MAX_PARTS = low ? 110 : 260; MAX_MISSILES = low ? 26 : 46; MAX_RINGS = low ? 12 : 24; if (low && parts.length > MAX_PARTS) parts.length = MAX_PARTS; },
+    // câmera lenta curta (Super): k = velocidade (0.5 = metade), d = segundos
+    slowmo: function (k, d) { if (!ready) return; var r = realNow(); if (r < slowUntil) return; slowK = k || 0.55; slowUntil = r + (d || 0.8); },
     // combo ao vivo: n = contagem atual; end = combo terminou (dispara o golpe final)
     combo: function (tm, n, end) {
       if (!ready) return; var c = CB[tm], t = now(), L = lvlOf(n), r = realNow();
