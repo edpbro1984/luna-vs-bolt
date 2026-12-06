@@ -19,10 +19,10 @@
   var MAX_MISSILES = 46, MAX_PARTS = 260, MAX_RINGS = 24;
 
   var DEF = {
-    G: { dir: 1, foot: 579, palm: [482, 137], pod: [150, 100], ph: 0, jets: [[40, 576], [411, 557]],
+    G: { dir: 1, foot: 579, palm: [482, 137], hand: [232, 228], pod: [150, 100], ph: 0, jets: [[40, 576], [411, 557]],
          col: { core: "255,244,252", mid: "255,140,214", glow: "255,52,170", hot: "#ff5cc0" },
          img: { idle: "luna_idle.webp", beam: "luna_beam.webp", missile: "luna_missile.webp" } },
-    B: { dir: -1, foot: 571, palm: [34, 151], pod: [425, 85], ph: 1.7, jets: [[413, 569], [192, 547]],
+    B: { dir: -1, foot: 571, palm: [34, 151], hand: [342, 250], pod: [425, 85], ph: 1.7, jets: [[413, 569], [192, 547]],
          col: { core: "240,251,255", mid: "140,225,255", glow: "40,160,255", hot: "#38b8ff" },
          img: { idle: "bolt_idle.webp", beam: "bolt_beam.webp", missile: "bolt_missile.webp" } }
   };
@@ -33,7 +33,9 @@
   var outF = { G: false, B: false }, jetT = 0;
   var bar = { hit: 0, wob: 0, wobV: 0, hitCol: "255,220,150" };
   var R = {}; // estado de cada robô
-  var missiles = [], parts = [], rings = [], flares = [];
+  var missiles = [], parts = [], rings = [], flares = [], lasers = [];
+  // pistolas laser (curtidas): energia em segundos por time; enquanto houver energia, a mão livre segura a pistola e atira
+  var GUN = { G: { e: 0, show: 0, next: 0, recoil: 0 }, B: { e: 0, show: 0, next: 0, recoil: 0 } }, GUN_MAX = 8, MAX_LASERS = 30;
 
   function now() { return (performance.now() - t0) / 1000; }
   function rand(a, b) { return a + Math.random() * (b - a); }
@@ -311,6 +313,74 @@
     cx.restore();
   }
 
+  // pistola laser na mão que não dispara o feixe
+  function gunMuzzle(tm, tf) {
+    var d = DEF[tm], g = GUN[tm], h = pt(tm, tf, d.hand[0], d.hand[1]);
+    return [h[0] + d.dir * (40 - g.recoil * 8), h[1] - 12];
+  }
+  function stepGuns(t, dt) {
+    ["G", "B"].forEach(function (tm) {
+      var g = GUN[tm], d = DEF[tm];
+      g.e = Math.max(0, g.e - dt);
+      g.show += ((g.e > 0 ? 1 : 0) - g.show) * Math.min(1, dt * 8);
+      g.recoil = Math.max(0, g.recoil - dt * 9);
+      if (g.e > 0 && g.show > 0.6 && t >= g.next && lasers.length < MAX_LASERS) {
+        g.next = t + (g.e > 4 ? 0.13 : 0.2); g.recoil = 1;
+        var m = gunMuzzle(tm, R[tm].tf), ex = faceX(tm) + d.dir * 4;
+        var ey = Math.max(BAR_TOP + 40, Math.min(BAR_BOT - 40, m[1] + rand(-30, 30)));
+        lasers.push({ tm: tm, x0: m[0], y0: m[1], ex: ex, ey: ey, t: t, dur: Math.max(0.08, Math.abs(ex - m[0]) / 2600) });
+        flare(m[0], m[1], d.col.mid, 26, 0.09);
+        sfx("laser", tm);
+      }
+    });
+    for (var i = lasers.length - 1; i >= 0; i--) {
+      var L = lasers[i];
+      if ((t - L.t) / L.dur >= 1) {
+        lasers.splice(i, 1);
+        var c = DEF[L.tm].col;
+        spark(L.ex, L.ey, 3, Math.random() < 0.5 ? c.mid : "255,255,255", 260, 0.3);
+        flare(L.ex, L.ey, c.glow, 34, 0.12);
+        hitBarrier(L.tm, 0.1);
+      }
+    }
+  }
+  function drawGun(tm, t, tf) {
+    var g = GUN[tm]; if (g.show < 0.03) return;
+    var d = DEF[tm], c = d.col, h = pt(tm, tf, d.hand[0], d.hand[1]);
+    cx.save();
+    cx.globalAlpha = g.show;
+    cx.translate(h[0], h[1]); cx.rotate(tf.rot); cx.scale(d.dir * (0.6 + 0.4 * g.show), 0.6 + 0.4 * g.show);
+    cx.translate(-g.recoil * 8, 0);
+    // empunhadura
+    cx.fillStyle = "#2b2f3a"; cx.beginPath(); cx.moveTo(-6, -6); cx.lineTo(6, -6); cx.lineTo(2, 18); cx.lineTo(-10, 18); cx.closePath(); cx.fill();
+    // corpo
+    cx.fillStyle = "#e9edf2"; cx.fillRect(-12, -22, 40, 16);
+    cx.fillStyle = c.hot; cx.fillRect(-12, -22, 40, 5);
+    cx.fillStyle = "#59606b"; cx.fillRect(28, -19, 14, 10);
+    // bobina brilhante
+    cx.globalCompositeOperation = "lighter";
+    var pulse = 0.6 + 0.4 * Math.sin(t * 20);
+    cx.fillStyle = "rgba(" + c.mid + "," + (0.5 + 0.5 * pulse) + ")"; cx.fillRect(-4, -14, 22, 4);
+    var mg = cx.createRadialGradient(42, -14, 0, 42, -14, 16 + g.recoil * 10);
+    mg.addColorStop(0, "rgba(255,255,255," + (0.5 + g.recoil * 0.5) + ")"); mg.addColorStop(1, "rgba(" + c.glow + ",0)");
+    cx.fillStyle = mg; cx.fillRect(22, -34, 40, 40);
+    cx.restore();
+  }
+  function drawLasers(t) {
+    if (!lasers.length) return;
+    cx.save(); cx.globalCompositeOperation = "lighter"; cx.lineCap = "round";
+    for (var i = 0; i < lasers.length; i++) {
+      var L = lasers[i], u = Math.min(1, (t - L.t) / L.dur), c = DEF[L.tm].col;
+      var hx = L.x0 + (L.ex - L.x0) * u, hy = L.y0 + (L.ey - L.y0) * u;
+      var tu = Math.max(0, u - 0.35), tx = L.x0 + (L.ex - L.x0) * tu, ty = L.y0 + (L.ey - L.y0) * tu;
+      cx.strokeStyle = "rgba(" + c.glow + ",0.55)"; cx.lineWidth = 12;
+      cx.beginPath(); cx.moveTo(tx, ty); cx.lineTo(hx, hy); cx.stroke();
+      cx.strokeStyle = "rgba(" + c.core + ",1)"; cx.lineWidth = 4;
+      cx.beginPath(); cx.moveTo(tx, ty); cx.lineTo(hx, hy); cx.stroke();
+    }
+    cx.restore();
+  }
+
   function drawBeam(tm, t, tf) {
     var b = R[tm], d = DEF[tm], c = d.col, u = t - b.beamT;
     if (u < 0 || u > ATTACK) return;
@@ -441,9 +511,10 @@
   function frame() {
     requestAnimationFrame(frame);
     var t = now(), gap = t - lastT, dt = Math.min(0.05, gap); lastT = t;
-    if (gap > 1) { parts.length = 0; flares.length = 0; rings.length = 0; }
+    if (gap > 1) { parts.length = 0; flares.length = 0; rings.length = 0; lasers.length = 0; }
     logic(t, dt);
     stepMissiles(t, dt);
+    stepGuns(t, dt);
     // o canvas cobre só a faixa da arena (1080x600, em y 620): desloca a origem para manter as coordenadas do palco
     cx.setTransform(1, 0, 0, 1, 0, -ARENA_T);
     cx.clearRect(0, ARENA_T, W, ARENA_H);
@@ -451,7 +522,9 @@
     drawBg(t);
     drawBarrier(t);
     var tfG = drawBot("G", t), tfB = drawBot("B", t);
+    drawGun("G", t, tfG); drawGun("B", t, tfB);
     drawBeam("G", t, tfG); drawBeam("B", t, tfB);
+    drawLasers(t);
     drawMissiles(t);
     drawParts(t, dt);
     cx.restore();
@@ -497,12 +570,17 @@
       b.rainBoost = Math.max(b.rainBoost || 1, Math.min(1.8, 1 + (m - 1) * 0.15));
       if (b.salvoLeft <= 0) { b.salvoLeft = Math.min(10, 4 + (m - 1)); b.nextShot = t + 0.1; }
     },
+    // curtidas: carregam a pistola laser do time (n curtidas = mais tempo atirando, com teto)
+    like: function (tm, n) {
+      if (!ready) return; var g = GUN[tm]; n = Math.max(1, n || 1);
+      g.e = Math.min(GUN_MAX, g.e + 0.8 + Math.min(n, 15) * 0.25);
+    },
     OUT: OUTP,
     // robô tm foi empurrado para fora: ele volta voando (a barreira anima até 30% pelo setPos do index)
     point: function (tm) {
       if (!ready) return; var b = R[tm], t = now();
       b.boost = t + 1.2; b.ty = 75; b.tx = 30; b.nextMove = t + 1.6;
-      b.beamQ = 0; b.beamT = -99; b.salvoLeft = 0; b.rainEnd = -99;
+      b.beamQ = 0; b.beamT = -99; b.salvoLeft = 0; b.rainEnd = -99; GUN[tm].e = 0;
       sfx("jetboost", tm);
     },
     // sem teleporte: só limpa ataques; a barreira volta ao centro pela mola

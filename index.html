@@ -652,6 +652,7 @@
           enqueue(team, num("stChat", 0.5), "soft", 1);
           if (Chars.ready) Chars.beam(team); else attack(team, false);
           pad(team, 0, 1);
+          if (d.uniqueId && pendingLikes[d.uniqueId]) { var pl0 = pendingLikes[d.uniqueId]; delete pendingLikes[d.uniqueId]; if ($("likesOn").checked) applyLikes(team, pl0); }
           if (d.uniqueId && pending[d.uniqueId]) { var pg = pending[d.uniqueId]; delete pending[d.uniqueId]; pg.forEach(function (x) { applyGift(team, x.kind, x.d, x.n); }); }
         }
         function classify(d) {
@@ -746,9 +747,19 @@
         function onLike(d) {
           lastReal = performance.now();
           if (!$("likesOn").checked) return;
-          var team = S.users[d.uniqueId]; if (!team) return;
           var n = Math.max(1, Number(d.likeCount) || 1);
+          var team = d.uniqueId && S.users[d.uniqueId];
+          if (!team) {
+            // ainda não escolheu lado: guarda as curtidas e aplica quando comentar L ou B
+            if (d.uniqueId) { pendingLikes[d.uniqueId] = Math.min(500, (pendingLikes[d.uniqueId] || 0) + n); var lk = Object.keys(pendingLikes); if (lk.length > 500) delete pendingLikes[lk[0]]; }
+            return;
+          }
+          applyLikes(team, n);
+        }
+        var pendingLikes = {};
+        function applyLikes(team, n) {
           enqueue(team, num("stLike", 0.3) * n, "soft", Math.min(n, 5));
+          if (Chars.ready && Chars.like) Chars.like(team, n);
         }
         function handle(msg) {
           var d = msg.data || {};
@@ -831,6 +842,7 @@
         function botTick() {
           botTimer = setTimeout(botTick, rand(650, 1300));
           if (!started || !$("botsOn").checked) return;
+          if (eu.on || tfOn) return; // live conectada: só as ações reais dos espectadores mexem no jogo
           if (performance.now() - lastReal < BOT_IDLE || queue.length > 4) return;
           var pG = S.pos > 72 ? 0.25 : S.pos < 28 ? 0.75 : 0.5;
           var team = Math.random() < pG ? "G" : "B";
@@ -1021,6 +1033,11 @@
           tone(520 * b, 3200 * b, t, 0.55, "sine", 0.05);
           noise(t, 0.5, 0.06, "bandpass", 800, 6000, 6, null, 0.45);
         }
+        function sndLaser(team) {
+          if (!sfxOk() || !gate("sndLaser" + team, 120)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.25 : 1;
+          tone(1500 * b, 260 * b, t, 0.12, "square", 0.05);
+        }
         function sndBlast(team) {
           if (!sfxOk() || !gate("sndBlast" + team, 400)) return;
           var t = A.ctx.currentTime, b = team === "G" ? 1.12 : 1, c = A.ctx;
@@ -1115,6 +1132,7 @@
           euPanel(false, "Conectando…");
           sock.onopen = function () {
             eu.on = true; $("euGo").disabled = false; setTestMode(false);
+            if ($("demo").checked) { $("demo").checked = false; clearTimeout(demoTimer); } // prioridade total para a live (Euler)
             try { localStorage.setItem("mvmEU", JSON.stringify({ user: eu.user, key: eu.key })); } catch (e) {}
             var msg = "Conectado à live de @" + eu.user + " ✅";
             entryStatus(msg, "ok"); euPanel(true, msg); toast(""); updateDot();
@@ -1287,6 +1305,7 @@
             else if (name === "whistle") sndWhistle(team);
             else if (name === "siren") sndSiren(team);
             else if (name === "jetboost") sndWhoosh(team, true);
+            else if (name === "laser") sndLaser(team);
           },
           impact: function (team, kind) { shake(kind === "kick" && gate("bigShake", 450)); },
           out: function (team) { pushedOut(team); },
