@@ -15,7 +15,8 @@
   // a barreira percorre a tela inteira (pos 0..100 = x 0..1080). O robô sai 100% da tela
   // quando a barreira chega a OUTX px da borda dele.
   var OUTX = 60, OUTP = OUTX / W * 100, MINGAP = 66, MAXRISE = 100;
-  var ATTACK = 3.0; // segundos de cada ataque na tela
+  var ATTACK = 5.0; // segundos de cada raio (comentário) na tela
+  var GIFT = 5.0;   // segundos de cada ataque de presente na tela
   var MAX_MISSILES = 46, MAX_PARTS = 260, MAX_RINGS = 24;
 
   var DEF = {
@@ -381,14 +382,22 @@
     cx.restore();
   }
 
+  // espessura do feixe pelo fluxo de comentários: 1x (poucos) até 3x (enxurrada), sempre com transição suave
+  function beamFlow(tm, dt) {
+    var b = R[tm], t = now(), n = 0, hs = b.flowHits || [];
+    for (var i = 0; i < hs.length; i++) if (t - hs[i] < 3) n++;
+    var tgt = 1 + Math.min(2, Math.max(0, n - 1) / 7);   // 1 comando = 1x, ~15 em 3 s = 3x
+    b.flow = (b.flow || 1) + (tgt - (b.flow || 1)) * Math.min(1, dt * (tgt > (b.flow || 1) ? 3 : 1.2));
+    return b.flow;
+  }
   function drawBeam(tm, t, tf) {
-    var b = R[tm], d = DEF[tm], c = d.col, u = t - b.beamT;
+    var b = R[tm], d = DEF[tm], c = d.col, u = t - b.beamT, fm = b.flow || 1;
     if (u < 0 || u > ATTACK) return;
     var p = pt(tm, tf, d.palm[0], d.palm[1]), px = p[0] + d.dir * 6, py = p[1];
     var CH = 0.55, END = ATTACK - 0.3;
     cx.save(); cx.globalCompositeOperation = "lighter";
     // carga na palma
-    var cr = u < CH ? 6 + 26 * (u / CH) : 30 + Math.sin(t * 40) * 3;
+    var cr = (u < CH ? 6 + 26 * (u / CH) : 30 + Math.sin(t * 40) * 3) * (0.7 + 0.3 * fm);
     var fade = u > END ? 1 - (u - END) / 0.3 : 1;
     var g = cx.createRadialGradient(px, py, 0, px, py, cr * 2.2);
     g.addColorStop(0, "rgba(255,255,255," + fade + ")");
@@ -406,18 +415,18 @@
       var pul = 1 + Math.sin(t * 50) * 0.06;
       [[52, c.glow, 0.28], [32, c.glow, 0.5], [20, c.mid, 0.8], [9, "255,255,255", 1]].forEach(function (L) {
         cx.strokeStyle = "rgba(" + L[1] + "," + L[2] * w + ")";
-        cx.lineWidth = L[0] * pul * (0.6 + 0.4 * w); cx.lineCap = "round";
+        cx.lineWidth = L[0] * fm * pul * (0.6 + 0.4 * w); cx.lineCap = "round";
         cx.beginPath(); cx.moveTo(px, py); cx.lineTo(ex, ey); cx.stroke();
       });
       // pulsos correndo pelo feixe
       for (var k = 0; k < 4; k++) {
         var f = ((t * 2.4 + k / 4) % 1), qx = px + len * f, qy = py + leny * f;
-        var pg = cx.createRadialGradient(qx, qy, 0, qx, qy, 22);
+        var pr = 22 * fm, pg = cx.createRadialGradient(qx, qy, 0, qx, qy, pr);
         pg.addColorStop(0, "rgba(255,255,255," + 0.8 * w + ")"); pg.addColorStop(1, "rgba(" + c.glow + ",0)");
-        cx.fillStyle = pg; cx.fillRect(qx - 22, qy - 22, 44, 44);
+        cx.fillStyle = pg; cx.fillRect(qx - pr, qy - pr, pr * 2, pr * 2);
       }
       // clarão de impacto na barreira
-      var fr = 70 + Math.sin(t * 37) * 10;
+      var fr = (70 + Math.sin(t * 37) * 10) * (0.6 + 0.4 * fm);
       var ig = cx.createRadialGradient(ex, ey, 0, ex, ey, fr);
       ig.addColorStop(0, "rgba(255,255,255," + w + ")"); ig.addColorStop(0.3, "rgba(" + c.core + "," + 0.8 * w + ")");
       ig.addColorStop(0.6, "rgba(" + c.glow + "," + 0.4 * w + ")"); ig.addColorStop(1, "rgba(" + c.glow + ",0)");
@@ -515,6 +524,7 @@
     logic(t, dt);
     stepMissiles(t, dt);
     stepGuns(t, dt);
+    beamFlow("G", dt); beamFlow("B", dt);
     // o canvas cobre só a faixa da arena (1080x600, em y 620): desloca a origem para manter as coordenadas do palco
     cx.setTransform(1, 0, 0, 1, 0, -ARENA_T);
     cx.clearRect(0, ARENA_T, W, ARENA_H);
@@ -552,23 +562,24 @@
     // comentário: raio repulsor (1 ativo + até 1 na fila por robô)
     beam: function (tm) {
       if (!ready) return; var b = R[tm], t = now();
+      b.flowHits = (b.flowHits || []).filter(function (x) { return t - x < 3; }); b.flowHits.push(t);
       if (t - b.beamT >= ATTACK) startBeam(tm, t); else if (b.beamQ < 1) b.beamQ++;
     },
     // presente normal: salva de mini mísseis (~3 s)
     punch: function (tm) {
       if (!ready) return; var b = R[tm], t = now();
       if (b.salvoLeft <= 0) b.nextShot = t + 0.15;
-      b.salvoLeft = Math.min(16, b.salvoLeft + (b.salvoLeft > 0 ? 3 : 10));
+      b.salvoLeft = Math.min(34, b.salvoLeft + (b.salvoLeft > 0 ? 6 : Math.round(GIFT / 0.24)));
     },
     // presente super: chuva de mísseis sobre a barreira (~3 s, estende até 4,5 s)
     // combo (mult > 1): a mesma chuva fica mais longa e mais densa, com teto (não empilha efeitos sem limite)
     kick: function (tm, mult) {
       if (!ready) return; var b = R[tm], t = now(), m = Math.max(1, Math.floor(mult || 1));
-      var cap = Math.min(9, 4.5 + (m - 1) * 0.9), extra = Math.min(6, (m - 1) * 0.8);
-      if (t >= b.rainEnd) { b.rainT = t; b.rainEnd = t + ATTACK + extra; b.nextRain = t + 0.2; b.rainBoost = 1; sfx("siren", tm); }
+      var cap = Math.min(11, GIFT + 1.5 + (m - 1) * 0.9), extra = Math.min(6, (m - 1) * 0.8);
+      if (t >= b.rainEnd) { b.rainT = t; b.rainEnd = t + GIFT + extra; b.nextRain = t + 0.2; b.rainBoost = 1; sfx("siren", tm); }
       else b.rainEnd = Math.min(b.rainT + cap, b.rainEnd + 1.2 + extra);
       b.rainBoost = Math.max(b.rainBoost || 1, Math.min(1.8, 1 + (m - 1) * 0.15));
-      if (b.salvoLeft <= 0) { b.salvoLeft = Math.min(10, 4 + (m - 1)); b.nextShot = t + 0.1; }
+      if (b.salvoLeft <= 0) { b.salvoLeft = Math.min(28, Math.round(GIFT / 0.24) + (m - 1)); b.nextShot = t + 0.1; }
     },
     // curtidas: carregam a pistola laser do time (n curtidas = mais tempo atirando, com teto)
     like: function (tm, n) {
