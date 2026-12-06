@@ -103,6 +103,8 @@
       .x-gear:hover { opacity: 1; }
       .x-live { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); background: #ff1f3d; color: #fff; font-weight: 800; font-size: 22px; padding: 2px 16px 0; border-radius: 999px; border: 3px solid #fff; display: flex; align-items: center; gap: 12px; z-index: 10; box-shadow: 0 6px 0 rgba(0,0,0,.25); letter-spacing: 1px; }
       .x-live--top { top: 470px; z-index: 12; }
+      .x-liketip { position: absolute; top: 408px; left: 50%; transform: translate(-50%, 8px); z-index: 12; pointer-events: none; white-space: nowrap; background: rgba(0,0,0,.62); color: #fff; font-weight: 800; font-size: 26px; padding: 8px 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.85); opacity: 0; transition: opacity .6s ease, transform .6s ease; }
+      .x-liketip.is-on { opacity: 1; transform: translate(-50%, 0); }
       /* controles de fliperama: camada fixa (fora do .x-shaker), não treme e não bloqueia toques */
       .x-ctrls { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
       .x-ctrls svg { position: absolute; overflow: visible; }
@@ -299,6 +301,7 @@
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             </div>
+            <div class="x-liketip" id="likeTip">❤️ Curtidas também dão força ao seu robô!</div>
             <div class="x-live x-live--top x-out"><i></i>AO VIVO</div>
 
             <div class="x-legend x-legend--g" id="legend">
@@ -911,10 +914,21 @@
           applyLikes(team, n);
         }
         var pendingLikes = {};
+        // curtidas por time: a cada 20 o robô solta o feixe (extra; Chars.beam já limita a fila a 1, sem enxurrada)
+        var likeTot = { G: 0, B: 0 };
         function applyLikes(team, n) {
           enqueue(team, num("stLike", 0.7) * n, "soft", Math.min(n, 5));
           if (Chars.ready && Chars.like) Chars.like(team, n);
+          var before = Math.floor(likeTot[team] / 20);
+          likeTot[team] += Math.max(0, Number(n) || 0);
+          if (Math.floor(likeTot[team] / 20) > before && Chars.ready && Chars.beam) Chars.beam(team);
         }
+        // frase das curtidas: aparece 5 s, a cada 20 s
+        (function () {
+          var tip = document.getElementById("likeTip"); if (!tip) return;
+          function show() { tip.classList.add("is-on"); setTimeout(function () { tip.classList.remove("is-on"); }, 5000); }
+          setTimeout(show, 3000); setInterval(show, 20000);
+        })();
         function handle(msg) {
           var d = msg.data || {};
           if (msg.event === "chat" || msg.event === "gift" || msg.event === "like" || msg.event === "share") lastReal = performance.now();
