@@ -1033,6 +1033,25 @@
           tone(520 * b, 3200 * b, t, 0.55, "sine", 0.05);
           noise(t, 0.5, 0.06, "bandpass", 800, 6000, 6, null, 0.45);
         }
+        // pistola: sacar (raspão metálico + trava), giro (assobio curto) e guardar (encaixe seco)
+        function sndGunDraw(team) {
+          if (!sfxOk() || !gate("sndGunDraw" + team, 300)) return;
+          var t = A.ctx.currentTime;
+          noise(t, 0.14, 0.12, "bandpass", 2400, 5200, 2.5);
+          tone(900, 1300, t + 0.16, 0.05, "square", 0.05);
+          tone(2200, 1800, t + 0.2, 0.04, "triangle", 0.06);
+        }
+        function sndGunSpin(team) {
+          if (!sfxOk() || !gate("sndGunSpin" + team, 400)) return;
+          var t = A.ctx.currentTime;
+          noise(t, 0.4, 0.07, "bandpass", 900, 2600, 4);
+        }
+        function sndHolster(team) {
+          if (!sfxOk() || !gate("sndHolster" + team, 300)) return;
+          var t = A.ctx.currentTime;
+          tone(320, 140, t, 0.08, "triangle", 0.12);
+          noise(t, 0.05, 0.1, "highpass", 3000, 2000, 1);
+        }
         function sndLaser(team) {
           if (!sfxOk() || !gate("sndLaser" + team, 120)) return;
           var t = A.ctx.currentTime, b = team === "G" ? 1.25 : 1;
@@ -1306,6 +1325,9 @@
             else if (name === "siren") sndSiren(team);
             else if (name === "jetboost") sndWhoosh(team, true);
             else if (name === "laser") sndLaser(team);
+            else if (name === "gundraw") sndGunDraw(team);
+            else if (name === "gunspin") sndGunSpin(team);
+            else if (name === "holster") sndHolster(team);
           },
           impact: function (team, kind) { shake(kind === "kick" && gate("bigShake", 450)); },
           out: function (team) { pushedOut(team); },

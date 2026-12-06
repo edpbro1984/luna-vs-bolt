@@ -20,12 +20,12 @@
   var MAX_MISSILES = 46, MAX_PARTS = 260, MAX_RINGS = 24;
 
   var DEF = {
-    G: { dir: 1, foot: 579, palm: [482, 137], hand: [232, 228], pod: [150, 100], ph: 0, jets: [[40, 576], [411, 557]],
+    G: { dir: 1, foot: 579, palm: [482, 137], hand: [232, 228], fist: 34, holster: [190, 322], hOpen: [50, 18], grip: [53, 94], gBar: [78, 36], muzzle: [258, 33], pod: [150, 100], ph: 0, jets: [[40, 576], [411, 557]],
          col: { core: "255,244,252", mid: "255,140,214", glow: "255,52,170", hot: "#ff5cc0" },
-         img: { idle: "luna_idle.webp", beam: "luna_beam.webp", missile: "luna_missile.webp" } },
-    B: { dir: -1, foot: 571, palm: [34, 151], hand: [342, 250], pod: [425, 85], ph: 1.7, jets: [[413, 569], [192, 547]],
+         img: { idle: "luna_idle.webp", beam: "luna_beam.webp", missile: "luna_missile.webp", gun: "gun_luna.webp", holster: "holster_luna.webp" } },
+    B: { dir: -1, foot: 571, palm: [34, 151], hand: [342, 250], fist: 38, holster: [352, 330], hOpen: [58, 42], grip: [52, 88], gBar: [78, 33], muzzle: [258, 29], pod: [425, 85], ph: 1.7, jets: [[413, 569], [192, 547]],
          col: { core: "240,251,255", mid: "140,225,255", glow: "40,160,255", hot: "#38b8ff" },
-         img: { idle: "bolt_idle.webp", beam: "bolt_beam.webp", missile: "bolt_missile.webp" } }
+         img: { idle: "bolt_idle.webp", beam: "bolt_beam.webp", missile: "bolt_missile.webp", gun: "gun_bolt.webp", holster: "holster_bolt.webp" } }
   };
 
   var cv, cx, hooks = {}, ready = false, IM = { G: {}, B: {} };
@@ -36,7 +36,8 @@
   var R = {}; // estado de cada robô
   var missiles = [], parts = [], rings = [], flares = [], lasers = [];
   // pistolas laser (curtidas): energia em segundos por time; enquanto houver energia, a mão livre segura a pistola e atira
-  var GUN = { G: { e: 0, show: 0, next: 0, recoil: 0 }, B: { e: 0, show: 0, next: 0, recoil: 0 } }, GUN_MAX = 8, MAX_LASERS = 30;
+  function mkGun() { return { e: 0, st: "in", a: 0, idle: 0, next: 0, recoil: 0 }; }
+  var GUN = { G: mkGun(), B: mkGun() }, GUN_MAX = 8, MAX_LASERS = 30, GS = 0.40, HS = 0.42, T_DRAW = 0.55, T_HOL = 0.8;
 
   function now() { return (performance.now() - t0) / 1000; }
   function rand(a, b) { return a + Math.random() * (b - a); }
@@ -314,23 +315,67 @@
     cx.restore();
   }
 
-  // pistola laser na mão que não dispara o feixe
+  // ---------- pistola laser (curtidas): sai do coldre no quadril, vai para a mão livre, atira; guarda com um giro ----------
+  function easeOutBack(x) { var c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  function easeInOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function lerp(a, b, u) { return a + (b - a) * u; }
+  // pose da pistola em coordenadas da imagem do robô (512x590): ponto, ângulo (graus, + = cano para baixo), âncora no sprite
+  function gunPose(tm) {
+    var d = DEF[tm], g = GUN[tm], fw = d.dir; // fw: "para frente" na imagem (Luna +x, Bolt -x)
+    var hx = d.holster[0], hy = d.holster[1] - 16, lift = 58;
+    var P = { x: hx, y: hy, ang: 90, ax: d.gBar[0], ay: d.gBar[1], inHol: true, k: 0 };
+    function anc(u) { P.ax = lerp(d.gBar[0], d.grip[0], u); P.ay = lerp(d.gBar[1], d.grip[1], u); }
+    if (g.st === "out") { P.x = d.hand[0]; P.y = d.hand[1]; P.ang = -g.recoil * 7; anc(1); P.inHol = false; P.k = 1; }
+    else if (g.st === "draw") {
+      var a = g.a;
+      if (a < 0.3) { var u = 1 - Math.pow(1 - a / 0.3, 3); P.y = hy - lift * u; }          // puxa para cima, cano ainda para baixo
+      else {
+        var v = (a - 0.3) / 0.7, e = easeOutBack(v), m = Math.min(1, v);
+        P.x = lerp(hx, d.hand[0], e) + fw * 34 * Math.sin(Math.PI * m);                    // arco para frente
+        P.y = lerp(hy - lift, d.hand[1], e) - 18 * Math.sin(Math.PI * m);
+        P.ang = 90 * (1 - e); anc(sstep(0, 0.7, v)); P.inHol = false; P.k = sstep(0.75, 1, v);
+      }
+    } else if (g.st === "hol") {
+      var b = g.a;
+      if (b < 0.68) {
+        var w = easeInOut(b / 0.68);
+        P.x = lerp(d.hand[0], hx, w) + fw * 46 * Math.sin(Math.PI * w);
+        P.y = lerp(d.hand[1], hy - lift, w) - 30 * Math.sin(Math.PI * w);
+        P.ang = 450 * w;                                                                    // giro de pistoleiro antes de guardar
+        anc(1 - sstep(0.2, 0.9, w)); P.inHol = false; P.k = 1 - sstep(0, 0.15, w);
+      } else {
+        var q = (b - 0.68) / 0.32, z = q * q * q;                                             // desce no coldre com um encaixe seco
+        P.y = hy - lift * (1 - z) + (q > 0.9 ? Math.sin((q - 0.9) * 31) * 2.5 : 0);
+      }
+    }
+    return P;
+  }
   function gunMuzzle(tm, tf) {
-    var d = DEF[tm], g = GUN[tm], h = pt(tm, tf, d.hand[0], d.hand[1]);
-    return [h[0] + d.dir * (40 - g.recoil * 8), h[1] - 12];
+    var d = DEF[tm], P = gunPose(tm), s = GS / K, r = P.ang * Math.PI / 180;
+    var lx = (d.muzzle[0] - P.ax) * s, ly = (d.muzzle[1] - P.ay) * s;
+    var rx = lx * Math.cos(r) - ly * Math.sin(r), ry = lx * Math.sin(r) + ly * Math.cos(r);
+    return pt(tm, tf, P.x + d.dir * rx, P.y + ry);
   }
   function stepGuns(t, dt) {
     ["G", "B"].forEach(function (tm) {
       var g = GUN[tm], d = DEF[tm];
       g.e = Math.max(0, g.e - dt);
-      g.show += ((g.e > 0 ? 1 : 0) - g.show) * Math.min(1, dt * 8);
-      g.recoil = Math.max(0, g.recoil - dt * 9);
-      if (g.e > 0 && g.show > 0.6 && t >= g.next && lasers.length < MAX_LASERS) {
+      g.recoil = Math.max(0, g.recoil - dt * 7);
+      if (g.st === "in" && g.e > 0) { g.st = "draw"; g.a = 0; sfx("gundraw", tm); }
+      else if (g.st === "draw") { g.a += dt / T_DRAW; if (g.a >= 1) { g.st = "out"; g.a = 1; g.idle = 0; g.next = t + 0.05; } }
+      else if (g.st === "out") {
+        if (g.e > 0) g.idle = 0; else if ((g.idle += dt) > 0.6) { g.st = "hol"; g.a = 0; sfx("gunspin", tm); }
+      } else if (g.st === "hol") {
+        g.a += dt / T_HOL;
+        if (g.a >= 0.68 && !g.clk) { g.clk = true; }
+        if (g.a >= 1) { g.st = g.e > 0 ? "draw" : "in"; g.a = 0; g.clk = false; sfx("holster", tm); if (g.st === "draw") sfx("gundraw", tm); }
+      }
+      if (g.st === "out" && g.e > 0 && t >= g.next && lasers.length < MAX_LASERS) {
         g.next = t + (g.e > 4 ? 0.13 : 0.2); g.recoil = 1;
         var m = gunMuzzle(tm, R[tm].tf), ex = faceX(tm) + d.dir * 4;
         var ey = Math.max(BAR_TOP + 40, Math.min(BAR_BOT - 40, m[1] + rand(-30, 30)));
         lasers.push({ tm: tm, x0: m[0], y0: m[1], ex: ex, ey: ey, t: t, dur: Math.max(0.08, Math.abs(ex - m[0]) / 2600) });
-        flare(m[0], m[1], d.col.mid, 26, 0.09);
+        flare(m[0], m[1], d.col.mid, 30, 0.09);
         sfx("laser", tm);
       }
     });
@@ -345,26 +390,37 @@
       }
     }
   }
+  // desenha coldre + pistola no espaço do robô (mesma transformação do drawBot, então acompanham o voo e a inclinação)
   function drawGun(tm, t, tf) {
-    var g = GUN[tm]; if (g.show < 0.03) return;
-    var d = DEF[tm], c = d.col, h = pt(tm, tf, d.hand[0], d.hand[1]);
+    var d = DEF[tm], gi = IM[tm].gun, hi = IM[tm].holster; if (!gi || !hi) return;
+    var b = R[tm], P = gunPose(tm), sx = function (px) { return tf.x0 + px * K; }, sy = function (py) { return tf.top + py * K; };
     cx.save();
-    cx.globalAlpha = g.show;
-    cx.translate(h[0], h[1]); cx.rotate(tf.rot); cx.scale(d.dir * (0.6 + 0.4 * g.show), 0.6 + 0.4 * g.show);
-    cx.translate(-g.recoil * 8, 0);
-    // empunhadura
-    cx.fillStyle = "#2b2f3a"; cx.beginPath(); cx.moveTo(-6, -6); cx.lineTo(6, -6); cx.lineTo(2, 18); cx.lineTo(-10, 18); cx.closePath(); cx.fill();
-    // corpo
-    cx.fillStyle = "#e9edf2"; cx.fillRect(-12, -22, 40, 16);
-    cx.fillStyle = c.hot; cx.fillRect(-12, -22, 40, 5);
-    cx.fillStyle = "#59606b"; cx.fillRect(28, -19, 14, 10);
-    // bobina brilhante
-    cx.globalCompositeOperation = "lighter";
-    var pulse = 0.6 + 0.4 * Math.sin(t * 20);
-    cx.fillStyle = "rgba(" + c.mid + "," + (0.5 + 0.5 * pulse) + ")"; cx.fillRect(-4, -14, 22, 4);
-    var mg = cx.createRadialGradient(42, -14, 0, 42, -14, 16 + g.recoil * 10);
-    mg.addColorStop(0, "rgba(255,255,255," + (0.5 + g.recoil * 0.5) + ")"); mg.addColorStop(1, "rgba(" + c.glow + ",0)");
-    cx.fillStyle = mg; cx.fillRect(22, -34, 40, 40);
+    cx.translate(tf.pivotX, tf.pivotY); cx.rotate(tf.rot); cx.scale(1, tf.sy); cx.translate(-tf.pivotX, -tf.pivotY);
+    function holster() {
+      cx.save(); cx.translate(sx(d.holster[0]), sy(d.holster[1])); cx.scale(d.dir, 1);
+      cx.drawImage(hi, -d.hOpen[0] * HS, -d.hOpen[1] * HS, hi.width * HS, hi.height * HS); cx.restore();
+    }
+    function gun() {
+      cx.save(); cx.translate(sx(P.x), sy(P.y)); cx.scale(d.dir, 1); cx.rotate(P.ang * Math.PI / 180);
+      cx.drawImage(gi, -P.ax * GS, -P.ay * GS, gi.width * GS, gi.height * GS);
+      if (GUN[tm].st === "out" && GUN[tm].e > 0) {   // bobina acesa enquanto as curtidas carregam
+        cx.globalCompositeOperation = "lighter";
+        var pr = 26 + GUN[tm].recoil * 18, mx = (d.muzzle[0] - P.ax) * GS, my = (d.muzzle[1] - P.ay) * GS;
+        var mg = cx.createRadialGradient(mx, my, 0, mx, my, pr);
+        mg.addColorStop(0, "rgba(255,255,255," + (0.35 + GUN[tm].recoil * 0.6) + ")"); mg.addColorStop(1, "rgba(" + d.col.glow + ",0)");
+        cx.fillStyle = mg; cx.fillRect(mx - pr, my - pr, pr * 2, pr * 2);
+      }
+      cx.restore();
+    }
+    if (P.inHol) { gun(); holster(); } else { holster(); gun(); }
+    // a mão por cima da empunhadura: redesenha só o punho do robô, assim ele "segura" a pistola
+    if (P.k > 0.01) {
+      var im = IM[tm][b.pose] || IM[tm].idle;
+      cx.save(); cx.globalAlpha = P.k;
+      cx.beginPath(); cx.arc(sx(d.hand[0]), sy(d.hand[1]), d.fist * K, 0, 6.283); cx.clip();
+      cx.drawImage(im, tf.x0, tf.top, DW, DRAW_H);
+      cx.restore();
+    }
     cx.restore();
   }
   function drawLasers(t) {
