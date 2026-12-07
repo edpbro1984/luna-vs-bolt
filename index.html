@@ -115,19 +115,19 @@
       .x-live i { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: x-blink 1s steps(2) infinite; }
       @keyframes x-blink { 50% { opacity: 0; } }
 
-      .x-tag { position: absolute; top: 16px; display: flex; align-items: center; gap: 14px; padding: 2px 26px 0; font-weight: 800; font-size: 36px; line-height: 1.1; border: 4px solid #fff; box-shadow: 0 10px 0 rgba(28,10,46,.45); z-index: 10; }
+      .x-tag { position: absolute; top: 50px; display: flex; align-items: center; gap: 14px; padding: 2px 26px 0; font-weight: 800; font-size: 36px; line-height: 1.1; border: 4px solid #fff; box-shadow: 0 10px 0 rgba(28,10,46,.45); z-index: 10; }
       .x-tag--g { left: 18px; background: linear-gradient(#ff5db6, #e0128a); transform: skewX(-12deg); }
       .x-tag--b { right: 18px; background: linear-gradient(#4fd0ff, #0f8fe0); transform: skewX(12deg); }
       .x-tag > * { display: inline-block; }
       .x-tag--g > * { transform: skewX(12deg); }
       .x-tag--b > * { transform: skewX(-12deg); }
-      .x-tn { display: inline-flex !important; flex-direction: column; align-items: center; line-height: 1; }
-      .x-tn small { font-size: 18px; font-weight: 900; letter-spacing: 1px; opacity: .95; margin-bottom: 2px; }
+      .x-enter { position: absolute; top: 12px; z-index: 10; font-weight: 900; font-size: 26px; letter-spacing: 1px; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; }
+      .x-enter--g { left: 40px; color: #ffd1ea; } .x-enter--b { right: 40px; color: #d4f3ff; }
       .x-tag b { font-size: 52px; min-width: 44px; text-align: center; }
       .x-tag b.is-pop { animation: x-pop .5s ease-out; }
       @keyframes x-pop { 40% { transform: scale(1.6); } }
 
-      .x-sup { position: absolute; top: 100px; display: flex; align-items: center; gap: 10px; padding: 4px 18px 4px 4px; border-radius: 999px; background: rgba(28,10,46,.6); border: 3px solid rgba(255,255,255,.8); font-weight: 800; font-size: 24px; max-width: 360px; z-index: 10; opacity: 0; transform: scale(.8); transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.5); }
+      .x-sup { position: absolute; top: 134px; display: flex; align-items: center; gap: 10px; padding: 4px 18px 4px 4px; border-radius: 999px; background: rgba(28,10,46,.6); border: 3px solid rgba(255,255,255,.8); font-weight: 800; font-size: 24px; max-width: 360px; z-index: 10; opacity: 0; transform: scale(.8); transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.5); }
       .x-sup.is-on { opacity: 1; transform: scale(1); }
       .x-sup--g { left: 28px; }
       .x-sup--b { right: 28px; flex-direction: row-reverse; padding: 4px 4px 4px 18px; }
@@ -183,7 +183,7 @@
       @keyframes x-up { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -140px) scale(1.15); opacity: 0; } }
 
       /* ponto: aviso curto que não trava nada (some em ~1,4 s) */
-      .x-point { position: absolute; left: 0; right: 0; top: 150px; text-align: center; z-index: 15; pointer-events: none; }
+      .x-point { position: absolute; left: 0; right: 0; top: 184px; text-align: center; z-index: 15; pointer-events: none; }
       .x-point div { display: inline-block; padding: 14px 40px 8px; border: 6px solid #fff; border-radius: 26px; font-weight: 800; font-size: 64px; line-height: 1; box-shadow: 0 12px 0 rgba(28,10,46,.5); animation: x-pointin 1.4s cubic-bezier(.2,.9,.3,1) forwards; will-change: transform, opacity; }
       .x-point.g div { background: linear-gradient(#ff5db6, #c50c78); }
       .x-point.b div { background: linear-gradient(#4fd0ff, #0b78c4); }
@@ -306,8 +306,9 @@
           <!-- HUD fixo: não treme com os efeitos -->
           <div class="x-hud">
             <div class="x-hudarena">
-            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span class="x-tn"><small>ENTER &gt;L</small>LUNA</span></div>
-            <div class="x-tag x-tag--b x-out"><span class="x-tn"><small>ENTER &gt;B</small>BOLT</span><b id="scoreB">0</b></div>
+            <div class="x-enter x-enter--g x-out">ENTER &gt;L</div><div class="x-enter x-enter--b x-out">ENTER &gt;B</div>
+            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>LUNA</span></div>
+            <div class="x-tag x-tag--b x-out"><span>BOLT</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             </div>
