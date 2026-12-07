@@ -121,6 +121,8 @@
       .x-tag > * { display: inline-block; }
       .x-tag--g > * { transform: skewX(12deg); }
       .x-tag--b > * { transform: skewX(-12deg); }
+      .x-tn { display: inline-flex !important; flex-direction: column; align-items: center; line-height: 1; }
+      .x-tn small { font-size: 18px; font-weight: 900; letter-spacing: 1px; opacity: .95; margin-bottom: 2px; }
       .x-tag b { font-size: 52px; min-width: 44px; text-align: center; }
       .x-tag b.is-pop { animation: x-pop .5s ease-out; }
       @keyframes x-pop { 40% { transform: scale(1.6); } }
@@ -304,8 +306,8 @@
           <!-- HUD fixo: não treme com os efeitos -->
           <div class="x-hud">
             <div class="x-hudarena">
-            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>LUNA</span></div>
-            <div class="x-tag x-tag--b x-out"><span>BOLT</span><b id="scoreB">0</b></div>
+            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span class="x-tn"><small>ENTER &gt;L</small>LUNA</span></div>
+            <div class="x-tag x-tag--b x-out"><span class="x-tn"><small>ENTER &gt;B</small>BOLT</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             </div>
@@ -664,6 +666,7 @@
         }
         function enqueue(team, total, kind, count, combo, quiet) {
           if (total <= 0) return;
+          if (!BOT_FLAG && HUM_AMT) { HUM_AMT[team] = Math.min(40, HUM_AMT[team] + total); SIDE_T[team] = performance.now(); }
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
           if (kind === "super" && !quiet) { floatText(team, combo > 1 ? "SUPER x" + combo + "! 💥" : "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team, combo || 1); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); } }
@@ -678,6 +681,7 @@
         function pushedOut(loser) {
           var tnow = performance.now(); if (tnow - S.lastPt < 400) return; S.lastPt = tnow;
           var team = loser === "G" ? "B" : "G";
+          if (humanSide() === team) setTimeout(function () { botCombo(loser, true); }, 1300);   // pós-vitória: combinho 5x do bot
           if (team === "G") S.g++; else S.b++;
           var sc = team === "G" ? $("scoreG") : $("scoreB");
           sc.textContent = team === "G" ? S.g : S.b; restart(sc, "is-pop");
@@ -1097,21 +1101,54 @@
           if (this.checked) demoTick();
         });
 
-        // ---- bots: um de cada lado movimenta o jogo enquanto ninguém joga ----
-        var lastReal = -1e9, BOT_IDLE = 12000, botTimer = null;
+        // ---- bots por lado (L = Luna/G, R = Bolt/B) ----
+        // · lado com humano ativo: bot daquele lado desliga; o bot do lado oposto espelha ~80% do ritmo do humano (só ataques leves)
+        // · humano inativo por 12 s: o bot do lado dele volta sozinho
+        // · humano perto de vencer ou logo após vencer: o bot solta um combinho 5x e volta ao ritmo normal
+        var lastReal = -1e9, BOT_IDLE = 12000, botTimer = null, BOT_FLAG = false;
+        var SIDE_T = { G: -1e9, B: -1e9 }, HUM_AMT = { G: 0, B: 0 }, botDebt = 0, comboCD = 0;
+        function sideHuman(t) { return performance.now() - SIDE_T[t] < BOT_IDLE; }
+        function humanSide() { var g = sideHuman("G"), b = sideHuman("B"); return g && !b ? "G" : b && !g ? "B" : null; }
+        function botEnq(team, amt, kind, n) { BOT_FLAG = true; try { enqueue(team, amt, kind, n); } finally { BOT_FLAG = false; } }
+        function botCombo(bot, after) {
+          var tnow = performance.now(); if (tnow < comboCD || !started || !$("botsOn").checked) return; comboCD = tnow + 15000;
+          var amt = after ? 5 : 3;                                   // leve: dá tensão sem tirar a vitória do humano
+          if (!after) { var lim = bot === "G" ? 100 - S.pos : S.pos; if (lim < OUTP + 2) return; }
+          floatText(bot, "COMBO x5! 🔥");
+          for (var k = 0; k < 5; k++) (function (k) { setTimeout(function () { if (queue.length < 40) botEnq(bot, amt / 5, k % 2 ? "soft" : "normal", 1); if (k % 2 && Chars.ready) Chars.beam(bot); }, k * 160); })(k);
+        }
         function botTick() {
           botTimer = setTimeout(botTick, rand(650, 1300));
           if (!started || !$("botsOn").checked) return;
-          if (eu.on || tfOn) return; // live conectada: só as ações reais dos espectadores mexem no jogo
-          if (performance.now() - lastReal < BOT_IDLE || queue.length > 4) return;
-          var pG = S.pos > 72 ? 0.25 : S.pos < 28 ? 0.75 : 0.5;
-          var team = Math.random() < pG ? "G" : "B";
-          var amt = rand(1.2, 3.2);
-          var nxt = S.pos + (team === "G" ? amt : -amt);
-          if (nxt > 85 || nxt < 15) return;
-          var bk = Math.random() < 0.3 ? "normal" : "soft";
-          enqueue(team, amt, bk, 2);
-          if (bk === "soft" && Chars.ready) Chars.beam(team);
+          if (queue.length > 6) return;
+          var hG = sideHuman("G"), hB = sideHuman("B");
+          if (hG && hB) { HUM_AMT.G = HUM_AMT.B = 0; botDebt = 0; return; }       // humanos dos dois lados: bots desligados
+          if (!hG && !hB) {                                                       // ninguém: os dois bots movimentam o jogo
+            HUM_AMT.G = HUM_AMT.B = 0; botDebt = 0;
+            if (performance.now() - lastReal < BOT_IDLE) return;
+            var pG = S.pos > 72 ? 0.25 : S.pos < 28 ? 0.75 : 0.5;
+            var team = Math.random() < pG ? "G" : "B";
+            var amt = rand(1.2, 3.2);
+            var nxt = S.pos + (team === "G" ? amt : -amt);
+            if (nxt > 85 || nxt < 15) return;
+            var bk = Math.random() < 0.3 ? "normal" : "soft";
+            botEnq(team, amt, bk, 2);
+            if (bk === "soft" && Chars.ready) Chars.beam(team);
+            return;
+          }
+          var hum = hG ? "G" : "B", bot = hG ? "B" : "G";
+          // humano perto de vencer: combinho 5x e depois volta ao normal
+          var near = hum === "G" ? S.pos > 100 - OUTP - 12 : S.pos < OUTP + 12;
+          if (near) { botCombo(bot, false); return; }
+          // espelho ~80% do volume do humano
+          botDebt = Math.min(14, botDebt + HUM_AMT[hum] * 0.8); HUM_AMT[hum] = 0;
+          var a = Math.min(botDebt, 3.2); if (a < 0.4) return;
+          var n2 = S.pos + (bot === "G" ? a : -a);
+          if (n2 > 85 || n2 < 15) { botDebt *= 0.5; return; }                    // nunca empurra o humano para fora
+          botDebt -= a;
+          var k2 = Math.random() < 0.3 ? "normal" : "soft";
+          botEnq(bot, a, k2, 2);
+          if (k2 === "soft" && Chars.ready) Chars.beam(bot);
         }
         botTick();
 
