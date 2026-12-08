@@ -1,8 +1,15 @@
-const CACHE = 'mvm-v19';
-const FILES = ['./', './index.html', './hark.css', './hark-hero.css', './hark.js', './girl_push.png', './boy_push.png', './chars.js', './girl_happy.webp', './girl_angry.webp', './boy_happy.webp', './boy_angry.webp', './girl_kick.webp', './girl_punch.webp', './boy_kick.webp', './boy_punch.webp', './girls.m4a', './boys.m4a', './manifest.json', './icon-192.png', './icon-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
-  e.respondWith(fetch(e.request.url, { cache: 'no-store', credentials: 'same-origin' }).then(r => { const c = r.clone(); caches.open(CACHE).then(ca => ca.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+// Luna vs Bolt: service worker (v20). Todos os jogos ficam no mesmo endereço (edpbro1984.github.io),
+// então este arquivo só mexe nos caches que começam com 'mvm-' e nunca apaga os dos outros jogos.
+const PRE='mvm-',C=PRE+'v20',CORE=['./','./index.html','./hark.css','./hark-hero.css','./hark.js','./chars.js','./controls.js','./manifest.json','./icon-192.png','./icon-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith(PRE)&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url);
+  if(u.protocol.startsWith('ws'))return;
+  if(u.origin===location.origin){
+    if(!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;   // arquivos de outro jogo: não mexe
+    // rede primeiro, sempre a versão nova; cache só quando a internet cair
+    e.respondWith(fetch(r,{cache:'no-store'}).then(x=>{if(x.ok){const cp=x.clone();caches.open(C).then(c=>c.put(r,cp));}return x;})
+      .catch(()=>caches.open(C).then(c=>c.match(r,{ignoreSearch:true})).then(x=>x||(r.mode==='navigate'?caches.open(C).then(c=>c.match('./index.html')):Response.error()))));return;}
+  if(false){   // bibliotecas de fora (versão fixa): cache primeiro
+    e.respondWith(caches.open(C).then(c=>c.match(r)).then(x=>x||fetch(r).then(y=>{if(y.ok||y.type==='opaque'){const cp=y.clone();caches.open(C).then(c=>c.put(r,cp));}return y;})));}
 });
