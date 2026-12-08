@@ -347,6 +347,8 @@
         <button type="button" class="b" data-tb="c20b">Combo x20 (B)</button>
         <button type="button" class="g" data-tb="c50">Combo x50 (L)</button>
         <button type="button" class="b" data-tb="cduo">Combo duplo x25</button>
+        <button type="button" class="g" data-tb="s20">Combo supremo x20 (L)</button>
+        <button type="button" class="b" data-tb="s20b">Combo supremo x20 (B)</button>
       </div>
 
       <aside class="x-panel" id="panel" aria-label="Configurações">
@@ -871,7 +873,7 @@
             if (t >= 3) restart($(team === "G" ? "cflG" : "cflB"), "go");
             c.tier = t;
           } else if (t >= 3 && c.n % 5 === 0) restart($(team === "G" ? "cflG" : "cflB"), "go");
-          if (Chars.ready && Chars.combo) Chars.combo(team, c.n, !!end);
+          if (Chars.ready && Chars.combo) Chars.combo(team, c.n, !!end, streakKind(d) === "super");   // super (Perfume/Pimenta ou presente caro) x20+ = combo supremo
           clearTimeout(c.timer);
           if (end) {
             c.done = true;
@@ -1070,7 +1072,7 @@
           else if (k === "5" || k === "6") { setTeam(who, k === "5" ? "G" : "B"); onGift({ giftName: "Presente 100", giftId: 999100, repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who, _sim: true }); }
           else if (k === "l" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who, _sim: true });
           else if (k === "c10") demoStreak("G", who, 10); else if (k === "c10b") demoStreak("B", who, 10);
-          else if (k === "c20") demoStreak("G", who, 20); else if (k === "c20b") demoStreak("B", who, 20);
+          else if (k === "c20") demoStreak("G", who, 20); else if (k === "c20b") demoStreak("B", who, 20); else if (k === "s20") demoStreak("G", who, 20, true); else if (k === "s20b") demoStreak("B", who, 20, true);
           else if (k === "c50") demoStreak("G", who, 50);
           else if (k === "cduo") { demoStreak("G", who, 25); demoStreak("B", pick(NAMES) + "2", 25); }
         }
@@ -1080,8 +1082,8 @@
 
         var demoTimer = null;
         // combo de demonstração: manda a contagem ao vivo (como o TikTok) e depois o fim
-        function demoStreak(team, who, n) {
-          var g = { giftName: team === "G" ? "Rosa" : "GG", giftId: team === "G" ? 5655 : 0, giftType: 1, diamondCount: 1, nickname: who, uniqueId: who, _sim: true };
+        function demoStreak(team, who, n, sup) {
+          var g = { giftName: sup ? (team === "G" ? "Perfume" : "Pimenta") : (team === "G" ? "Rosa" : "GG"), giftId: sup ? 0 : (team === "G" ? 5655 : 0), giftType: 1, diamondCount: sup ? 20 : 1, nickname: who, uniqueId: who, _sim: true };
           setTeam(who, team);
           var i = 0, gap = n > 25 ? 90 : 140;
           (function tick() { i++; onGift(Object.assign({}, g, { repeatCount: i, repeatEnd: i === n })); if (i < n) setTimeout(tick, gap); })();

@@ -36,6 +36,10 @@
   var R = {}; // estado de cada robô
   var missiles = [], parts = [], rings = [], flares = [], lasers = [], petals = [], hearts = [], bolts = [];
   var CB = { G: { lvl: 0, until: -99, nextP: 0, nextL: 0, lt: 0 }, B: { lvl: 0, until: -99, nextP: 0, nextL: 0, lt: 0 } }, ULT = { G: -99, B: -99 }, DUO = { G: -99, B: -99 };
+  // combo SUPREMO (x20+ de Perfume/Pimenta ou presentes caros): só visual. Feixe nas duas mãos, 1x mais grosso e o triplo de mísseis
+  var SUP = { G: -99, B: -99 };
+  function supOn(tm) { return now() < SUP[tm]; }
+  function misCap() { return MAX_MISSILES * (supOn("G") || supOn("B") ? 2 : 1); }
   var HEAD = { G: [262, 108], B: [196, 112] };
   // pistolas laser (curtidas): energia em segundos por time; enquanto houver energia, a mão livre segura a pistola e atira
   function mkGun() { return { e: 0, st: "in", a: 0, idle: 0, next: 0, recoil: 0 }; }
@@ -144,7 +148,7 @@
   }
 
   function launchMissile(tm, rain) {
-    if (missiles.length >= MAX_MISSILES) return;
+    if (missiles.length >= misCap()) return;
     var t = now(), d = DEF[tm], tf = R[tm].tf, m;
     if (!rain) {
       var p = pt(tm, tf, d.pod[0], d.pod[1]);
@@ -166,7 +170,7 @@
 
   // torpedo: presente grande. Sai do lançador, sobe num arco lento e explode forte na barreira (tamanho pelo valor)
   function launchTorpedo(tm, size) {
-    if (missiles.length >= MAX_MISSILES) return;
+    if (missiles.length >= misCap()) return;
     var t = now(), d = DEF[tm], tf = R[tm].tf, p = pt(tm, tf, d.pod[0], d.pod[1]);
     missiles.push({ tm: tm, rain: false, torp: size, t: t, dur: rand(1.0, 1.2), x0: p[0], y0: p[1], cx: p[0] + d.dir * rand(120, 220), cy: p[1] - rand(260, 360), ty: rand(BAR_TOP + 120, BAR_BOT - 120), x: p[0], y: p[1], ang: 0, trail: 0 });
     flare(p[0], p[1], d.col.glow, 90, 0.25); spark(p[0], p[1], 8, "255,220,140", 260, 0.35); smoke(p[0], p[1], 3, 34);
@@ -465,9 +469,13 @@
     return b.flow;
   }
   function drawBeam(tm, t, tf) {
+    drawBeamFrom(tm, t, tf, false);
+    if (supOn(tm)) drawBeamFrom(tm, t, tf, true);   // combo supremo: segundo feixe saindo da outra mão
+  }
+  function drawBeamFrom(tm, t, tf, second) {
     var b = R[tm], d = DEF[tm], c = d.col, u = t - b.beamT, fm = Math.max(b.flow || 1, b.bw || 1), DUR = bdur(b);
     if (u < 0 || u > DUR) return;
-    var p = pt(tm, tf, d.palm[0], d.palm[1]), px = p[0] + d.dir * 6, py = p[1];
+    var src = second ? d.hand : d.palm, p = pt(tm, tf, src[0], src[1]), px = p[0] + d.dir * 6, py = p[1];
     var CH = 0.55, END = DUR - 0.3;
     cx.save(); cx.globalCompositeOperation = "lighter";
     // carga na palma
@@ -505,9 +513,9 @@
       ig.addColorStop(0, "rgba(255,255,255," + w + ")"); ig.addColorStop(0.3, "rgba(" + c.core + "," + 0.8 * w + ")");
       ig.addColorStop(0.6, "rgba(" + c.glow + "," + 0.4 * w + ")"); ig.addColorStop(1, "rgba(" + c.glow + ",0)");
       cx.fillStyle = ig; cx.beginPath(); cx.arc(ex, ey, fr, 0, 6.283); cx.fill();
-      if (!b.firedRing) { b.firedRing = true; ring(px, py, c.mid, 70, 0.4, 7); ring(ex, ey, c.core, 110, 0.5, 6); sfx("blast", tm); b.kick = t + 0.25; b.av -= 120; }
+      if (!second && !b.firedRing) { b.firedRing = true; ring(px, py, c.mid, 70, 0.4, 7); ring(ex, ey, c.core, 110, 0.5, 6); sfx("blast", tm); b.kick = t + 0.25; b.av -= 120; }
       if (Math.random() < 0.6 && u < END) spark(ex, ey + rand(-14, 14), 2, Math.random() < 0.5 ? c.mid : "255,240,220", 360, 0.45);
-      if (u < END && (!b.lastHit || t - b.lastHit > 0.35)) { b.lastHit = t; hitBarrier(tm, 0.25); }
+      if (!second && u < END && (!b.lastHit || t - b.lastHit > 0.35)) { b.lastHit = t; hitBarrier(tm, 0.25); }
     }
     cx.restore();
   }
@@ -589,8 +597,8 @@
     ["G", "B"].forEach(function (tm) {
       var b = R[tm];
       if (t - b.beamT >= bdur(b) && b.beamQ > 0) { b.beamQ--; startBeam(tm, t); }
-      if (b.salvoLeft > 0 && t >= b.nextShot) { b.salvoLeft--; b.salvoT = t; b.nextShot = t + 0.24; launchMissile(tm, false); if (missiles.length < MAX_MISSILES - 10) setTimeout(function () { launchMissile(tm, false); }, 90); }
-      if (t < b.rainEnd && t >= b.nextRain) { b.nextRain = t + rand(0.09, 0.16) / (b.rainBoost || 1); launchMissile(tm, true); } else if (t >= b.rainEnd) b.rainBoost = 1;
+      if (b.salvoLeft > 0 && t >= b.nextShot) { b.salvoLeft--; b.salvoT = t; b.nextShot = t + 0.24; launchMissile(tm, false); if (supOn(tm)) { setTimeout(function () { launchMissile(tm, false); }, 45); setTimeout(function () { launchMissile(tm, false); }, 135); setTimeout(function () { launchMissile(tm, false); }, 180); setTimeout(function () { launchMissile(tm, false); }, 60); } if (missiles.length < MAX_MISSILES - 10) setTimeout(function () { launchMissile(tm, false); }, 90); }
+      if (t < b.rainEnd && t >= b.nextRain) { b.nextRain = t + rand(0.09, 0.16) / (b.rainBoost || 1); launchMissile(tm, true); if (supOn(tm)) { launchMissile(tm, true); launchMissile(tm, true); } } else if (t >= b.rainEnd) b.rainBoost = 1;
       updBot(tm, t, dt);
       jl = Math.max(jl, b.tf.intensity);
     });
@@ -822,27 +830,28 @@
       for (var i = 0; i < n; i++) setTimeout(function () { launchTorpedo(tm, size); }, i * 320);
     },
     // combo x20+: todas as armas no máximo (feixe 3x, salva cheia, chuva máxima, torpedos), menos a pistola
-    arsenal: function (tm) {
+    arsenal: function (tm, sup) {
       if (!ready) return; var b = R[tm], t = now();
+      if (sup) SUP[tm] = t + 9.5;
       b.flowHits = []; for (var i = 0; i < 16; i++) b.flowHits.push(t + 2);   // feixe na espessura máxima
-      startBeam(tm, t, 4, 9); b.beamQ = 0;
+      startBeam(tm, t, sup ? 5 : 4, 9); b.beamQ = 0;
       b.salvoLeft = 34; b.nextShot = t + 0.1;
       b.rainT = t; b.rainEnd = t + GIFT + 2; b.nextRain = t + 0.1; b.rainBoost = 1.8; sfx("siren", tm);
       DUO[tm] = t + 0.3; DUO[tm + "0"] = 0; DUO[tm + "1"] = 0;
-      for (var k = 0; k < 3; k++) (function (k) { setTimeout(function () { launchTorpedo(tm, 2.4); }, 400 + k * 450); })(k);
+      for (var k = 0; k < (sup ? 9 : 3); k++) (function (k) { setTimeout(function () { launchTorpedo(tm, 2.4); }, 400 + k * (sup ? 220 : 450)); })(k);
     },
     // qualidade automática: celular engasgando = menos partículas/mísseis (visual continua, só mais leve)
     quality: function (low) { MAX_PARTS = low ? 110 : 260; MAX_MISSILES = low ? 26 : 46; MAX_RINGS = low ? 12 : 24; if (low && parts.length > MAX_PARTS) parts.length = MAX_PARTS; },
     // câmera lenta curta (Super): k = velocidade (0.5 = metade), d = segundos
     slowmo: function (k, d) { if (!ready) return; var r = realNow(); if (r < slowUntil) return; slowK = k || 0.55; slowUntil = r + (d || 0.8); },
     // combo ao vivo: n = contagem atual; end = combo terminou (dispara o golpe final)
-    combo: function (tm, n, end) {
+    combo: function (tm, n, end, sup) {
       if (!ready) return; var c = CB[tm], t = now(), L = lvlOf(n), r = realNow();
       if (L >= 4 && c.lvl < 4) { slowK = 0.65; slowUntil = r + 0.7; }          // nível 4: câmera lenta leve e suave
       if (L > c.lvl) sfx("tier", tm, L);
       c.lvl = Math.max(L, t < c.until ? c.lvl : 0); c.until = t + (end ? 1.6 : 6);
       if (end) {
-        if (n >= 20) { ULT[tm] = t + 0.15; ULT[tm + "f"] = 0; ULT[tm + "h"] = 0; window.Chars.arsenal(tm); }
+        if (n >= 20) { ULT[tm] = t + 0.15; ULT[tm + "f"] = 0; ULT[tm + "h"] = 0; window.Chars.arsenal(tm, !!sup); }
         else if (n >= 10) { DUO[tm] = t + 0.1; DUO[tm + "0"] = 0; DUO[tm + "1"] = 0; }
         else if (n >= 5) { var p = pt(tm, R[tm].tf, DEF[tm].palm[0], DEF[tm].palm[1]); ring(p[0], p[1], DEF[tm].col.mid, 120, 0.5, 8); flare(p[0], p[1], DEF[tm].col.glow, 90, 0.3); }
       }
@@ -852,11 +861,11 @@
     point: function (tm) {
       if (!ready) return; var b = R[tm], t = now();
       b.boost = t + 1.2; b.ty = 75; b.tx = 30; b.nextMove = t + 1.6;
-      b.beamQ = 0; b.beamT = -99; b.salvoLeft = 0; b.rainEnd = -99; GUN[tm].e = 0;
+      b.beamQ = 0; b.beamT = -99; b.salvoLeft = 0; b.rainEnd = -99; GUN[tm].e = 0; SUP[tm] = -99;
       sfx("jetboost", tm);
     },
     // sem teleporte: só limpa ataques; a barreira volta ao centro pela mola
-    reset: function () { missiles.length = 0; outF.G = outF.B = false; if (R.G) ["G", "B"].forEach(function (k) { var b = R[k]; b.beamQ = 0; b.salvoLeft = 0; b.rainEnd = -99; b.beamT = -99; }); },
+    reset: function () { missiles.length = 0; SUP.G = SUP.B = -99; outF.G = outF.B = false; if (R.G) ["G", "B"].forEach(function (k) { var b = R[k]; b.beamQ = 0; b.salvoLeft = 0; b.rainEnd = -99; b.beamT = -99; }); },
     state: function () { return { pos: view.pos, target: view.target, out: OUTP, barX: barX(), G: { front: R.G.tf.front, base: R.G.tf.base, x0: R.G.tf.x0, top: R.G.tf.top, pose: R.G.pose }, B: { front: R.B.tf.front, base: R.B.tf.base, x0: R.B.tf.x0, top: R.B.tf.top, pose: R.B.pose } }; }
   };
 })();
