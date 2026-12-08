@@ -3,10 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Meninas vs Meninos Live</title>
-    <link rel="manifest" href="manifest.json" />
+    <title>Luna vs Bolt</title>
+    <link rel="manifest" href="manifest.json?v=2" />
+    <link rel="icon" href="icon-v2-192.png" />
     <meta name="theme-color" content="#000000" />
-    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2" />
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -21,28 +22,38 @@
       .x-game, .x-game * { box-sizing: border-box; }
       .x-game { --pink: #ff3fa4; --blue: #22b8ff; font-family: "Baloo 2", var(--sans); }
       .x-viewport { position: fixed; inset: 0; background: #000; overflow: hidden; }
-      .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; }
-      .x-shaker { position: absolute; inset: 0; }
-      .x-arena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; }
+      .x-stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; transform-origin: center center; overflow: hidden; color: #fff; user-select: none; background: #000; }
+      /* cenário: siderúrgica (bg.jpg) só na faixa da arena; acima e abaixo, tarjas pretas puras (#000) como no original */
+      .x-scene { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; contain: strict; }
+      .x-scene::before { content: ""; position: absolute; left: -40px; right: -40px; top: -40px; bottom: -40px; background: url(bg.jpg) center -110px/1350px 900px no-repeat; will-change: transform; }
+      .x-scene::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 55%, transparent 40%, rgba(10,4,2,.6) 100%), linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.28)); }
+      .x-shaker { position: absolute; inset: 0; will-change: transform; }
+      .x-hud { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+      .x-hudarena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; }
+      .x-arena { position: absolute; left: 0; right: 0; top: 620px; height: 600px; overflow: hidden; z-index: 6; pointer-events: none; }
+      .x-arena > * { pointer-events: auto; }
+      .x-scene.is-shake::before { animation: x-shake 0.28s ease-out; }
+      .x-scene.is-bigshake::before { animation: x-bgbigshake 0.55s ease-out; }
+            @keyframes x-bgbigshake { 0%,100% { transform: translate(0,0); } 10% { transform: translate(-28px,12px); } 25% { transform: translate(26px,-14px); } 40% { transform: translate(-20px,10px); } 55% { transform: translate(16px,-8px); } 75% { transform: translate(-8px,4px); } }
       .x-shaker.is-shake { animation: x-shake 0.28s ease-out; }
       .x-shaker.is-bigshake { animation: x-bigshake 0.55s ease-out; }
       @keyframes x-shake { 0%,100% { transform: translate(0,0); } 20% { transform: translate(-10px,4px); } 40% { transform: translate(9px,-5px); } 60% { transform: translate(-6px,3px); } 80% { transform: translate(4px,-2px); } }
       @keyframes x-bigshake { 0%,100% { transform: translate(0,0) rotate(0); } 10% { transform: translate(-28px,12px) rotate(-1deg); } 25% { transform: translate(26px,-14px) rotate(1deg); } 40% { transform: translate(-20px,10px) rotate(-.6deg); } 55% { transform: translate(16px,-8px); } 75% { transform: translate(-8px,4px); } }
 
-      .x-half { position: absolute; top: 0; bottom: 0; transition: width .25s cubic-bezier(.2,.9,.3,1.3), left .25s cubic-bezier(.2,.9,.3,1.3); overflow: hidden; }
+      .x-half { display: none; position: absolute; top: 0; bottom: 0; transition: width .25s cubic-bezier(.2,.9,.3,1.3), left .25s cubic-bezier(.2,.9,.3,1.3); overflow: hidden; }
       .x-half--g { left: 0; width: 50%; background: radial-gradient(120% 60% at 30% 35%, #ff8fd0 0%, transparent 60%), linear-gradient(170deg, #ff6ec7 0%, #e0128a 55%, #9c0a63 100%); }
       .x-half--b { left: 50%; right: 0; background: radial-gradient(120% 60% at 70% 35%, #a8ecff 0%, transparent 60%), linear-gradient(190deg, #6fe0ff 0%, #1497e6 55%, #0a4f9c 100%); }
       .x-half::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.14) 3px, transparent 4px); background-size: 46px 46px; }
       .x-stripes { position: absolute; left: 0; right: 0; bottom: 0; height: 46px; border-top: 5px solid rgba(255,255,255,.85); }
       .x-half--g .x-stripes { background: repeating-linear-gradient(-45deg, #ff2d95 0 22px, #ffd1ea 22px 44px); }
       .x-half--b .x-stripes { background: repeating-linear-gradient(45deg, #0f8fe0 0 22px, #d4f3ff 22px 44px); }
-      .x-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 10px; margin-left: -5px; background: linear-gradient(#fff, rgba(255,255,255,.4)); box-shadow: 0 0 30px 8px rgba(255,255,255,.7); transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 2; }
+      .x-line { display: none; position: absolute; top: 0; bottom: 0; left: 50%; width: 10px; margin-left: -5px; background: linear-gradient(#fff, rgba(255,255,255,.4)); box-shadow: 0 0 30px 8px rgba(255,255,255,.7); transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 2; }
 
       .x-fighters { position: absolute; left: 50%; bottom: 56px; width: 0; height: 360px; overflow: visible; transition: left .25s cubic-bezier(.2,.9,.3,1.3); z-index: 3; }
       .x-char { position: absolute; bottom: 0; height: 360px; flex-shrink: 0; animation: x-bob 0.9s ease-in-out infinite; }
       .x-char--g { right: 0; width: 342px; min-width: 342px; transform-origin: bottom right; }
       .x-char--b { left: 0; width: 342px; min-width: 342px; transform-origin: bottom left; animation-delay: -.45s; }
-      .x-char img { width: 100%; height: 360px; min-width: 100%; max-width: none; object-fit: contain; display: block; filter: drop-shadow(0 18px 0 rgba(0,0,0,.18)) drop-shadow(0 0 3px rgba(0,0,0,.35)); }
+      .x-char img { width: 100%; height: 360px; min-width: 100%; max-width: none; object-fit: contain; display: block; }
       .x-char--g img { object-position: right bottom; }
       .x-char--b img { object-position: left bottom; }
       .x-char--g img { transform-origin: bottom right; }
@@ -54,29 +65,69 @@
       @keyframes x-hit { 0% { transform: rotate(0); } 40% { transform: rotate(var(--tilt)) scale(.95,1.04); } 100% { transform: rotate(0); } }
       .x-char--g img.is-hit { --tilt: -5deg; }
       .x-char--b img.is-hit { --tilt: 5deg; }
-      .x-cv { position: absolute; left: 0; top: 0; width: 1080px; height: 600px; pointer-events: none; z-index: 3; }
-      .x-cv--fx { z-index: 4; }
+
+      /* combo de presentes */
+      .x-combo { will-change: transform, opacity; position: absolute; top: 318px; width: 520px; text-align: center; z-index: 16; pointer-events: none; opacity: 0; transform: scale(.6); transition: opacity .25s, transform .3s cubic-bezier(.2,1.4,.4,1); font-weight: 900; color: #fff; line-height: 1; }
+      .x-combo.g { left: 10px; } .x-combo.b { right: 10px; }
+      .x-combo.on { opacity: 1; transform: scale(1); }
+      .x-combo .who { display: block; font-size: 30px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .x-combo .num { display: inline-block; will-change: transform; font-size: 110px; -webkit-text-stroke: 12px #2a0f3d; paint-order: stroke fill; }
+      .x-combo .lab { display: block; font-size: 34px; letter-spacing: 8px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; }
+      .x-combo.g .num { color: #ffd1ea; text-shadow: 0 0 14px #ff2d95; } .x-combo.b .num { color: #d4f3ff; text-shadow: 0 0 14px #0f8fe0; }
+      .x-combo.t2 .num { font-size: 128px; } .x-combo.t3 .num { font-size: 144px; } .x-combo.t4 .num { font-size: 160px; color: #fff3b0; text-shadow: 0 0 18px #ffcc00; }
+      .x-combo.t4 .lab { color: #ffe27a; }
+      .x-combo .num.pop { animation: x-cpop .2s ease-out; }
+      @keyframes x-cpop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+      .x-combo.fin { animation: x-cfin .9s ease-in forwards; }
+      @keyframes x-cfin { 0% { transform: scale(1); opacity: 1; } 25% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1.6) translateY(-30px); opacity: 0; } }
+      .x-cflash { will-change: opacity; position: absolute; left: 0; right: 0; top: 620px; height: 600px; z-index: 13; pointer-events: none; opacity: 0; }
+      .x-cflash.g { background: radial-gradient(ellipse at center, rgba(255,45,149,0) 45%, rgba(255,45,149,.8) 100%); } .x-cflash.b { background: radial-gradient(ellipse at center, rgba(15,143,224,0) 45%, rgba(15,143,224,.8) 100%); }
+      .x-cflash.go { animation: x-cfl .5s ease-out; }
+      @keyframes x-cfl { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+      .x-lbox { will-change: transform; position: absolute; left: 0; right: 0; height: 74px; background: #000; z-index: 13; pointer-events: none; transition: transform .35s cubic-bezier(.2,.9,.3,1); }
+      .x-lbox.top { top: 620px; transform: translateY(-100%); } .x-lbox.bot { top: 1146px; transform: translateY(100%); }
+      .x-stage { --lb: 0; }
+      #scene, #charFX { transition: transform .45s cubic-bezier(.2,.9,.3,1); will-change: transform; }
+      .is-cine #scene, .is-cine #charFX { transform: scale(1.1); }
+      .x-cbanner { will-change: transform, opacity; position: absolute; left: 0; right: 0; top: 860px; text-align: center; z-index: 17; pointer-events: none; font-weight: 900; color: #fff; animation: x-cban 1.8s ease-out forwards; }
+      .x-cbanner b { display: block; font-size: 120px; line-height: 1; -webkit-text-stroke: 12px #2a0f3d; paint-order: stroke fill; }
+      .x-cbanner span { display: block; font-size: 40px; -webkit-text-stroke: 6px #2a0f3d; paint-order: stroke fill; }
+      .x-cbanner.g b { color: #ffd1ea; text-shadow: 0 0 16px #ff2d95; } .x-cbanner.b b { color: #d4f3ff; text-shadow: 0 0 16px #0f8fe0; }
+      @keyframes x-cban { 0% { transform: scale(.3); opacity: 0; } 15% { transform: scale(1.15); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { transform: scale(1.05) translateY(-40px); opacity: 0; } }
+      .x-cv { position: absolute; left: 0; top: 620px; width: 1080px; height: 600px; pointer-events: none; z-index: 5; }
       .has-chars .x-char { display: none; }
-      .x-shadow { position: absolute; bottom: -18px; left: -330px; width: 660px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
+      .x-shadow { display: none; position: absolute; bottom: -18px; left: -330px; width: 660px; height: 38px; border-radius: 50%; background: rgba(0,0,0,.22); filter: blur(6px); }
 
       .x-out { -webkit-text-stroke: 3px #1c0a2e; paint-order: stroke fill; text-shadow: 0 6px 0 #1c0a2e; }
       .x-gear { position: fixed; top: 10px; left: 10px; width: 48px; height: 48px; border-radius: 14px; border: 3px solid #fff; background: #2a1440; color: #fff; font-size: 26px; cursor: pointer; z-index: 40; display: grid; place-items: center; opacity: .85; }
       .x-gear:hover { opacity: 1; }
       .x-live { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); background: #ff1f3d; color: #fff; font-weight: 800; font-size: 22px; padding: 2px 16px 0; border-radius: 999px; border: 3px solid #fff; display: flex; align-items: center; gap: 12px; z-index: 10; box-shadow: 0 6px 0 rgba(0,0,0,.25); letter-spacing: 1px; }
+      .x-live--top { top: 470px; z-index: 12; }
+      .x-liketip { position: absolute; top: 408px; left: 50%; transform: translate(-50%, 8px); z-index: 12; pointer-events: none; white-space: nowrap; background: rgba(0,0,0,.62); color: #fff; font-weight: 800; font-size: 26px; padding: 8px 22px; border-radius: 999px; border: 2px solid rgba(255,255,255,.85); opacity: 0; transition: opacity .6s ease, transform .6s ease; }
+      .x-liketip.is-on { opacity: 1; transform: translate(-50%, 0); }
+      /* controles de fliperama: camada fixa (fora do .x-shaker), não treme e não bloqueia toques */
+      .x-ctrls { position: absolute; inset: 0; z-index: 15; pointer-events: none; }
+      .x-ctrls svg { position: absolute; overflow: visible; }
+      .x-wires { left: 0; top: 1200px; }
+      .x-pad { top: 1200px; }
+      .x-pad--g { left: 20px; }
+      .x-pad--b { left: 550px; }
       .x-live i { width: 12px; height: 12px; border-radius: 50%; background: #fff; animation: x-blink 1s steps(2) infinite; }
       @keyframes x-blink { 50% { opacity: 0; } }
 
-      .x-tag { position: absolute; top: 16px; display: flex; align-items: center; gap: 14px; padding: 2px 26px 0; font-weight: 800; font-size: 36px; line-height: 1.1; border: 4px solid #fff; box-shadow: 0 10px 0 rgba(28,10,46,.45); z-index: 10; }
+      .x-tag { position: absolute; top: 50px; display: flex; align-items: center; gap: 14px; padding: 2px 26px 0; font-weight: 800; font-size: 36px; line-height: 1.1; border: 4px solid #fff; box-shadow: 0 10px 0 rgba(28,10,46,.45); z-index: 10; }
       .x-tag--g { left: 18px; background: linear-gradient(#ff5db6, #e0128a); transform: skewX(-12deg); }
       .x-tag--b { right: 18px; background: linear-gradient(#4fd0ff, #0f8fe0); transform: skewX(12deg); }
       .x-tag > * { display: inline-block; }
       .x-tag--g > * { transform: skewX(12deg); }
       .x-tag--b > * { transform: skewX(-12deg); }
+      .x-enter { position: absolute; top: 12px; z-index: 10; font-weight: 900; font-size: 26px; letter-spacing: 1px; color: #fff; -webkit-text-stroke: 5px #000; paint-order: stroke fill; }
+      .x-enter--g { left: 40px; color: #ffd1ea; } .x-enter--b { right: 40px; color: #d4f3ff; }
       .x-tag b { font-size: 52px; min-width: 44px; text-align: center; }
       .x-tag b.is-pop { animation: x-pop .5s ease-out; }
       @keyframes x-pop { 40% { transform: scale(1.6); } }
 
-      .x-sup { position: absolute; top: 100px; display: flex; align-items: center; gap: 10px; padding: 4px 18px 4px 4px; border-radius: 999px; background: rgba(28,10,46,.6); border: 3px solid rgba(255,255,255,.8); font-weight: 800; font-size: 24px; max-width: 360px; z-index: 10; opacity: 0; transform: scale(.8); transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.5); }
+      .x-sup { position: absolute; top: 134px; display: flex; align-items: center; gap: 10px; padding: 4px 18px 4px 4px; border-radius: 999px; background: rgba(28,10,46,.6); border: 3px solid rgba(255,255,255,.8); font-weight: 800; font-size: 24px; max-width: 360px; z-index: 10; opacity: 0; transform: scale(.8); transition: opacity .2s, transform .3s cubic-bezier(.2,.9,.3,1.5); }
       .x-sup.is-on { opacity: 1; transform: scale(1); }
       .x-sup--g { left: 28px; }
       .x-sup--b { right: 28px; flex-direction: row-reverse; padding: 4px 4px 4px 18px; }
@@ -85,14 +136,29 @@
       .x-sup__name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .x-sup__n { color: #ffe14d; }
 
-      .x-legend { position: absolute; top: 548px; right: 6px; width: 470px; padding: 4px 6px; z-index: 10; font-family: var(--sans); font-weight: 700; font-size: 25px; line-height: 1.2; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.9), 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000; transform-origin: right top; transform: translateX(120%) scale(.75); animation: x-legcycle 30s ease-in-out infinite; will-change: transform; }
-      .x-legend--g { right: auto; left: 6px; transform-origin: left top; animation-name: x-legcycleg; transform: translateX(-120%) scale(.75); }
-      @keyframes x-legcycleg { 0% { transform: translateX(-120%) scale(.75); } 4%, 50% { transform: translateX(0) scale(.75); } 54%, 100% { transform: translateX(-120%) scale(.75); } }
-      @keyframes x-legcycle { 0% { transform: translateX(120%) scale(.75); } 4%, 50% { transform: translateX(0) scale(.75); } 54%, 100% { transform: translateX(120%) scale(.75); } }
+      .x-legend { position: absolute; top: 548px; right: 25%; width: auto; white-space: nowrap; padding: 4px 6px; z-index: 10; font-family: var(--sans); font-weight: 700; font-size: 25px; line-height: 1.2; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px rgba(0,0,0,.9), 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000; transform-origin: right top; transform: scale(.75); }
+      .x-legend--g { right: auto; left: 25%; transform-origin: left top; transform: scale(.75); }
+      @keyframes x-legcycleg { 0% { transform: translateX(-260%) scale(.75); } 4%, 50% { transform: translateX(0) scale(.75); } 54%, 100% { transform: translateX(-260%) scale(.75); } }
+      @keyframes x-legcycle { 0% { transform: translateX(260%) scale(.75); } 4%, 50% { transform: translateX(0) scale(.75); } 54%, 100% { transform: translateX(260%) scale(.75); } }
       .x-legend p { margin: 0; padding: 4px 4px; display: flex; gap: 14px; align-items: center; }
       .x-legend span.e { font-size: 32px; width: 42px; text-align: center; flex: none; }
       .x-legend .g { color: #ffd1ec; }
       .x-legend .b { color: #d3f3ff; }
+
+      /* ícones dos presentes: tarja preta logo acima da arena (y 540–615), sem caixa de fundo */
+      .x-gifts { position: absolute; top: 540px; height: 78px; display: flex; flex-direction: column; justify-content: center; gap: 2px; z-index: 10; pointer-events: none; font-family: var(--sans); }
+      .x-gifts--g { left: 162px; }
+      .x-gifts--b { right: 162px; }
+      .x-gifts p { margin: 0; height: 38px; display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+      .x-gifts img { width: auto; height: 38px; max-width: 54px; object-fit: contain; flex: none; display: block; }
+      .x-gifts span { color: #fff; font-weight: 800; font-size: 24px; line-height: 1; text-shadow: 0 2px 0 #000; }
+
+      /* barra de teste (só no modo "Só testar"), fora do painel, abaixo do selo AO VIVO */
+      .x-testbar { display: none; position: fixed; left: 50%; bottom: max(6px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 30; width: min(560px, calc(100vw - 12px)); flex-wrap: wrap; justify-content: center; gap: 5px; font-family: var(--sans); }
+      body.is-testmode:not(.is-entry) .x-testbar { display: flex; }
+      .x-testbar button { flex: 1 1 22%; min-width: 0; min-height: 36px; padding: 4px 3px; border-radius: 10px; border: 2px solid rgba(255,255,255,.85); color: #fff; font: 700 11px/1.1 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; opacity: .9; }
+      .x-testbar button.g { background: #c50c78; } .x-testbar button.b { background: #0b6fb8; }
+      .x-testbar button:active { transform: scale(.94); opacity: 1; }
 
       .x-cta { position: absolute; left: 20px; right: 20px; top: 1232px; text-align: center; font-weight: 800; font-size: 38px; z-index: 6; animation: x-cta 1.6s ease-in-out infinite; }
       .x-cta em { font-style: normal; display: inline-block; padding: 0 16px; border-radius: 16px; }
@@ -105,7 +171,7 @@
       @keyframes x-fly { 0% { transform: translate(0,0) scale(.3) rotate(0); opacity: 1; } 100% { transform: translate(var(--x), var(--y)) scale(var(--s,1.2)) rotate(var(--r)); opacity: 0; } }
       .x-conf { position: absolute; top: -40px; width: 22px; height: 34px; border-radius: 4px; animation: x-fall var(--d) linear forwards; }
       @keyframes x-fall { to { transform: translate(var(--x), 2050px) rotate(var(--r)); } }
-      .x-donor { position: absolute; left: 0; z-index: 12; display: flex; align-items: center; gap: 12px; padding: 6px 24px 6px 6px; border-radius: 60px; border: 4px solid #fff; color: #fff; font-weight: 900; font-size: 30px; white-space: nowrap; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 30px rgba(255,255,255,.35); animation: x-donor 4.6s linear forwards; will-change: transform; }
+      .x-donor { position: absolute; left: 0; z-index: 12; display: flex; align-items: center; gap: 12px; padding: 6px 24px 6px 6px; border-radius: 60px; border: 4px solid #fff; color: #fff; font-weight: 900; font-size: 30px; white-space: nowrap; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 30px rgba(255,255,255,.35); animation: x-donor 5s linear forwards; will-change: transform; }
       .x-donor.g { background: linear-gradient(90deg, #ff2d95, #ff7cc4); }
       .x-donor.b { background: linear-gradient(90deg, #0f8fe0, #49c2ff); }
       .x-donor.sup { font-size: 34px; border-color: #ffe27a; box-shadow: 0 10px 0 rgba(42,15,61,.35), 0 0 40px 10px rgba(255,226,122,.7); }
@@ -116,14 +182,12 @@
       .x-float { position: absolute; font-weight: 800; font-size: 48px; animation: x-up 1s ease-out forwards; }
       @keyframes x-up { 0% { transform: translate(-50%, 0) scale(.6); opacity: 1; } 100% { transform: translate(-50%, -140px) scale(1.15); opacity: 0; } }
 
-      .x-banner { position: absolute; left: 0; right: 0; top: 64px; text-align: center; z-index: 15; pointer-events: none; display: none; }
-      .x-banner.is-on { display: block; }
-      .x-banner div { display: inline-block; padding: 20px 44px 14px; border: 7px solid #fff; border-radius: 30px; font-weight: 800; font-size: 58px; line-height: 1; transform: rotate(-4deg); animation: x-bannerin .6s cubic-bezier(.2,.9,.3,1.5), x-bannerpulse 1s ease-in-out .6s infinite; box-shadow: 0 16px 0 rgba(28,10,46,.5); }
-      .x-banner.g div { background: linear-gradient(#ff5db6, #c50c78); }
-      .x-banner.b div { background: linear-gradient(#4fd0ff, #0b78c4); }
-      .x-banner small { display: block; font-size: 32px; margin-top: 10px; }
-      @keyframes x-bannerin { from { transform: rotate(-4deg) scale(0); } }
-      @keyframes x-bannerpulse { 50% { transform: rotate(-4deg) scale(1.06); } }
+      /* ponto: aviso curto que não trava nada (some em ~1,4 s) */
+      .x-point { position: absolute; left: 0; right: 0; top: 184px; text-align: center; z-index: 15; pointer-events: none; }
+      .x-point div { display: inline-block; padding: 14px 40px 8px; border: 6px solid #fff; border-radius: 26px; font-weight: 800; font-size: 64px; line-height: 1; box-shadow: 0 12px 0 rgba(28,10,46,.5); animation: x-pointin 1.4s cubic-bezier(.2,.9,.3,1) forwards; will-change: transform, opacity; }
+      .x-point.g div { background: linear-gradient(#ff5db6, #c50c78); }
+      .x-point.b div { background: linear-gradient(#4fd0ff, #0b78c4); }
+      @keyframes x-pointin { 0% { transform: scale(.3) rotate(-6deg); opacity: 0; } 14% { transform: scale(1.12) rotate(-3deg); opacity: 1; } 24% { transform: scale(1) rotate(-3deg); } 75% { transform: scale(1) rotate(-3deg); opacity: 1; } 100% { transform: translateY(-50px) scale(.9) rotate(-3deg); opacity: 0; } }
 
       /* settings */
       .x-panel { position: fixed; top: 0; left: 0; bottom: 0; width: min(440px, 100vw); background: rgba(18,8,32,.96); color: #fff; z-index: 50; overflow-y: auto; padding: 20px 22px 40px; font-family: var(--sans); font-size: 14px; transform: translateX(-105%); transition: transform .3s var(--ease-out, ease-out); box-shadow: 0 0 40px rgba(0,0,0,.6); }
@@ -164,7 +228,7 @@
       body.is-entry .x-gear, body.is-entry .x-dot { visibility: hidden; }
       .x-gear, .x-dot { transition: opacity .4s; }
       body.ui-idle .x-gear, body.ui-idle .x-dot { opacity: 0; pointer-events: none; }
-      .x-entry { position: fixed; inset: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: max(24px, 5vh) 18px 32px; background: radial-gradient(80% 50% at 0% 0%, rgba(255,63,164,.45), transparent 70%), radial-gradient(80% 50% at 100% 100%, rgba(34,184,255,.45), transparent 70%), rgba(28,10,46,.45); color: #fff; text-align: center; }
+      .x-entry { position: fixed; inset: 0; z-index: 60; overflow-y: auto; display: flex; flex-direction: column; align-items: center; padding: max(24px, 5vh) 18px 32px; background: radial-gradient(80% 50% at 0% 0%, rgba(255,63,164,.45), transparent 70%), radial-gradient(80% 50% at 100% 100%, rgba(34,184,255,.45), transparent 70%), rgba(20,8,4,.45); color: #fff; text-align: center; }
       .x-entry[hidden] { display: none; }
       .x-entry__inner { width: 100%; max-width: 460px; margin: auto 0; }
       .x-entry h1 { margin: 0; font: 800 clamp(34px, 10vw, 58px)/1.02 "Baloo 2", var(--sans); letter-spacing: .5px; filter: drop-shadow(0 5px 0 #1c0a2e); }
@@ -200,36 +264,56 @@
       @keyframes x-kapow { 0% { transform: translate(-50%,-50%) scale(.2) rotate(-12deg); opacity: 0; } 30% { transform: translate(-50%,-50%) scale(1.25) rotate(4deg); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%,-80%) scale(1) rotate(0); opacity: 0; } }
       .x-flash { position: absolute; left: 0; right: 0; top: 620px; height: 600px; z-index: 34; pointer-events: none; background: radial-gradient(circle at var(--fx,50%) 72%, rgba(255,255,255,.95), rgba(255,240,200,.35) 40%, transparent 70%); animation: x-flash .35s ease-out forwards; }
       @keyframes x-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
-      .x-toss { position: absolute; z-index: 30; font-size: 56px; line-height: 1; pointer-events: none; will-change: transform, opacity; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
+      body.is-lowfx *, body.is-lowfx *::before, body.is-lowfx *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; filter: none !important; box-shadow: none !important; text-shadow: none !important; }
+      .is-superzoom { animation: x-szoom .7s cubic-bezier(.2,.8,.3,1); }
+      @keyframes x-szoom { 0% { transform: scale(1); } 35% { transform: scale(1.04); } 100% { transform: scale(1); } }
+      .x-superflash { position: absolute; inset: 0; z-index: 60; pointer-events: none; background: #fff; animation: x-sflash .45s ease-out forwards; }
+      @keyframes x-sflash { 0% { opacity: .85; } 100% { opacity: 0; } }
+      .x-toss { position: absolute; z-index: 30; font-size: 56px; line-height: 1; pointer-events: none; will-change: transform, opacity; text-shadow: 0 6px 4px rgba(0,0,0,.35); }
       .x-toss.big { font-size: 76px; }
       .x-bonk { position: absolute; z-index: 31; font-size: 54px; pointer-events: none; animation: x-bonk .45s ease-out forwards; }
       @keyframes x-bonk { 0% { transform: translate(-50%,-50%) scale(.3); opacity: 1; } 100% { transform: translate(-50%,-50%) scale(1.6); opacity: 0; } }
+      /* botão discreto do simulador de usuários (canto inferior direito) */
+      .x-simbtn { position: fixed; right: max(4px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); z-index: 40; width: 26px; height: 26px; border: 0; border-radius: 50%; padding: 0; background: rgba(0,0,0,.18); color: #fff; font-size: 13px; line-height: 26px; opacity: .22; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+      .x-simbtn.on { opacity: .55; background: rgba(46,204,113,.45); }
 </style>
   </head>
   <body class="is-entry">
     <div class="page x-game" id="top">
       <div class="x-viewport">
         <div class="x-stage" id="stage">
+          <div class="x-scene" id="scene"></div>
           <div class="x-shaker" id="shaker">
+            <canvas class="x-cv" id="charFX" width="1080" height="600"></canvas>
             <div class="x-arena" id="arena">
             <div class="x-half x-half--g" id="halfG"><div class="x-stripes"></div></div>
             <div class="x-half x-half--b" id="halfB"><div class="x-stripes"></div></div>
             <div class="x-line" id="line"></div>
             <div class="x-fighters" id="fighters">
               <div class="x-shadow"></div>
-              <div class="x-char x-char--g"><img id="girl" src="girl_push.png" width="611" height="642" alt="Menina empurrando" /></div>
-              <div class="x-char x-char--b"><img id="boy" src="boy_push.png" width="642" height="677" alt="Menino empurrando" /></div>
+              <div class="x-char x-char--g"><img id="girl" src="luna_idle.webp" width="512" height="590" alt="Robô Luna" /></div>
+              <div class="x-char x-char--b"><img id="boy" src="bolt_idle.webp" width="512" height="590" alt="Robô Bolt" /></div>
             </div>
-            <canvas class="x-cv" id="charGL" width="1080" height="600"></canvas>
-            <canvas class="x-cv x-cv--fx" id="charFX" width="1080" height="600"></canvas>
 
-            <div class="x-live x-out"><i></i>AO VIVO</div>
-            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>MENINAS</span></div>
-            <div class="x-tag x-tag--b x-out"><span>MENINOS</span><b id="scoreB">0</b></div>
+            </div>
+            
+            <div class="x-fx" id="fx"></div>
+            <div class="x-cflash g" id="cflG"></div><div class="x-cflash b" id="cflB"></div>
+            
+            <div class="x-combo g" id="comboG"><span class="who"></span><span class="num">x0</span><span class="lab">COMBO</span></div>
+            <div class="x-combo b" id="comboB"><span class="who"></span><span class="num">x0</span><span class="lab">COMBO</span></div>
+          </div>
+          <!-- HUD fixo: não treme com os efeitos -->
+          <div class="x-hud">
+            <div class="x-hudarena">
+            <div class="x-enter x-enter--g x-out">ENTER &gt;L</div><div class="x-enter x-enter--b x-out">ENTER &gt;B</div>
+            <div class="x-tag x-tag--g x-out"><b id="scoreG">0</b><span>LUNA</span></div>
+            <div class="x-tag x-tag--b x-out"><span>BOLT</span><b id="scoreB">0</b></div>
             <div class="x-sup x-sup--g x-out" id="supG"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
             <div class="x-sup x-sup--b x-out" id="supB"><span class="x-sup__av"></span><span class="x-sup__name"></span><span class="x-sup__n"></span></div>
-            <div class="x-banner" id="banner"><div class="x-out"><span id="bannerText">MENINAS VENCERAM!</span><small>Nova rodada em instantes…</small></div></div>
             </div>
+            <div class="x-liketip" id="likeTip">❤️ Curtidas também dão força ao seu robô!</div>
+            <div class="x-live x-live--top x-out"><i></i>AO VIVO</div>
 
             <div class="x-legend x-legend--g" id="legend">
               <p><span class="e">🌹</span><span id="lg1"></span></p>
@@ -241,13 +325,29 @@
             </div>
             <span id="lg5" hidden></span>
 
-            
-            <div class="x-fx" id="fx"></div>
+
+
           </div>
         </div>
       </div>
       <button class="x-gear" id="gear" type="button" aria-label="Abrir configurações">⚙</button>
       <span class="x-dot" id="connDot" title="Desconectado"></span>
+      <div class="x-testbar" id="testbar" role="toolbar" aria-label="Controles de teste">
+        <button type="button" class="g" data-tb="l">L · Comentário</button>
+        <button type="button" class="b" data-tb="b">B · Comentário</button>
+        <button type="button" class="g" data-tb="1">Rosa</button>
+        <button type="button" class="g" data-tb="3">Perfume</button>
+        <button type="button" class="b" data-tb="2">GG</button>
+        <button type="button" class="b" data-tb="4">Pimenta</button>
+        <button type="button" class="g" data-tb="5">Presente 100 (L)</button>
+        <button type="button" class="b" data-tb="6">Presente 100 (B)</button>
+        <button type="button" class="g" data-tb="c10">Combo x10 (L)</button>
+        <button type="button" class="b" data-tb="c10b">Combo x10 (B)</button>
+        <button type="button" class="g" data-tb="c20">Combo x20 (L)</button>
+        <button type="button" class="b" data-tb="c20b">Combo x20 (B)</button>
+        <button type="button" class="g" data-tb="c50">Combo x50 (L)</button>
+        <button type="button" class="b" data-tb="cduo">Combo duplo x25</button>
+      </div>
 
       <aside class="x-panel" id="panel" aria-label="Configurações">
         <div class="x-panelhead">
@@ -255,9 +355,20 @@
           <button class="x-close" id="closePanel" type="button" aria-label="Fechar">✕</button>
         </div>
 
+        <h3>Outros jogos</h3>
+        <div class="x-row">
+          <a class="x-btn" href="https://edpbro1984.github.io/guerra-pelo-trono/" style="text-align:center;text-decoration:none">⚔️ Guerra pelo Trono</a>
+          <a class="x-btn" href="https://edpbro1984.github.io/guerra-moderna/" style="text-align:center;text-decoration:none">🪖 Guerra Moderna</a>
+        </div>
+
+        <h3>Presentes recebidos</h3>
+        <div id="ghSum" style="color:#e8def5;line-height:1.5">Nenhum ainda.</div>
+        <div id="ghList" style="max-height:260px;overflow-y:auto;margin-top:8px;font-size:13px;line-height:1.5;color:#e8def5"></div>
+        <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" id="ghCsv" style="min-height:40px;padding:0 14px;border-radius:10px;border:0;background:#8fe1ff;color:#1a0b2e;font-weight:700">Baixar planilha</button><button type="button" id="ghClear" style="min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff">Apagar histórico</button></p>
         <h3>Live (Euler Stream)</h3>
         <div class="x-status" id="euStatus"><i></i><span id="euStatusText">Não conectado</span></div>
         <button class="x-btn" id="reopenEntry" type="button" style="width:100%">Trocar conta / reconectar</button>
+        <button class="x-btn" id="quitGame" type="button" style="width:100%;margin-top:10px;background:#ff1f3d;color:#fff">Sair do jogo</button>
 
         <h3 id="tfSec">TikFinity</h3>
         <div class="x-status" id="status"><i></i><span id="statusText">Desconectado</span></div>
@@ -265,20 +376,10 @@
         <label class="x-check"><input type="checkbox" id="autoRe" checked /> Reconectar automaticamente (a cada 3 s)</label>
         <label>Endereço WebSocket <input type="text" id="wsUrl" value="ws://localhost:21213/" /></label>
 
-        <h3>Modo teste</h3>
-        <div class="x-row">
-          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="1">1 · Empurrão MENINAS</button>
-          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="2">2 · Empurrão MENINOS</button>
-          <button class="x-btn x-btn--g x-btn--big" type="button" data-test="3">3 · SUPER MENINAS</button>
-          <button class="x-btn x-btn--b x-btn--big" type="button" data-test="4">4 · SUPER MENINOS</button>
-        </div>
-        <div class="x-row" style="margin-top:10px">
-          <button class="x-btn x-btn--ghost" type="button" data-test="g">G · Comentário</button>
-          <button class="x-btn x-btn--ghost" type="button" data-test="b">B · Comentário</button>
-        </div>
-        <label class="x-check"><input type="checkbox" id="botsOn" checked /> Bots jogam quando não tem ninguém</label>
+        <h3>Bots e simulador</h3>
+        <label class="x-check"><input type="checkbox" id="botsOn" /> Bots jogam quando não tem ninguém (risco de restrição no TikTok)</label>
         <label class="x-check"><input type="checkbox" id="demo" /> Demo automático (espectadores simulados)</label>
-        <p class="x-hint">Atalhos: 1, 2, 3, 4, G, B · S abre/fecha este painel.</p>
+        <p class="x-hint">Atalhos de teclado: 1 Rosa, 2 GG, 3 Perfume, 4 Pimenta, 5/6 presente de 100 moedas (L/B), L, B · S abre/fecha este painel. O 🤖 no canto inferior direito liga o simulador.</p>
 
         <h3>Som</h3>
         <label>Volume geral <input type="range" id="vol" min="0" max="100" value="100" /></label>
@@ -289,35 +390,31 @@
         <div class="x-log" id="log" hidden aria-live="off"><p>Nenhum evento ainda.</p></div>
 
         <h3>Presentes</h3>
-        <label>MENINAS normal (nomes ou IDs) <input type="text" id="gNormal" value="Rose, Rosa, 5655" /></label>
-        <label>MENINOS normal (nomes ou IDs) <input type="text" id="bNormal" value="TikTok, 5269" /></label>
-        <label>MENINAS super <input type="text" id="gSuper" value="Perfume, Friendship Necklace, Doughnut" /></label>
-        <label>MENINOS super <input type="text" id="bSuper" value="Hand Hearts, Finger Heart, Cap" /></label>
-        <label>Moedas mínimas para super <input type="number" id="superMin" value="10" min="0" /></label>
+        <label>LUNA normal (nomes ou IDs) <input type="text" id="gNormal" value="Rosa, Rose, 5655" /></label>
+        <label>BOLT normal (nomes ou IDs) <input type="text" id="bNormal" value="GG, Bom jogo, Good Game" /></label>
+        <label>LUNA super <input type="text" id="gSuper" value="Perfume" /></label>
+        <label>BOLT super <input type="text" id="bSuper" value="Modo fúria, Modo furia, Pimenta, Hot Pepper, Rage Mode" /></label>
+        <label>Moedas mínimas para super <input type="number" id="superMin" value="20" min="0" /></label>
 
-        <h3>Força dos empurrões</h3>
+        <h3>Força dos ataques (empurram a barreira)</h3>
         <div class="x-row">
           <label>Normal <input type="number" id="stNormal" value="1.5" step="0.1" min="0" /></label>
-          <label>Super <input type="number" id="stSuper" value="12" step="0.5" min="0" /></label>
-          <label>Curtida <input type="number" id="stLike" value="0.3" step="0.1" min="0" /></label>
-          <label>Comentário <input type="number" id="stChat" value="0.5" step="0.1" min="0" /></label>
+          <label>Super <input type="number" id="stSuper" value="20" step="0.5" min="0" /></label>
+          <label>Curtida <input type="number" id="stLike" value="0.7" step="0.1" min="0" /></label>
+          <label>Comentário <input type="number" id="stChat" value="1.5" step="0.1" min="0" /></label>
         </div>
         <label class="x-check"><input type="checkbox" id="likesOn" checked /> Curtidas empurram pelo time do espectador</label>
 
         <h3>Legenda na tela</h3>
-        <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa → MENINAS" /></label>
-        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="TikTok → MENINOS" /></label>
-        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="SUPER G → MENINAS" /></label>
-        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="SUPER B → MENINOS" /></label>
-        <label>Linha 5 <input type="text" class="x-lg" data-lg="lg5" value="Outros presentes → seu time" /></label>
+        <label class="x-check"><input type="checkbox" id="legendOn" /> Mostrar legenda de presentes (pode gerar restrição)</label>
+        <label>Linha 1 <input type="text" class="x-lg" data-lg="lg1" value="Rosa" /></label>
+        <label>Linha 2 <input type="text" class="x-lg" data-lg="lg2" value="GG" /></label>
+        <label>Linha 3 <input type="text" class="x-lg" data-lg="lg3" value="Perfume" /></label>
+        <label>Linha 4 <input type="text" class="x-lg" data-lg="lg4" value="Pimenta" /></label>
+        <label>Linha 5 <input type="text" class="x-lg" data-lg="lg5" value="Outros presentes: seu time" /></label>
 
         <h3>Placar</h3>
         <button class="x-btn x-btn--ghost" id="resetBtn" type="button" style="width:100%">Zerar placar</button>
-
-        <h3>🎁 Presentes recebidos</h3>
-        <div id="gTot" style="font-weight:700;margin-bottom:6px">Total: 0 presentes · 0 moedas</div>
-        <table id="gReg" style="width:100%;border-collapse:collapse;font-size:15px"><thead><tr><th style="text-align:left">Presente</th><th style="text-align:right">Qtd</th><th style="text-align:right">Moedas</th></tr></thead><tbody></tbody></table>
-        <button class="x-btn x-btn--ghost" id="resetReg" type="button" style="width:100%;margin-top:8px">Zerar registro de presentes</button>
         <p class="x-hint">As configurações ficam só na memória; ao recarregar a página voltam ao padrão.</p>
 
         <h3>Como usar</h3>
@@ -333,8 +430,8 @@
 
       <div class="x-entry" id="entry" role="dialog" aria-modal="true" aria-labelledby="entryTitle">
         <div class="x-entry__inner">
-          <h1 id="entryTitle"><span class="x-em">💖</span> <span class="x-grad">MENINAS vs MENINOS</span> <span class="x-em">💙</span></h1>
-          <p class="x-entry__sub">Dois times, uma linha. O chat escolhe com G ou B; os presentes empurram.</p>
+          <h1 id="entryTitle"><span class="x-em">🤖</span> <span class="x-grad">LUNA vs BOLT</span> <span class="x-em">⚡</span></h1>
+          <p class="x-entry__sub">Dois robôs, uma barreira. O chat escolhe com L ou B; os presentes disparam mísseis.</p>
           <form class="x-card" id="entryForm" autocomplete="off">
             <label>Seu @ do TikTok
               <span class="x-field"><input type="text" id="euUser" placeholder="seu_usuario" autocapitalize="off" spellcheck="false" /></span>
@@ -353,13 +450,16 @@
     </div>
     <script src="hark.js"></script>
     <script src="chars.js"></script>
+    <script src="controls.js"></script>
     <script>
       (function () {
         var $ = function (id) { return document.getElementById(id); };
         var Chars = window.Chars || { ready: false };
         var stage = $("stage"), shaker = $("shaker"), fx = $("fx");
-        var S = { pos: 50, g: 0, b: 0, locked: false, users: {} };
-        try { S.users = JSON.parse(localStorage.getItem("mvmUsers") || "{}") || {}; } catch (e) { S.users = {}; }
+        var S = { pos: 50, g: 0, b: 0, users: {}, lastPt: 0 };
+        var OUTP = (window.Chars && window.Chars.OUT) || (60 / 1080 * 100); // robô 100% fora da tela
+        var BACK = 23, HOLD_MS = 5000; // depois do ponto, quem perdeu volta com meio corpo na tela (23%) e segura 5 s
+        try { S.users = JSON.parse(localStorage.getItem("lvbUsers") || "{}") || {}; } catch (e) { S.users = {}; }
         var saveT = null;
         function setTeam(uid, team) {
           if (!uid) return;
@@ -367,7 +467,7 @@
           delete S.users[uid]; S.users[uid] = team;
           var uk = Object.keys(S.users); if (uk.length > 5000) for (var i = 0; i < uk.length - 5000; i++) delete S.users[uk[i]];
           clearTimeout(saveT);
-          saveT = setTimeout(function () { try { localStorage.setItem("mvmUsers", JSON.stringify(S.users)); } catch (e) {} }, 500);
+          saveT = setTimeout(function () { try { localStorage.setItem("lvbUsers", JSON.stringify(S.users)); } catch (e) {} }, 500);
         }
         var pending = {};
         var queue = [], qTimer = null;
@@ -390,18 +490,26 @@
           if (Chars.ready) Chars.setPos(p);
         }
 
-        function restart(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+        // posição da barreira no palco (mesmo mapeamento do chars.js: tela inteira, 0..1080 px)
+        function barX() { return S.pos * 10.8; }
+        function restart(el, cls) {
+          // sem "offsetWidth" (forçava layout síncrono a cada efeito e travava em enxurrada): tira a classe e recoloca 2 quadros depois
+          if (!el) return; var k = "_rs" + cls; if (el[k]) return; el[k] = 1;
+          if (!el.classList.contains(cls)) { el.classList.add(cls); el[k] = 0; return; }
+          el.classList.remove(cls);
+          requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add(cls); el[k] = 0; }); });
+        }
 
         function rand(a, b) { return a + Math.random() * (b - a); }
         // limite de efeitos na tela: protege contra enxurradas de eventos
-        var FX_MAX = 140;
-        function fxRoom(n) { var free = FX_MAX - fx.childElementCount; return free <= 0 ? 0 : Math.min(n, free); }
+        var FX_MAX = 140, FX_MAX0 = 140;
+        function fxRoom(n) { if (document.hidden) return 0; var free = FX_MAX - fx.childElementCount; return free <= 0 ? 0 : Math.min(n, free); }
         var lastShake = 0;
-        function shake(big) { var t = performance.now(); if (!big && t - lastShake < 140) return; lastShake = t; restart(shaker, big ? "is-bigshake" : "is-shake"); }
+        function shake(big) { var t = performance.now(); if (!big && t - lastShake < 140) return; lastShake = t; restart(shaker, big ? "is-bigshake" : "is-shake"); var sc = document.getElementById("scene"); if (sc) restart(sc, big ? "is-bigshake" : "is-shake"); }
         var lastFw = 0;
         function particles(team, n, big) {
-          var cx = S.pos * 10.8, cy = 1080;
-          var set = team === "G" ? ["💖", "💗", "💕", "❤️"] : ["⭐", "🌟", "✨", "💫"];
+          var cx = barX(), cy = 1000;
+          var set = team === "G" ? ["💗", "✨", "💥", "⚡"] : ["💙", "✨", "💥", "⚡"];
           n = fxRoom(n);
           for (var i = 0; i < n; i++) {
             var e = document.createElement("span");
@@ -424,8 +532,8 @@
           var e = document.createElement("span");
           e.className = "x-float x-out";
           e.textContent = txt;
-          e.style.left = (team === "G" ? Math.max(12, S.pos - 14) : Math.min(88, S.pos + 14)) * 10.8 + "px";
-          e.style.top = "760px";
+          e.style.left = (team === "G" ? Math.max(150, barX() - 150) : Math.min(930, barX() + 150)) + "px";
+          e.style.top = "700px";
           e.style.color = team === "G" ? "#ffd1ea" : "#d4f3ff";
           fx.appendChild(e);
           setTimeout(e.remove.bind(e), 1000);
@@ -471,10 +579,10 @@
           sndFirework();
         }
 
-        var TOSS = { G: ["🍭", "💄", "🍫", "🧁", "🍬", "🎀", "🍓", "💅"], B: ["⚽", "🏀", "🎮", "🍔", "🏎️", "🛹", "🧢", "🏈"] };
+        var TOSS = { G: ["🔩", "⚙️", "💗", "⚡"], B: ["🔩", "⚙️", "💙", "⚡"] };
         function toss(team, big) {
           if (!fxRoom(2)) return;
-          var cx = S.pos * 10.8;
+          var cx = barX();
           var tx = team === "G" ? cx - rand(150, 330) : cx + rand(150, 330);
           var ty = rand(900, 1080);
           var sx = team === "G" ? rand(-60, Math.max(60, cx - 300)) : rand(Math.min(1020, cx + 300), 1140);
@@ -511,10 +619,10 @@
           var now = performance.now();
           if (!big && now - lastAtk < 160) return; lastAtk = now;
           var kick = Math.random() < .4, me = team === "G" ? $("girl") : $("boy");
-          me.classList.remove("is-lunge", "is-lunge-big", "is-shove"); void me.offsetWidth; me.classList.add(big ? "is-lunge-big" : "is-lunge");
+          me.classList.remove(big ? "is-lunge" : "is-lunge-big", "is-shove"); restart(me, big ? "is-lunge-big" : "is-lunge");
           sndWhoosh(team, big);
           setTimeout(function () {
-            var x = S.pos * 10.8, y = kick ? 1110 : 1030;
+            var x = barX(), y = kick ? 1110 : 1030;
             var r = document.createElement("span"); r.className = "x-impact" + (big ? " big" : "");
             r.style.left = x + "px"; r.style.top = y + "px"; fx.appendChild(r); setTimeout(r.remove.bind(r), 900);
             if (big || Math.random() < .45) {
@@ -524,26 +632,31 @@
             }
             if (big) { var f = document.createElement("div"); f.className = "x-flash"; f.style.setProperty("--fx", S.pos + "%"); fx.appendChild(f); setTimeout(f.remove.bind(f), 400); }
             var them = team === "G" ? $("boy") : $("girl");
-            them.classList.remove("is-hit"); void them.offsetWidth; them.classList.add("is-hit");
+            restart(them, "is-hit");
             if (big) sndBoom(team); else sndImpact(team, kick);
           }, 110);
         }
 
         function step(team, amount, kind) {
-          if (S.locked) return;
           S.pos = Math.max(0, Math.min(100, S.pos + (team === "G" ? amount : -amount)));
+          // fôlego: quem acabou de perder fica 5 s com meio corpo na tela, sem ser empurrado para trás
+          if (S.hold && performance.now() < S.hold.until) {
+            if (S.hold.team === "G" && S.pos < BACK) S.pos = BACK;
+            if (S.hold.team === "B" && S.pos > 100 - BACK) S.pos = 100 - BACK;
+          }
           render();
           if (kind !== "soft") {
             if (kind === "normal") { if (Chars.ready) { Chars.pushing(team); Chars.punch(team); } else attack(team, false); }
             else if (Chars.ready) Chars.pushing(team); else restart(team === "G" ? $("girl") : $("boy"), "is-shove");
             shake(kind === "super");
-            particles(team, kind === "super" ? 26 : 5, kind === "super");
-            if (kind === "normal" && Math.random() < .7) toss(team, false);
+            particles(team, kind === "super" ? 14 : 3, kind === "super");
+            if (kind === "normal" && !Chars.ready && Math.random() < .7) toss(team, false);
           } else {
-            particles(team, 2, false);
+            if (!Chars.ready) particles(team, 2, false);
             if (Chars.ready) Chars.pushing(team);
           }
-          if (S.pos >= 100) win("G"); else if (S.pos <= 0) win("B");
+          // com os robôs animados, o ponto é contado quando o robô sai 100% da tela (hook "out" do chars.js)
+          if (!Chars.ready) { if (S.pos <= OUTP) pushedOut("G"); else if (S.pos >= 100 - OUTP) pushedOut("B"); }
         }
 
         function qTick() {
@@ -552,11 +665,12 @@
           step(t[0], t[1], t[2]);
           qTimer = setTimeout(qTick, queue.length > 20 ? 25 : queue.length > 6 ? 45 : 70);
         }
-        function enqueue(team, total, kind, count) {
-          if (S.locked || total <= 0) return;
+        function enqueue(team, total, kind, count, combo, quiet) {
+          if (total <= 0) return;
+          if (!BOT_FLAG && HUM_AMT) { HUM_AMT[team] = Math.min(40, HUM_AMT[team] + total); SIDE_T[team] = performance.now(); }
           var n = Math.max(1, Math.min(30, count || 1)), each = total / n;
           for (var i = 0; i < n; i++) queue.push([team, each, kind]);
-          if (kind === "super") { floatText(team, "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); } tossBurst(team, 10, true); }
+          if (kind === "super" && !quiet) { floatText(team, combo > 1 ? "SUPER x" + combo + "! 💥" : "SUPER! 💥"); sndRiser(0.35); if (Chars.ready) Chars.kick(team, combo || 1); else { setTimeout(function () { attack(team, true); }, 330); setTimeout(function () { attack(team, true); }, 900); tossBurst(team, 10, true); } }
           if (queue.length > 60) {
             var sum = { G: 0, B: 0 }, hit = { G: false, B: false }; queue.forEach(function (q) { sum[q[0]] += q[1]; if (q[2] !== "soft") hit[q[0]] = true; });
             queue = []; ["G", "B"].forEach(function (tm) { if (sum[tm] > 0) for (var j = 0; j < 8; j++) queue.push([tm, sum[tm] / 8, hit[tm] && j % 3 === 0 ? "normal" : "soft"]); });
@@ -564,37 +678,62 @@
           if (!qTimer) { var first = queue.shift(); if (first) step(first[0], first[1], first[2]); qTick(); }
         }
 
-        function win(team) {
-          S.locked = true; queue.length = 0;
+        // jogo contínuo: robô empurrado 100% para fora -> +1 para o outro time, ele volta voando e o lado dele fica com 30%
+        function pushedOut(loser) {
+          var tnow = performance.now(); if (tnow - S.lastPt < 400) return; S.lastPt = tnow;
+          var team = loser === "G" ? "B" : "G";
+          if (humanSide() === team) setTimeout(function () { botCombo(loser, true); }, 1300);   // pós-vitória: combinho 5x do bot
           if (team === "G") S.g++; else S.b++;
           var sc = team === "G" ? $("scoreG") : $("scoreB");
           sc.textContent = team === "G" ? S.g : S.b; restart(sc, "is-pop");
-          var bn = $("banner");
-          $("bannerText").textContent = team === "G" ? "MENINAS VENCERAM!" : "MENINOS VENCERAM!";
-          bn.className = "x-banner is-on " + (team === "G" ? "g" : "b");
-          confetti(team, fxRoom(140));
+          var pt = document.createElement("div"); pt.className = "x-point " + (team === "G" ? "g" : "b");
+          var inner = document.createElement("div"); inner.className = "x-out"; inner.textContent = "+1 " + (team === "G" ? "LUNA" : "BOLT");
+          pt.appendChild(inner); $("arena").appendChild(pt); setTimeout(function () { pt.remove(); }, 1450);
+          S.pos = loser === "G" ? BACK : 100 - BACK; S.hold = { team: loser, until: tnow + HOLD_MS }; render();
+          if (Chars.ready) Chars.point(loser);
           shake(true);
-          sndWin();
-          if (Chars.ready) Chars.win(team);
-          setTimeout(function () {
-            bn.className = "x-banner";
-            S.pos = 50; render(); if (Chars.ready) Chars.reset(); S.locked = false;
-          }, 4000);
+          sndPoint(team);
         }
 
-        function supporter(team, name, pic, count) {
+        var supLast = { G: "", B: "" };
+        // selo de cada lado: alterna entre o último doador e o maior curtidor (mesmo lugar, nada novo na tela)
+        var supDonor = { G: null, B: null }, supMode = { G: "d", B: "d" }, likers = { G: {}, B: {} }, topLiker = { G: null, B: null };
+        function drawSup(team, name, pic, label, key) {
           var el = team === "G" ? $("supG") : $("supB");
+          var sk = key + "|" + (name || "") + "|" + (pic || "");
+          if (supLast[team] === sk) { el.querySelector(".x-sup__n").textContent = label; return; }   // mesmo (combo): só troca o número
+          supLast[team] = sk;
           var av = el.querySelector(".x-sup__av");
           av.innerHTML = "";
           if (pic) { var im = document.createElement("img"); im.alt = ""; im.referrerPolicy = "no-referrer"; im.src = pic; av.appendChild(im); }
-          else av.textContent = team === "G" ? "💖" : "⭐";
+          else av.textContent = team === "G" ? "💗" : "💙";
           el.querySelector(".x-sup__name").textContent = name || "Anônimo";
-          el.querySelector(".x-sup__n").textContent = "x" + (count || 1);
-          el.classList.remove("is-on"); void el.offsetWidth; el.classList.add("is-on");
+          el.querySelector(".x-sup__n").textContent = label;
+          restart(el, "is-on");
         }
+        function supporter(team, name, pic, count) {
+          supDonor[team] = { name: name, pic: pic, count: count || 1 }; supMode[team] = "d";
+          drawSup(team, name, pic, "x" + (count || 1), "d");
+        }
+        function trackLiker(team, d, n) {
+          if (!d || !d.uniqueId || d._sim) return;                       // simulador/teste: não conta
+          var L = likers[team], u = L[d.uniqueId];
+          if (!u) { var ks = Object.keys(L); if (ks.length > 800) delete L[ks[0]]; u = L[d.uniqueId] = { name: d.nickname || d.uniqueId, pic: d.profilePictureUrl, n: 0 }; }
+          u.n += n; if (d.profilePictureUrl) u.pic = d.profilePictureUrl;
+          if (!topLiker[team] || u.n >= topLiker[team].n) topLiker[team] = u;
+          if (supMode[team] === "l" || !supDonor[team]) { supMode[team] = "l"; drawSup(team, u === topLiker[team] ? u.name : topLiker[team].name, topLiker[team].pic, "❤️" + topLiker[team].n, "l"); }
+        }
+        setInterval(function () {
+          ["G", "B"].forEach(function (t) {
+            var d = supDonor[t], l = topLiker[t];
+            if (!d || !l) return;
+            if (supMode[t] === "d") { supMode[t] = "l"; drawSup(t, l.name, l.pic, "❤️" + l.n, "l"); }
+            else { supMode[t] = "d"; drawSup(t, d.name, d.pic, "x" + d.count, "d"); }
+          });
+        }, 8000);
 
         // ---- event handlers ----
-        var G_WORDS = ["g", "girl", "menina", "meninas"], B_WORDS = ["b", "boy", "menino", "meninos"];
+        var G_WORDS = ["l", "luna"], B_WORDS = ["b", "bolt"]; // G = time Luna (interno), B = time Bolt
         function onChat(d) {
           lastReal = performance.now();
           var c = String(d.comment || "").trim().toLowerCase().replace(/[!.?,\s]+$/g, "").replace(/^[#@]/, ""), team = null;
@@ -602,80 +741,242 @@
           if (!team) return;
           if (!d.uniqueId || S.users[d.uniqueId] !== team) sndJoin(team);
           setTeam(d.uniqueId, team);
-          enqueue(team, num("stChat", 0.5), "soft", 1);
+          enqueue(team, num("stChat", 1.5), "soft", 1);
+          if (Chars.ready) Chars.beam(team); else attack(team, false);
+          pad(team, 0, 1);
+          if (d.uniqueId && pendingLikes[d.uniqueId]) { var pl0 = pendingLikes[d.uniqueId]; delete pendingLikes[d.uniqueId]; if ($("likesOn").checked) { trackLiker(team, d, pl0); applyLikes(team, pl0); } }
           if (d.uniqueId && pending[d.uniqueId]) { var pg = pending[d.uniqueId]; delete pending[d.uniqueId]; pg.forEach(function (x) { applyGift(team, x.kind, x.d, x.n); }); }
         }
         function classify(d) {
           var name = String(d.giftName || "").trim().toLowerCase(), id = String(d.giftId || "");
           var has = function (arr) { return arr.indexOf(name) > -1 || (id && arr.indexOf(id) > -1); };
-          var dia = Number(d.diamondCount) || 0, min = num("superMin", 10);
-          if (dia >= min && has(list("gSuper"))) return ["G", "super"];
-          if (dia >= min && has(list("bSuper"))) return ["B", "super"];
+          // super da lista: vale mesmo se o evento não trouxer o valor (0); se trouxer, precisa atingir o mínimo
+          var dia = Number(d.diamondCount) || 0, min = num("superMin", 20), okSup = dia === 0 || dia >= min;
+          if (okSup && has(list("gSuper"))) return ["G", "super"];
+          if (okSup && has(list("bSuper"))) return ["B", "super"];
           if (has(list("gNormal"))) return ["G", "normal"];
           if (has(list("bNormal"))) return ["B", "normal"];
           return null;
         }
         var dq = [], dLane = [0], LANES = [228];
         function donor(team, d, n, sup) {
+          if (d && d._sim) return;                                        // simulador/teste: não aparece
           if (dq.length > 12) dq.shift();
-          dq.push({ team: team, d: d, n: n, sup: sup }); pumpDonors();
+          dq.push({ team: team, d: d, n: n, sup: sup }); pumpDonors(); // n = quantidade (normal) ou combo (super)
         }
         function pumpDonors() {
           var now = Date.now();
           while (dq.length) {
             var li = 0;
             if (dLane[li] > now) { setTimeout(pumpDonors, dLane[li] - now + 20); return; }
-            var it = dq.shift(), d = it.d;
+            var it = dq.shift(), d = it.d; if (!fxRoom(1)) continue;
             var e = document.createElement("div");
             e.className = "x-donor " + (it.team === "G" ? "g" : "b") + (it.sup ? " sup" : "");
             e.style.top = LANES[li] + "px";
             var av;
             if (d.profilePictureUrl) { av = document.createElement("img"); av.src = d.profilePictureUrl; av.referrerPolicy = "no-referrer"; av.onerror = function () { this.replaceWith(Object.assign(document.createElement("div"), { className: "av", textContent: "👤" })); }; }
-            else { av = document.createElement("div"); av.className = "av"; av.textContent = it.team === "G" ? "👧" : "👦"; }
+            else { av = document.createElement("div"); av.className = "av"; av.textContent = "🤖"; }
             var t = document.createElement("span");
             t.textContent = String(d.nickname || d.uniqueId || "alguém").slice(0, 18) + "  ";
             var g = document.createElement("small");
             g.textContent = "🎁 " + String(d.giftName || "presente").slice(0, 16) + (it.n > 1 ? " x" + it.n : "");
             t.appendChild(g); e.appendChild(av); e.appendChild(t);
-            fx.appendChild(e); setTimeout(e.remove.bind(e), 4700);
+            fx.appendChild(e); setTimeout(e.remove.bind(e), 5100);
             dLane[li] = now + 1300;
           }
         }
+        // combo por valor: super = floor(moedas / mínimo) x quantidade (100 moedas = x5); normal = 1 por unidade
+        function comboOf(d, n) {
+          var dia = Number(d.diamondCount) || 0, unit = num("superMin", 20); if (!(unit > 0)) unit = 20;
+          return Math.max(1, Math.floor(dia / unit)) * n;
+        }
+        // combo grande rende menos no excesso (o visual continua igual): cheio até x20, metade de x21 a x50, um quarto acima
+        function dampCombo(m) { return Math.min(m, 20) + 0.5 * Math.max(0, Math.min(m, 50) - 20) + 0.25 * Math.max(0, m - 50); }
+        function bigShot(team, d, n) { if (Chars.ready && Chars.torpedo) Chars.torpedo(team, (Number(d.diamondCount) || num("superMin", 20)) * (n || 1)); }
+        // força por presente: Rosa/GG (e 1 moeda) = Normal; presentes entre 2 e (mínimo-1) moedas sobem em linha reta até o Super
+        function stOf(kind, d) {
+          var sn = num("stNormal", 1.5), ss = num("stSuper", 20);
+          if (kind === "super") return ss;
+          var c = classify(d); if (c && c[1] === "normal") return sn;
+          var dia = Number(d.diamondCount) || 0, min = num("superMin", 20); if (!(min > 1)) min = 20;
+          if (dia <= 1) return sn;
+          return sn + (Math.min(dia, min - 1) - 1) * (ss - sn) / (min - 1);
+        }
+        // feixe dos presentes: Pimenta/Perfume = 3x (5 s); combo = 4x (9 s). Rosa/GG usam a pistola
+        function giftBeam(team, w, dur) { if (Chars.ready && Chars.beam) Chars.beam(team, { w: w, dur: dur }); }
+        // Super: clarão branco na tela inteira + câmera lenta curta (no máx. 1 a cada 2,5 s para não cansar)
+        var lastSuperFx = 0;
+        function superHit() {
+          var t = performance.now(); if (t - lastSuperFx < 2500 || document.hidden) return; lastSuperFx = t;
+          var st = $("stage") || document.body, f = document.createElement("div"); f.className = "x-superflash"; st.appendChild(f); setTimeout(f.remove.bind(f), 500);
+          // câmera lenta leve (70%), com entrada e saída suaves e um zoom curto junto, para ler como efeito e não como travada.
+          // no modo leve (celular já engasgando) ela não roda: lá pareceria travamento
+          if (!LOWFX && Chars.ready && Chars.slowmo) { Chars.slowmo(0.7, 0.7); if (!$("stage").classList.contains("is-cine")) ["scene", "charFX"].forEach(function (id) { var el = $(id); if (el) restart(el, "is-superzoom"); }); }
+        }
         function applyGift(team, kind, d, n) {
-          var st = kind === "super" ? num("stSuper", 12) : num("stNormal", 1.5);
-          supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, n);
-          donor(team, d, n, kind === "super");
+          if (kind === "super") bigShot(team, d, n);
+          if (kind === "super") superHit();
+          var st = stOf(kind, d);
+          var m = kind === "super" ? comboOf(d, n) : n;
+          if (!d._sim) supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
+          var cgb = classify(d);
+          // Rosa/GG: pistola laser (sem feixe), mais tempo atirando conforme a quantidade
+          // Pimenta/Perfume (super): feixe 3x (4x no combo), enfeite que soma só 10% de dano extra
+          if (cgb && cgb[1] === "normal") { if (Chars.ready && Chars.like) for (var gi = 0; gi < Math.min(m, 3); gi++) Chars.like(team, 15); }
+          else if (kind === "super") giftBeam(team, m > 1 ? 4 : 3, m > 1 ? 9 : 5);
+          else if (n > 1 || m > 1) giftBeam(team, 4, 9);
+          donor(team, d, m, kind === "super");
+          if (m >= 5 || (CMB[team] && CMB[team].key === comboKey(d) && !CMB[team].done)) comboShow(team, d, m, true);
           sndVoice(team);
-          enqueue(team, st * n, kind, n);
+          // placar/empurrão conta o combo inteiro; os efeitos visuais têm teto (enqueue limita a 30 passos, chuva com teto no chars.js)
+          enqueue(team, st * dampCombo(m) * (kind === "super" ? 1.1 : 1), kind, m, kind === "super" ? m : 0); // super: +10% do feixe
+          var cg = classify(d); pad(team, cg && cg[0] === team ? (kind === "super" ? 2 : 1) : 3, m);
+          if (m > 1) logEvent("JOGO", "combo", (team === "G" ? "LUNA" : "BOLT") + " " + kind + " x" + m);
+        }
+        // ---- combo de presentes: contador ao vivo + níveis (x5, x10, x15, x20 máximo) + golpe final ----
+        // só visual: o placar continua contando o presente no fim do combo (applyGift)
+        var CMB = { G: null, B: null };
+        function cTier(n) { return n >= 20 ? 4 : n >= 15 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0; }
+        function comboTeamOf(d) { var c = classify(d); return c ? c[0] : (d.uniqueId && S.users[d.uniqueId]) || null; }
+        function comboKey(d) { return (d.uniqueId || "?") + "|" + (d.giftId || d.giftName || ""); }
+        function cineSync() {
+          var on = (CMB.G && CMB.G.tier >= 4 && !CMB.G.done) || (CMB.B && CMB.B.tier >= 4 && !CMB.B.done);
+          var st = $("stage"), both = CMB.G && CMB.B && CMB.G.tier >= 4 && CMB.B.tier >= 4;
+          if (on) {
+            var tm = both ? null : (CMB.G && CMB.G.tier >= 4 ? "G" : "B");
+            var ox = tm && Chars.ready ? Chars.state()[tm].x0 + 170 : 540;
+            $("scene").style.transformOrigin = $("charFX").style.transformOrigin = Math.max(200, Math.min(880, ox)) + "px 340px";
+          }
+          st.classList.toggle("is-cine", !!on);
+        }
+        function comboShow(team, d, n, end) {
+          if (n < 2 && !end) return;
+          var c = CMB[team], key = comboKey(d), el = $(team === "G" ? "comboG" : "comboB");
+          if (c && !c.done && c.key !== key && n <= c.n && !end) return;   // outro combo maior já está na tela: não pisca
+          if (c && !c.done && c.key !== key && end && n < 5) return;
+          if (!c || c.key !== key || c.done) {
+            if (c && c.done && c.key === key && c.n >= n) return;      // evento repetido do mesmo fim de combo
+            c = CMB[team] = { key: key, n: 0, tier: 0, done: false, timer: 0 };
+            el.classList.remove("fin", "t1", "t2", "t3", "t4");
+            el.querySelector(".who").textContent = String(d.nickname || d.uniqueId || "alguém").slice(0, 18);
+          }
+          if (n <= c.n && !end) return;
+          c.n = Math.max(c.n, n);
+          var t = cTier(c.n), num = el.querySelector(".num");
+          num.textContent = "x" + c.n;
+          if (num.animate && !document.hidden) num.animate([{ transform: "scale(1.35)" }, { transform: "scale(1)" }], { duration: 200, easing: "ease-out" });
+          el.classList.add("on");
+          if (t > c.tier) {
+            for (var i = 1; i <= 4; i++) el.classList.toggle("t" + i, i === t);
+            if (t >= 3) restart($(team === "G" ? "cflG" : "cflB"), "go");
+            c.tier = t;
+          } else if (t >= 3 && c.n % 5 === 0) restart($(team === "G" ? "cflG" : "cflB"), "go");
+          if (Chars.ready && Chars.combo) Chars.combo(team, c.n, !!end);
+          clearTimeout(c.timer);
+          if (end) {
+            c.done = true;
+            if (c.n >= 5) { el.classList.add("fin"); comboBanner(team, d, c.n); sndComboEnd(team, c.n); }
+            c.timer = setTimeout(function () { el.classList.remove("on", "fin"); if (CMB[team] === c) CMB[team] = null; cineSync(); }, c.n >= 20 ? 1900 : 900);
+            if (c.n >= 20) setTimeout(cineSync, 1700); else cineSync();
+          } else {
+            // combo sem aviso de fim (sinal perdido): some sozinho depois de 6 s parado
+            c.timer = setTimeout(function () { c.done = true; el.classList.remove("on"); if (CMB[team] === c) CMB[team] = null; cineSync(); }, 6000);
+            cineSync();
+          }
+        }
+        function comboBanner(team, d, n) {
+          if (!fxRoom(1)) return;
+          var e = document.createElement("div"); e.className = "x-cbanner " + (team === "G" ? "g" : "b");
+          var b = document.createElement("b"); b.textContent = "COMBO x" + n + "!";
+          var sp = document.createElement("span"); sp.textContent = String(d.nickname || d.uniqueId || "alguém").slice(0, 18);
+          e.appendChild(b); e.appendChild(sp); fx.appendChild(e); setTimeout(e.remove.bind(e), 1900);
+        }
+        // fliperama: 0 = letra (L/B), 1 = Rosa/GG, 2 = Perfume/Pimenta, 3 = outros presentes; combo aperta algumas vezes (teto 5)
+        function pad(team, btn, n) { if (window.Ctrls) window.Ctrls.press(team, btn, Math.min(5, n || 1)); }
+        // ---- histórico de presentes (só live conectada; fica salvo neste aparelho) ----
+        var GH_KEY = "lvb-gifts", gh = []; try { gh = JSON.parse(localStorage.getItem(GH_KEY) || "[]"); } catch (e) { gh = []; }
+        function ghEsc(x) { return String(x == null ? "" : x).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+        function ghRender() {
+          var sum = $("ghSum"), list = $("ghList"); if (!sum || !list) return;
+          if (!gh.length) { sum.textContent = "Nenhum ainda."; list.innerHTML = ""; return; }
+          var coins = 0, byGift = {}; gh.forEach(function (r) { coins += r.c * r.n; byGift[r.g] = (byGift[r.g] || 0) + r.n; });
+          var top = Object.keys(byGift).sort(function (a, b) { return byGift[b] - byGift[a]; }).slice(0, 5).map(function (k) { return ghEsc(k) + " x" + byGift[k]; }).join(", ");
+          sum.innerHTML = "<b>" + gh.length + "</b> envios · <b>" + coins + "</b> moedas<br>" + top;
+          list.innerHTML = gh.slice(-200).reverse().map(function (r) { var dt = new Date(r.t); return dt.toLocaleDateString("pt-BR") + " " + dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) + " · " + ghEsc(r.u) + " · " + ghEsc(r.g) + " x" + r.n + " (" + (r.c * r.n) + " moedas)" + (r.l ? " · @" + ghEsc(r.l) : ""); }).join("<br>");
+        }
+        function ghLog(d) {
+          if (!(eu.on || tfOn)) return;                                   // modo teste/demo não entra
+          if (d._sim) return;                                             // presente simulado (bots/teste) nunca entra
+          if (Number(d.giftType) === 1 && !d.repeatEnd) return;           // combo: registra só o final
+          gh.push({ t: Date.now(), l: eu.user || "", u: d.nickname || d.uniqueId || "?", g: d.giftName || d.giftId || "?", n: Math.max(1, Number(d.repeatCount) || 1), c: Number(d.diamondCount) || 0 });
+          if (gh.length > 5000) gh.splice(0, gh.length - 5000);
+          try { localStorage.setItem(GH_KEY, JSON.stringify(gh)); } catch (e) {}
+          if ($("panel").classList.contains("is-open")) ghRender();
         }
         function onGift(d) {
           lastReal = performance.now();
-          if (Number(d.giftType) === 1 && !d.repeatEnd) return;
+          try { ghLog(d); } catch (e) {}
+          if (Number(d.giftType) === 1) { if (streakGift(d)) return; if (!d.repeatEnd) return; }   // sem time ainda: só o fim do combo vale (fica pendente)
           var n = Math.max(1, Number(d.repeatCount) || 1);
           var c = classify(d);
           if (c) { setTeam(d.uniqueId, c[0]); applyGift(c[0], c[1], d, n); return; }
           // presente fora da legenda: vai para o time que esse espectador escolheu
           var dia = Number(d.diamondCount) || 0;
-          var kind = dia >= num("superMin", 10) ? "super" : "normal";
+          var kind = dia >= num("superMin", 20) ? "super" : "normal";
           var team = d.uniqueId && S.users[d.uniqueId];
           if (team) { applyGift(team, kind, d, n); return; }
-          // ainda não escolheu time: guarda o presente e aplica quando comentar G ou B
+          // ainda não escolheu time: guarda o presente e aplica quando comentar L ou B
           if (!d.uniqueId) return;
           var pl = pending[d.uniqueId] || (pending[d.uniqueId] = []);
           if (pl.length < 20) pl.push({ kind: kind, d: d, n: n });
           var pk = Object.keys(pending); if (pk.length > 300) delete pending[pk[0]];
-          logEvent("JOGO", "pendente", "@" + d.uniqueId + " " + (d.giftName || "presente") + ": aguardando G ou B");
-          var e = document.createElement("span");
-          e.className = "x-float x-out"; e.textContent = "🎁 " + String(d.nickname || d.uniqueId).slice(0, 14) + ", comente G ou B!";
-          e.style.left = "540px"; e.style.top = "1150px"; e.style.color = "#ffe27a"; e.style.fontSize = "32px";
-          if (fxRoom(1)) { fx.appendChild(e); setTimeout(e.remove.bind(e), 1000); }
+          logEvent("JOGO", "pendente", "@" + d.uniqueId + " " + (d.giftName || "presente") + ": aguardando L ou B");
+
+        }
+        // combo do TikTok (presente em sequência): o empurrão/placar entra AO VIVO a cada tique, pela diferença do combo,
+        // com o mesmo amortecimento. No fim só falta o golpe final (antes tudo caía de uma vez no fim e travava).
+        var STK = {};
+        function streakKind(d) { var c = classify(d); if (c) return c[1]; return (Number(d.diamondCount) || 0) >= num("superMin", 20) ? "super" : "normal"; }
+        function streakGift(d) {
+          var team = comboTeamOf(d); if (!team) return false;           // ainda sem time: segue o fluxo normal (fica pendente)
+          var c = classify(d); if (c) setTeam(d.uniqueId, c[0]);
+          var kind = streakKind(d), n = Math.max(1, Number(d.repeatCount) || 1), key = comboKey(d), end = !!d.repeatEnd;
+          var s = STK[key];
+          if (!s || s.done || n < s.n) {
+            if (s && s.done && n <= s.n) return true;                   // fim repetido do mesmo combo
+            s = STK[key] = { n: 0, m: 0, done: false, t: 0 };
+            var ks = Object.keys(STK); if (ks.length > 200) delete STK[ks[0]];
+          }
+          var m = kind === "super" ? comboOf(d, n) : n;
+          if (m > s.m) {
+            var st = stOf(kind, d), dm = m - s.m;
+            var amt = st * (dampCombo(m) - dampCombo(s.m)), first = s.m === 0;
+            s.m = m; s.n = n;
+            if (!d._sim) supporter(team, d.nickname || d.uniqueId, d.profilePictureUrl, m);
+            if (first) sndVoice(team);
+            if (n >= 2) { if (!s.cb) { s.cb = true; giftBeam(team, 4, 9); } else giftBeam(team, 4, 2); }
+            else if (first) { var cgs = classify(d); if (cgs && cgs[1] === "normal") giftBeam(team, 2, 5); }
+            // passos visuais: no máximo 3 por tique (a fila espaça); super só faz o "SUPER" no 1º tique e a cada 1,5 s
+            var loud = kind === "super" && (first || performance.now() - s.t > 1500); if (loud) s.t = performance.now();
+            enqueue(team, amt, kind, Math.min(3, dm), kind === "super" ? m : 0, !loud);
+            if (loud) bigShot(team, d, n);
+            pad(team, kind === "super" ? 2 : 1, Math.min(2, dm));
+          }
+          s.n = Math.max(s.n, n);
+          comboShow(team, d, m, end);
+          if (end) {
+            s.done = true;
+            donor(team, d, m, kind === "super");
+            if (m > 1) logEvent("JOGO", "combo", (team === "G" ? "LUNA" : "BOLT") + " " + kind + " x" + m);
+          }
+          return true;
         }
         function onShare(d) {
           lastReal = performance.now();
           var team = d.uniqueId && S.users[d.uniqueId];
           if (!team) return;
           floatText(team, "📣 compartilhou!");
-          enqueue(team, num("stChat", 0.5) * 3, "normal", 1);
+          enqueue(team, num("stChat", 1.5) * 3, "normal", 1);
         }
         var lastJoin = 0;
         function onJoin(d) {
@@ -683,39 +984,42 @@
           var e = document.createElement("span");
           e.className = "x-float x-out"; e.textContent = "👋 " + String(d.nickname || d.uniqueId || "alguém").slice(0, 16) + " entrou";
           e.style.left = "540px"; e.style.top = "1150px"; e.style.color = "#fff"; e.style.fontSize = "30px";
-          fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
+          if (!fxRoom(1)) return; fx.appendChild(e); setTimeout(e.remove.bind(e), 1000);
         }
         function onLike(d) {
           lastReal = performance.now();
           if (!$("likesOn").checked) return;
-          var team = S.users[d.uniqueId]; if (!team) return;
           var n = Math.max(1, Number(d.likeCount) || 1);
-          enqueue(team, num("stLike", 0.3) * n, "soft", Math.min(n, 5));
+          var team = d.uniqueId && S.users[d.uniqueId];
+          if (!team) {
+            // ainda não escolheu lado: guarda as curtidas e aplica quando comentar L ou B
+            if (d.uniqueId) { pendingLikes[d.uniqueId] = Math.min(500, (pendingLikes[d.uniqueId] || 0) + n); var lk = Object.keys(pendingLikes); if (lk.length > 500) delete pendingLikes[lk[0]]; }
+            return;
+          }
+          trackLiker(team, d, n);
+          applyLikes(team, n);
         }
-        // ---- registro de presentes (só reais, salvo no aparelho) ----
-        var REG = {}; try { REG = JSON.parse(localStorage.getItem("mvmReg") || "{}") || {}; } catch (e) { REG = {}; }
-        var regT = 0;
-        function regGift(d) {
-          if (Number(d.giftType) === 1 && !d.repeatEnd) return;
-          var n = Math.max(1, Number(d.repeatCount) || 1), coins = (Number(d.diamondCount) || 0) * n;
-          var name = String(d.giftName || d.giftId || "Presente").trim() || "Presente";
-          var r = REG[name] || (REG[name] = { q: 0, c: 0 }); r.q += n; r.c += coins;
-          if (!regT) regT = setTimeout(function () { regT = 0; try { localStorage.setItem("mvmReg", JSON.stringify(REG)); } catch (e) {} renderReg(); }, 800);
+        var pendingLikes = {};
+        // curtidas por time: a cada 50 o robô solta o feixe (extra; Chars.beam já limita a fila a 1, sem enxurrada)
+        var likeTot = { G: 0, B: 0 };
+        function applyLikes(team, n) {
+          enqueue(team, num("stLike", 0.7) * n, "soft", Math.min(n, 5));
+          if (Chars.ready && Chars.like) Chars.like(team, n);
+          var before = Math.floor(likeTot[team] / 50);
+          likeTot[team] += Math.max(0, Number(n) || 0);
+          if (Math.floor(likeTot[team] / 50) > before && Chars.ready && Chars.beam) Chars.beam(team);
         }
-        function renderReg() {
-          var rows = Object.keys(REG).map(function (k) { return [k, REG[k]]; }).sort(function (a, b) { return b[1].c - a[1].c || b[1].q - a[1].q; });
-          var tq = 0, tc = 0, h = "";
-          rows.forEach(function (r) { tq += r[1].q; tc += r[1].c; h += "<tr><td>🎁 " + String(r[0]).replace(/[<>&]/g, "") + "</td><td style='text-align:right'>" + r[1].q.toLocaleString("pt-BR") + "</td><td style='text-align:right'>" + r[1].c.toLocaleString("pt-BR") + "</td></tr>"; });
-          document.querySelector("#gReg tbody").innerHTML = h || "<tr><td colspan='3'>Nenhum presente ainda</td></tr>";
-          document.getElementById("gTot").textContent = "Total: " + tq.toLocaleString("pt-BR") + " presentes · " + tc.toLocaleString("pt-BR") + " moedas";
-        }
-        renderReg();
-        document.getElementById("resetReg").addEventListener("click", function () { if (!confirm("Zerar o registro de presentes?")) return; REG = {}; try { localStorage.removeItem("mvmReg"); } catch (e) {} renderReg(); });
+        // frase das curtidas: aparece 5 s, a cada 20 s
+        (function () {
+          var tip = document.getElementById("likeTip"); if (!tip) return;
+          function show() { tip.classList.add("is-on"); setTimeout(function () { tip.classList.remove("is-on"); }, 5000); }
+          setTimeout(show, 3000); setInterval(show, 20000);
+        })();
         function handle(msg) {
           var d = msg.data || {};
           if (msg.event === "chat" || msg.event === "gift" || msg.event === "like" || msg.event === "share") lastReal = performance.now();
           if (msg.event === "chat") onChat(d);
-          else if (msg.event === "gift") { regGift(d); onGift(d); }
+          else if (msg.event === "gift") onGift(d);
           else if (msg.event === "like") onLike(d);
           else if (msg.event === "follow" || msg.event === "subscribe") fireworks();
           else if (msg.event === "share") onShare(d);
@@ -741,7 +1045,7 @@
           try { ws = new WebSocket($("wsUrl").value.trim() || "ws://localhost:21213/"); }
           catch (e) { setStatus(false, "Endereço inválido"); return; }
           setStatus(false, "Conectando…");
-          ws.onopen = function () { setStatus(true, "Conectado ao TikFinity"); };
+          ws.onopen = function () { setStatus(true, "Conectado ao TikFinity"); setTestMode(false); };
           ws.onmessage = function (ev) { try { var m = JSON.parse(ev.data); logEvent("TF", String(m.event || "?"), m.data && (m.data.uniqueId ? "@" + m.data.uniqueId : "")); handle(m); } catch (e) {} };
           ws.onclose = function () {
             ws = null;
@@ -759,23 +1063,37 @@
         function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
         function test(k) {
           var who = pick(NAMES); lastReal = performance.now();
-          if (k === "1") onGift({ giftName: "Rosa", giftId: 5655, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
-          else if (k === "2") onGift({ giftName: "TikTok", giftId: 5269, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who });
-          else if (k === "3") onGift({ giftName: list("gSuper")[0] || "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who });
-          else if (k === "4") onGift({ giftName: list("bSuper")[0] || "Hand Hearts", repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who });
-          else if (k === "g" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who });
+          if (k === "1") onGift({ giftName: "Rosa", giftId: 5655, repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who, _sim: true });
+          else if (k === "2") onGift({ giftName: "GG", repeatCount: 1, diamondCount: 1, nickname: who, uniqueId: who, _sim: true });
+          else if (k === "3") onGift({ giftName: "Perfume", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who, _sim: true });
+          else if (k === "4") onGift({ giftName: "Pimenta", repeatCount: 1, diamondCount: 20, nickname: who, uniqueId: who, _sim: true });
+          else if (k === "5" || k === "6") { setTeam(who, k === "5" ? "G" : "B"); onGift({ giftName: "Presente 100", giftId: 999100, repeatCount: 1, diamondCount: 100, nickname: who, uniqueId: who, _sim: true }); }
+          else if (k === "l" || k === "b") onChat({ comment: k, uniqueId: who, nickname: who, _sim: true });
+          else if (k === "c10") demoStreak("G", who, 10); else if (k === "c10b") demoStreak("B", who, 10);
+          else if (k === "c20") demoStreak("G", who, 20); else if (k === "c20b") demoStreak("B", who, 20);
+          else if (k === "c50") demoStreak("G", who, 50);
+          else if (k === "cduo") { demoStreak("G", who, 25); demoStreak("B", pick(NAMES) + "2", 25); }
         }
         document.querySelectorAll("[data-test]").forEach(function (b) { b.addEventListener("click", function () { test(b.getAttribute("data-test")); }); });
+        document.querySelectorAll("[data-tb]").forEach(function (b) { b.addEventListener("click", function (e) { e.preventDefault(); audioInit(); test(b.getAttribute("data-tb")); }); });
+        function setTestMode(on) { document.body.classList.toggle("is-testmode", !!on); }
 
         var demoTimer = null;
+        // combo de demonstração: manda a contagem ao vivo (como o TikTok) e depois o fim
+        function demoStreak(team, who, n) {
+          var g = { giftName: team === "G" ? "Rosa" : "GG", giftId: team === "G" ? 5655 : 0, giftType: 1, diamondCount: 1, nickname: who, uniqueId: who, _sim: true };
+          setTeam(who, team);
+          var i = 0, gap = n > 25 ? 90 : 140;
+          (function tick() { i++; onGift(Object.assign({}, g, { repeatCount: i, repeatEnd: i === n })); if (i < n) setTimeout(tick, gap); })();
+        }
         function demoTick() {
           lastReal = performance.now();
           var r = Math.random(), who = pick(NAMES) + Math.floor(Math.random() * 90);
           var team = Math.random() < 0.5 ? "G" : "B";
-          if (r < 0.3) onChat({ comment: team === "G" ? pick(G_WORDS) : pick(B_WORDS), uniqueId: who, nickname: who });
-          else if (r < 0.55) { var u = Object.keys(S.users); if (u.length) onLike({ uniqueId: pick(u), likeCount: 1 + Math.floor(Math.random() * 6) }); }
-          else if (r < 0.92) onGift({ giftName: team === "G" ? "Rosa" : "TikTok", giftId: team === "G" ? 5655 : 5269, giftType: 1, repeatEnd: true, repeatCount: 1 + Math.floor(Math.random() * (Math.random() < 0.2 ? 12 : 3)), diamondCount: 1, nickname: who, uniqueId: who });
-          else if (r < 0.98) onGift({ giftName: pick(list(team === "G" ? "gSuper" : "bSuper")) || "Cap", repeatCount: 1, diamondCount: 30, nickname: who, uniqueId: who });
+          if (r < 0.3) onChat({ comment: team === "G" ? pick(G_WORDS) : pick(B_WORDS), uniqueId: who, nickname: who, _sim: true });
+          else if (r < 0.55) { var u = Object.keys(S.users); if (u.length) onLike({ uniqueId: pick(u), likeCount: 1 + Math.floor(Math.random() * 6), _sim: true }); }
+          else if (r < 0.92) demoStreak(team, who, Math.random() < 0.12 ? 18 + Math.floor(Math.random() * 20) : Math.random() < 0.3 ? 5 + Math.floor(Math.random() * 10) : 1 + Math.floor(Math.random() * 3));
+          else if (r < 0.98) onGift({ giftName: pick(list(team === "G" ? "gSuper" : "bSuper")) || "Cap", repeatCount: 1, diamondCount: 30, nickname: who, uniqueId: who, _sim: true });
           else fireworks();
           demoTimer = setTimeout(demoTick, rand(300, 1000));
         }
@@ -784,21 +1102,69 @@
           if (this.checked) demoTick();
         });
 
-        // ---- bots: um de cada lado movimenta o jogo enquanto ninguém joga ----
-        var lastReal = -1e9, BOT_IDLE = 12000, botTimer = null;
+        // ---- bots por lado (L = Luna/G, R = Bolt/B) ----
+        // · lado com humano ativo: bot daquele lado desliga; o bot do lado oposto espelha ~80% do ritmo do humano (só ataques leves)
+        // · humano inativo por 12 s: o bot do lado dele volta sozinho
+        // · humano perto de vencer ou logo após vencer: o bot solta um combinho 5x e volta ao ritmo normal
+        var lastReal = -1e9, BOT_IDLE = 12000, botTimer = null, BOT_FLAG = false;
+        var SIDE_T = { G: -1e9, B: -1e9 }, HUM_AMT = { G: 0, B: 0 }, botDebt = 0, comboCD = 0;
+        function sideHuman(t) { return performance.now() - SIDE_T[t] < BOT_IDLE; }
+        function humanSide() { var g = sideHuman("G"), b = sideHuman("B"); return g && !b ? "G" : b && !g ? "B" : null; }
+        function botEnq(team, amt, kind, n) { BOT_FLAG = true; try { enqueue(team, amt, kind, n); } finally { BOT_FLAG = false; } }
+        function botCombo(bot, after) {
+          var tnow = performance.now(); if (tnow < comboCD || !started || !$("botsOn").checked) return; comboCD = tnow + 15000;
+          var amt = after ? 5 : 3;                                   // leve: dá tensão sem tirar a vitória do humano
+          if (!after) { var lim = bot === "G" ? 100 - S.pos : S.pos; if (lim < OUTP + 2) return; }
+          floatText(bot, "COMBO x5! 🔥");
+          for (var k = 0; k < 5; k++) (function (k) { setTimeout(function () { if (queue.length < 40) botEnq(bot, amt / 5, k % 2 ? "soft" : "normal", 1); if (k % 2 && Chars.ready) Chars.beam(bot); }, k * 160); })(k);
+        }
         function botTick() {
           botTimer = setTimeout(botTick, rand(650, 1300));
-          if (!started || S.locked || !$("botsOn").checked) return;
-          if (performance.now() - lastReal < BOT_IDLE || queue.length > 4) return;
-          var pG = S.pos > 72 ? 0.25 : S.pos < 28 ? 0.75 : 0.5;
-          var team = Math.random() < pG ? "G" : "B";
-          var amt = rand(1.2, 3.2);
-          var nxt = S.pos + (team === "G" ? amt : -amt);
-          if (nxt > 85 || nxt < 15) return;
-          enqueue(team, amt, Math.random() < 0.3 ? "normal" : "soft", 2);
+          if (!started || !$("botsOn").checked) return;
+          if (queue.length > 6) return;
+          var hG = sideHuman("G"), hB = sideHuman("B");
+          if (hG && hB) { HUM_AMT.G = HUM_AMT.B = 0; botDebt = 0; return; }       // humanos dos dois lados: bots desligados
+          if (!hG && !hB) {                                                       // ninguém: os dois bots movimentam o jogo
+            HUM_AMT.G = HUM_AMT.B = 0; botDebt = 0;
+            if (performance.now() - lastReal < BOT_IDLE) return;
+            var pG = S.pos > 72 ? 0.25 : S.pos < 28 ? 0.75 : 0.5;
+            var team = Math.random() < pG ? "G" : "B";
+            var amt = rand(1.2, 3.2);
+            var nxt = S.pos + (team === "G" ? amt : -amt);
+            if (nxt > 85 || nxt < 15) return;
+            var bk = Math.random() < 0.3 ? "normal" : "soft";
+            botEnq(team, amt, bk, 2);
+            if (bk === "soft" && Chars.ready) Chars.beam(team);
+            return;
+          }
+          var hum = hG ? "G" : "B", bot = hG ? "B" : "G";
+          // humano perto de vencer: combinho 5x e depois volta ao normal
+          var near = hum === "G" ? S.pos > 100 - OUTP - 12 : S.pos < OUTP + 12;
+          if (near) { botCombo(bot, false); return; }
+          // espelho ~80% do volume do humano
+          botDebt = Math.min(14, botDebt + HUM_AMT[hum] * 0.8); HUM_AMT[hum] = 0;
+          var a = Math.min(botDebt, 3.2); if (a < 0.4) return;
+          var n2 = S.pos + (bot === "G" ? a : -a);
+          if (n2 > 85 || n2 < 15) { botDebt *= 0.5; return; }                    // nunca empurra o humano para fora
+          botDebt -= a;
+          var k2 = Math.random() < 0.3 ? "normal" : "soft";
+          botEnq(bot, a, k2, 2);
+          if (k2 === "soft" && Chars.ready) Chars.beam(bot);
         }
         botTick();
 
+
+        (function () {
+          var b1 = $("ghCsv"), b2 = $("ghClear");
+          if (b1) b1.onclick = function () {
+            var rows = [["data", "hora", "live", "quem", "presente", "qtd", "moedas"]].concat(gh.map(function (r) { var dt = new Date(r.t); return [dt.toLocaleDateString("pt-BR"), dt.toLocaleTimeString("pt-BR"), r.l, r.u, r.g, r.n, r.c * r.n]; }));
+            var csv = rows.map(function (a) { return a.map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(";"); }).join("\n");
+            var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" })); a.download = "presentes.csv"; document.body.appendChild(a); a.click(); a.remove();
+          };
+          if (b2) b2.onclick = function () { if (confirm("Apagar todo o histórico de presentes?")) { gh = []; try { localStorage.removeItem(GH_KEY); } catch (e) {} ghRender(); } };
+          new MutationObserver(function () { if ($("panel").classList.contains("is-open")) ghRender(); }).observe($("panel"), { attributes: true, attributeFilter: ["class"] });
+          ghRender();
+        })();
         // ---- panel ----
         function togglePanel(open) {
           var p = $("panel"), on = open === undefined ? !p.classList.contains("is-open") : open;
@@ -808,11 +1174,14 @@
         $("closePanel").addEventListener("click", function () { togglePanel(false); });
         $("resetBtn").addEventListener("click", function () {
           S.g = 0; S.b = 0; $("scoreG").textContent = "0"; $("scoreB").textContent = "0";
-          queue.length = 0; S.pos = 50; render(); if (Chars.ready) Chars.reset();
+          queue.length = 0; S.pos = 50; S.hold = null; render(); if (Chars.ready) Chars.reset();
         });
         function syncLegend() { document.querySelectorAll(".x-lg").forEach(function (i) { $(i.getAttribute("data-lg")).textContent = i.value; }); }
         document.querySelectorAll(".x-lg").forEach(function (i) { i.addEventListener("input", syncLegend); });
         syncLegend();
+        function syncLegendVis() { var on = $("legendOn").checked; $("legend").style.display = on ? "" : "none"; $("legendB").style.display = on ? "" : "none"; try { localStorage.setItem("lvbLegend", on ? "1" : "0"); } catch (e) {} }
+        try { $("legendOn").checked = localStorage.getItem("lvbLegend") === "1"; } catch (e) {}
+        $("legendOn").addEventListener("change", syncLegendVis); syncLegendVis();
 
         document.addEventListener("keydown", function (e) {
           var t = e.target.tagName;
@@ -821,7 +1190,7 @@
           var k = e.key.toLowerCase();
           if (k === "s") togglePanel();
           else if (k === "escape") togglePanel(false);
-          else if (["1", "2", "3", "4", "g", "b"].indexOf(k) > -1) test(k);
+          else if (["1", "2", "3", "4", "5", "6", "l", "b"].indexOf(k) > -1) test(k);
         });
 
         // ---- sound (Web Audio, synthesized) ----
@@ -829,47 +1198,58 @@
         function audioInit() {
           if (A.ctx) { if (A.ctx.state === "suspended") A.ctx.resume(); return; }
           var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-          try { A.ctx = new C(); } catch (e) { return; }
+          try { A.ctx = new C({ latencyHint: "balanced" }); } catch (e) { try { A.ctx = new C(); } catch (e2) { return; } }
+          A.voices = 0;
           var c = A.ctx;
-          A.comp = c.createDynamicsCompressor(); A.comp.threshold.value = -14; A.comp.knee.value = 8; A.comp.ratio.value = 6; A.comp.attack.value = 0.003; A.comp.release.value = 0.25; A.comp.connect(c.destination);
+          A.comp = c.createDynamicsCompressor(); A.comp.threshold.value = -14; A.comp.knee.value = 8; A.comp.ratio.value = 6; A.comp.attack.value = 0.003; A.comp.release.value = 0.25;
+          // limitador final: nada passa de 0 dB (evita estalo/"pino" quando muitos sons somam)
+          A.lim = c.createDynamicsCompressor(); A.lim.threshold.value = -3; A.lim.knee.value = 0; A.lim.ratio.value = 20; A.lim.attack.value = 0.001; A.lim.release.value = 0.1;
+          A.comp.connect(A.lim); A.lim.connect(c.destination);
           A.master = c.createGain(); A.master.gain.value = $("vol").value / 100; A.master.connect(A.comp);
           A.fx = c.createGain(); A.fx.gain.value = 0.8; A.fx.connect(A.master);
-          var rl = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, rl, c.sampleRate);
-          for (var chn = 0; chn < 2; chn++) { var dch = ir.getChannelData(chn); for (var k = 0; k < rl; k++) dch[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / rl, 3.2); }
+          var rl = Math.floor(c.sampleRate * 1.4), ir = c.createBuffer(1, rl, c.sampleRate);   // reverb mais leve (celular fraco engasgava)
+          for (var chn = 0; chn < 1; chn++) { var dch = ir.getChannelData(chn); for (var k = 0; k < rl; k++) dch[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / rl, 3.2); }
           A.rev = c.createConvolver(); A.rev.buffer = ir; A.revOut = c.createGain(); A.revOut.gain.value = 0.42; A.rev.connect(A.revOut); A.revOut.connect(A.master);
           A.fx.connect(A.rev);
           A.dist = c.createWaveShaper(); var cv = new Float32Array(1024); for (var q = 0; q < 1024; q++) { var xx = q / 512 - 1; cv[q] = Math.tanh(xx * 4); } A.dist.curve = cv; A.distOut = c.createGain(); A.distOut.gain.value = 0.5; A.dist.connect(A.distOut); A.distOut.connect(A.fx);
           var len = c.sampleRate, buf = c.createBuffer(1, len, c.sampleRate), ch = buf.getChannelData(0);
           for (var i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
           A.noise = buf;
-          A.voice = {};
-          [["G", "girls.m4a"], ["B", "boys.m4a"]].forEach(function (v) {
-            fetch(v[1]).then(function (r) { return r.arrayBuffer(); }).then(function (ab) {
-              return new Promise(function (ok, no) { c.decodeAudioData(ab, ok, no); });
-            }).then(function (b) { A.voice[v[0]] = b; }).catch(function () {});
-          });
         }
         var lastVoice = { G: 0, B: 0 };
+        // "voz" do robô: bip de servo curto (substitui os áudios antigos)
         function sndVoice(team) {
-          if (!sfxOk() || !A.voice || !A.voice[team]) return;
-          var t = A.ctx.currentTime; if (t - lastVoice[team] < A.voice[team].duration + 0.4) return; lastVoice[team] = t;
-          var src = A.ctx.createBufferSource(), g = A.ctx.createGain();
-          src.buffer = A.voice[team]; g.gain.value = 1.4; src.connect(g); g.connect(A.master); src.start(t + 0.05);
+          if (!sfxOk()) return;
+          var t = A.ctx.currentTime; if (t - lastVoice[team] < 0.8) return; lastVoice[team] = t;
+          var b = team === "G" ? 1.35 : 1;
+          tone(660 * b, 990 * b, t, 0.07, "square", 0.05);
+          tone(990 * b, 520 * b, t + 0.08, 0.1, "square", 0.045);
+          tone(1320 * b, 0, t + 0.2, 0.12, "sine", 0.06);
         }
         ["pointerdown", "keydown", "touchstart"].forEach(function (t) { document.addEventListener(t, audioInit, true); });
         var gateT = {};
         function gate(k, ms) { var t = performance.now(); if (t - (gateT[k] || 0) < ms) return false; gateT[k] = t; return true; }
         function sfxOk() { return A.ctx && A.ctx.state === "running" && $("sfxOn").checked; }
         function env(g, t, peak, a, d) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+        // teto de vozes simultâneas: em enxurrada os sons extras são descartados (os baixinhos primeiro) em vez de engasgar o áudio
+        var VMAX = 22, VLAST = {};   // teto de sons simultâneos (celular fraco estalava no combo); modo leve baixa para 14
+        function voiceOk(vol) { if (A.voices >= (LOWFX ? 14 : VMAX)) return false; if (A.voices >= VMAX * 0.6 && vol < 0.1) return false; A.voices++; return true; }
+        function voiceEnd() { A.voices = Math.max(0, A.voices - 1); }
+        // mesmo som repetido em menos de 45 ms (rajada de combo) toca uma vez só: soa igual e não engasga
+        function sameTooSoon(key) { var n = performance.now(); if (n - (VLAST[key] || 0) < 45) return true; VLAST[key] = n; return false; }
         function tone(f0, f1, t, dur, type, vol, dest) {
-          var c = A.ctx, o = c.createOscillator(), g = c.createGain();
+          if (sameTooSoon("t" + (type || "s") + Math.round(f0 / 40))) return;
+          if (!voiceOk(vol)) return;
+          var c = A.ctx, o = c.createOscillator(), g = c.createGain(); o.onended = voiceEnd;
           o.type = type || "sine"; o.frequency.setValueAtTime(f0, t);
           if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
           env(g, t, vol, 0.005, dur); o.connect(g); g.connect(dest || A.fx);
           o.start(t); o.stop(t + dur + 0.05);
         }
         function noise(t, dur, vol, ftype, f0, f1, q, dest, attack) {
-          var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+          if (sameTooSoon("n" + ftype + Math.round(f0 / 80))) return;
+          if (!voiceOk(vol)) return;
+          var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.onended = voiceEnd;
           s.buffer = A.noise; s.loop = true;
           f.type = ftype; f.Q.value = q || 1; f.frequency.setValueAtTime(f0, t);
           if (f1 && f1 !== f0) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -902,7 +1282,7 @@
           noise(t, 0.08, 0.9, "highpass", 3000, 1500, 0.7);
           noise(t, 0.5, 0.8, "lowpass", 4000, 200, 0.8);
           noise(t + 0.02, 2.6, 0.55, "lowpass", 700, 50, 0.7, null, 0.05);
-          for (var i = 0; i < 10; i++) noise(t + 0.15 + rand(0, 1.2), rand(0.02, 0.06), rand(0.06, 0.16), "highpass", rand(2500, 7000), 0, 1);
+          for (var i = 0; i < 4; i++) noise(t + 0.15 + rand(0, 1.2), rand(0.02, 0.06), rand(0.06, 0.16), "highpass", rand(2500, 7000), 0, 1);
           var notes = team === "G" ? [1318, 1976, 2637] : [1046, 1568, 2093];
           notes.forEach(function (f, i) { tone(f, f * 1.01, t + 0.2 + i * 0.07, 0.6, "triangle", 0.07); });
         }
@@ -940,6 +1320,25 @@
           });
           tone(1318, 0, t + 0.39, 0.7, "triangle", 0.08);
         }
+        // ponto: fanfarra curta (< 1 s)
+        function sndPoint(team) {
+          if (!sfxOk() || !gate("sndPoint", 500)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.26 : 1;
+          [523, 659, 784].forEach(function (f, i) { tone(f * b, 0, t + i * 0.08, i === 2 ? 0.45 : 0.1, "square", 0.07); tone(f * b / 2, 0, t + i * 0.08, i === 2 ? 0.45 : 0.1, "triangle", 0.1); });
+          noise(t, 0.5, 0.12, "bandpass", 1800, 900, 0.8, null, 0.05);
+        }
+        // zumbido dos jatos: ruído grave contínuo, bem baixinho
+        function jetHum(level) {
+          if (!A.ctx || A.ctx.state !== "running") return;
+          if (!A.jet) {
+            var c = A.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+            s.buffer = A.noise; s.loop = true; f.type = "lowpass"; f.frequency.value = 260; f.Q.value = 0.7; g.gain.value = 0.0001;
+            s.connect(f); f.connect(g); g.connect(A.master); s.start(); A.jet = { g: g, f: f };
+          }
+          var on = $("sfxOn").checked ? 1 : 0, l = Math.min(3, level || 1);
+          A.jet.g.gain.setTargetAtTime(on * (0.006 + 0.004 * (l - 1)), A.ctx.currentTime, 0.25);
+          A.jet.f.frequency.setTargetAtTime(220 + 90 * l, A.ctx.currentTime, 0.3);
+        }
         function sndFirework() {
           if (!sfxOk() || !gate("sndFirework", 1500)) return;
           var t0 = A.ctx.currentTime;
@@ -949,6 +1348,101 @@
             noise(t + 0.3, 0.25, 0.3, "lowpass", 1200, 200, 0.7);
             for (var i = 0; i < 18; i++) noise(t + 0.32 + rand(0, 0.7), 0.025, rand(0.08, 0.2), "highpass", rand(2500, 6000), 0, 1);
           }
+        }
+        // ---- sons dos robôs (sintetizados, com limite de taxa) ----
+        function sndCharge(team) {
+          if (!sfxOk() || !gate("sndCharge" + team, 400)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.15 : 1;
+          tone(260 * b, 1900 * b, t, 0.55, "sawtooth", 0.035, A.dist);
+          tone(520 * b, 3200 * b, t, 0.55, "sine", 0.05);
+          noise(t, 0.5, 0.06, "bandpass", 800, 6000, 6, null, 0.45);
+        }
+        // pistola: sacar (raspão metálico + trava), giro (assobio curto) e guardar (encaixe seco)
+        // combo: subida de nível (fica mais aguda a cada nível), fim do combo e feixe gigante
+        function sndTier(team, lvl) {
+          if (!sfxOk() || !gate("sndTier" + team, 250)) return;
+          var t = A.ctx.currentTime, base = (team === "G" ? 520 : 440) * Math.pow(1.26, (lvl || 1) - 1);
+          tone(base, base * 2, t, 0.18, "sawtooth", 0.07); tone(base * 1.5, base * 3, t + 0.06, 0.2, "triangle", 0.08);
+          if (lvl >= 4) noise(t, 0.6, 0.09, "bandpass", 600, 4000, 1.5);
+        }
+        function sndComboEnd(team, n) {
+          if (!sfxOk() || !gate("sndComboEnd" + team, 400)) return;
+          var t = A.ctx.currentTime, f = team === "G" ? 660 : 550;
+          [0, 0.09, 0.18].forEach(function (o, i) { tone(f * [1, 1.25, 1.5][i], f * [1, 1.25, 1.5][i], t + o, 0.22, "square", 0.05); });
+          tone(f * 2, f * 2, t + 0.27, 0.4, "triangle", 0.08);
+        }
+        function sndUlt(team) {
+          if (!sfxOk() || !gate("sndUlt" + team, 800)) return;
+          var t = A.ctx.currentTime;
+          tone(90, 40, t, 1.2, "sawtooth", 0.18); noise(t, 1.3, 0.2, "lowpass", 2400, 300, 1); tone(1200, 300, t, 0.5, "square", 0.05);
+        }
+        function sndGunDraw(team) {
+          if (!sfxOk() || !gate("sndGunDraw" + team, 300)) return;
+          var t = A.ctx.currentTime;
+          noise(t, 0.14, 0.12, "bandpass", 2400, 5200, 2.5);
+          tone(900, 1300, t + 0.16, 0.05, "square", 0.05);
+          tone(2200, 1800, t + 0.2, 0.04, "triangle", 0.06);
+        }
+        function sndGunSpin(team) {
+          if (!sfxOk() || !gate("sndGunSpin" + team, 400)) return;
+          var t = A.ctx.currentTime;
+          noise(t, 0.4, 0.07, "bandpass", 900, 2600, 4);
+        }
+        function sndHolster(team) {
+          if (!sfxOk() || !gate("sndHolster" + team, 300)) return;
+          var t = A.ctx.currentTime;
+          tone(320, 140, t, 0.08, "triangle", 0.12);
+          noise(t, 0.05, 0.1, "highpass", 3000, 2000, 1);
+        }
+        function sndLaser(team) {
+          if (!sfxOk() || !gate("sndLaser" + team, 120)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.25 : 1;
+          tone(1500 * b, 260 * b, t, 0.12, "square", 0.05);
+        }
+        function sndBlast(team) {
+          if (!sfxOk() || !gate("sndBlast" + team, 400)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.12 : 1, c = A.ctx;
+          tone(95 * b, 32, t, 0.7, "sine", 0.55);           // "thoom" grave
+          tone(190 * b, 60, t, 0.25, "triangle", 0.22, A.dist);
+          noise(t, 0.35, 0.3, "lowpass", 1600, 140, 0.8);
+          noise(t, 0.06, 0.18, "highpass", 3000, 1800, 0.7);
+          // zumbido do feixe enquanto dura (~2 s)
+          var o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+          o.type = "sawtooth"; o.frequency.value = 110 * b; o2.type = "sine"; o2.frequency.value = 220 * b;
+          var f = c.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 900;
+          lfo.frequency.value = 14; lg.gain.value = 0.012; lfo.connect(lg); lg.connect(g.gain);
+          g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.035, t + 0.1); g.gain.setValueAtTime(0.035, t + 1.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.3);
+          o.connect(f); o2.connect(f); f.connect(g); g.connect(A.fx);
+          [o, o2, lfo].forEach(function (x) { x.start(t); x.stop(t + 2.35); });
+        }
+        function sndLaunch(team) {
+          if (!sfxOk() || !gate("sndLaunch", 90)) return;
+          var t = A.ctx.currentTime, b = team === "G" ? 1.15 : 1;
+          noise(t, 0.3, 0.12, "bandpass", 700 * b, 3200 * b, 2.2, null, 0.03);
+          tone(180 * b, 90, t, 0.08, "triangle", 0.12);
+        }
+        function sndExplode(team, big) {
+          if (!sfxOk() || !gate("sndExplode", big ? 70 : 110)) return;
+          var t = A.ctx.currentTime, v = rand(0.9, 1.1);
+          tone(110 * v, 30, t, big ? 0.6 : 0.4, "sine", big ? 0.45 : 0.35);
+          noise(t, big ? 0.5 : 0.3, big ? 0.32 : 0.24, "lowpass", 2600 * v, 160, 0.8);
+          noise(t, 0.04, 0.14, "highpass", 3500, 2000, 0.7);
+        }
+        function sndThud(team) {
+          if (!sfxOk() || !gate("sndThud", 140)) return;
+          var t = A.ctx.currentTime;
+          tone(72, 38, t, 0.18, "sine", 0.35);
+          noise(t, 0.08, 0.12, "bandpass", 420, 200, 1.2);
+        }
+        function sndWhistle(team) {
+          if (!sfxOk() || !gate("sndWhistle", 160)) return;
+          var t = A.ctx.currentTime, f = rand(1700, 2300);
+          tone(f, f * 0.35, t, 0.55, "sine", 0.025);
+        }
+        function sndSiren(team) {
+          if (!sfxOk() || !gate("sndSiren", 1200)) return;
+          var t = A.ctx.currentTime;
+          tone(500, 900, t, 0.35, "square", 0.03); tone(900, 500, t + 0.36, 0.35, "square", 0.03);
         }
         $("vol").addEventListener("input", function () { if (A.master) A.master.gain.value = this.value / 100; });
 
@@ -995,10 +1489,12 @@
           try { sock = new WebSocket("wss://ws.eulerstream.com?uniqueId=" + encodeURIComponent(eu.user) + "&apiKey=" + encodeURIComponent(eu.key)); }
           catch (e) { entryStatus("Falha na conexão", "err"); $("euGo").disabled = false; return; }
           sock.binaryType = "arraybuffer";
+          try { getDecoder(); } catch (e) {}                              // já baixa o leitor do Euler na conexão (antes só no 1º evento)
           eu.ws = sock;
           euPanel(false, "Conectando…");
           sock.onopen = function () {
-            eu.on = true; $("euGo").disabled = false;
+            eu.on = true; $("euGo").disabled = false; setTestMode(false);
+            if ($("demo").checked) { $("demo").checked = false; clearTimeout(demoTimer); } // prioridade total para a live (Euler)
             try { localStorage.setItem("mvmEU", JSON.stringify({ user: eu.user, key: eu.key })); } catch (e) {}
             var msg = "Conectado à live de @" + eu.user + " ✅";
             entryStatus(msg, "ok"); euPanel(true, msg); toast(""); updateDot();
@@ -1051,14 +1547,14 @@
             logEvent("EU", "chat", who + ": " + String(base.comment).slice(0, 40));
             onChat(base);
           } else if (type.indexOf("gift") > -1) {
-            base.giftName = body.giftName || get(body, ["giftDetails", "giftName"]) || get(body, ["gift", "name"]);
-            base.giftId = body.giftId || get(body, ["gift", "id"]);
+            base.giftName = body.giftName || get(body, ["giftDetails", "giftName"]) || get(body, ["giftDetails", "name"]) || get(body, ["gift", "name"]) || get(body, ["gift", "giftName"]);
+            base.giftId = body.giftId || body.gift_id || get(body, ["gift", "id"]) || get(body, ["giftDetails", "id"]);
             base.repeatCount = body.repeatCount || body.repeat_count || 1;
             base.repeatEnd = body.repeatEnd !== undefined && body.repeatEnd !== null ? body.repeatEnd : body.repeat_end;
             base.giftType = body.giftType || get(body, ["giftDetails", "giftType"]) || get(body, ["gift", "type"]);
-            base.diamondCount = body.diamondCount || get(body, ["giftDetails", "diamondCount"]) || get(body, ["gift", "diamondCount"]);
+            base.diamondCount = body.diamondCount || body.diamond_count || get(body, ["giftDetails", "diamondCount"]) || get(body, ["giftDetails", "diamond_count"]) || get(body, ["gift", "diamondCount"]) || get(body, ["gift", "diamond_count"]) || get(body, ["extendedGiftInfo", "diamond_count"]) || get(body, ["extendedGiftInfo", "diamondCount"]) || 0;
             logEvent("EU", "gift", who + " " + (base.giftName || base.giftId || "?") + " x" + base.repeatCount + (base.repeatEnd ? " (fim)" : ""));
-            regGift(base); onGift(base);
+            onGift(base);
           } else if (type.indexOf("like") > -1) {
             base.likeCount = body.likeCount || body.count || 1;
             logEvent("EU", "like", who + " x" + base.likeCount);
@@ -1114,10 +1610,41 @@
           idleT = setTimeout(function () { if (started) document.body.classList.add("ui-idle"); }, 4000);
         }
         document.addEventListener("pointerdown", function () { if (started) goFull(); wakeUI(); }, { passive: true });
+
+        // ---- modo leve automático: se o celular cair abaixo de ~30 quadros/s, corta desfoque, sombras e metade das partículas;
+        // volta ao normal depois de 6 s fluido ----
+        var LOWFX = false;
+        (function () {
+          var last = performance.now(), acc = 0, cnt = 0, bad = 0, good = 0;
+          function setLow(v) { if (LOWFX === v) return; LOWFX = v; document.body.classList.toggle("is-lowfx", v); if (window.Chars && Chars.quality) Chars.quality(v); FX_MAX = v ? 16 : FX_MAX0; }
+          function f(t) {
+            var g = t - last; last = t; requestAnimationFrame(f);
+            if (g > 250 || document.hidden) return;                       // aba em segundo plano: ignora
+            acc += g; cnt++;
+            if (acc >= 1000) {
+              var fps = cnt * 1000 / acc; acc = 0; cnt = 0;
+              if (fps < 32) { bad++; good = 0; if (bad >= 2) setLow(true); }
+              else if (fps > 50) { good++; bad = 0; if (good >= 6) setLow(false); }
+              else { bad = 0; good = 0; }
+            }
+          }
+          requestAnimationFrame(f);
+        })();
+
+        // ---- tela sempre acesa durante a live ----
+        var wakeLock = null;
+        function keepAwake() { try { if (navigator.wakeLock && !wakeLock && !document.hidden) navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; l.addEventListener("release", function () { wakeLock = null; }); }).catch(function () {}); } catch (e) {} }
+        document.addEventListener("visibilitychange", function () { if (!document.hidden && started) { keepAwake(); } });
+        document.addEventListener("pointerdown", function () { if (started) keepAwake(); }, { passive: true });
         function closeEntry() {
           $("entry").hidden = true; document.body.classList.remove("is-entry"); started = true;
-          goFull(); wakeUI();
+          goFull(); wakeUI(); keepAwake();
         }
+        document.getElementById("quitGame").addEventListener("click", function () {
+          if (!confirm("Sair do jogo?")) return;
+          try { window.close(); } catch (e) {}
+          setTimeout(function () { try { location.replace("about:blank"); } catch (e) {} }, 300);
+        });
         function openEntry() {
           togglePanel(false);
           $("entry").hidden = false; document.body.classList.add("is-entry");
@@ -1139,7 +1666,7 @@
           euConnect();
         });
         $("justTest").addEventListener("click", function () {
-          audioInit(); closeEntry();
+          audioInit(); closeEntry(); setTestMode(true);
           var d = $("demo"); if (!d.checked) { d.checked = true; d.dispatchEvent(new Event("change")); }
         });
         $("useTf").addEventListener("click", function () {
@@ -1150,16 +1677,39 @@
 
         render();
         setStatus(false, "Desconectado");
-        if (window.Chars) window.Chars.init($("charGL"), $("charFX"), {
-          whoosh: function (team, big) { sndWhoosh(team, big); },
-          lost: function () { document.body.classList.remove("has-chars"); $("charGL").style.display = "none"; $("charFX").style.display = "none"; },
-          impact: function (team, kind) {
-            if (kind === "kick") { sndBoom(team); shake(true); particles(team, 18, true); }
-            else { sndImpact(team, false); shake(false); }
-          }
+        if (window.Chars) window.Chars.init($("charFX"), {
+          sfx: function (name, team, a) {
+            if (name === "charge") sndCharge(team);
+            else if (name === "blast") { sndBlast(team); shake(false); }
+            else if (name === "launch") sndLaunch(team);
+            else if (name === "explode") sndExplode(team, !!a);
+            else if (name === "thud") sndThud(team);
+            else if (name === "whistle") sndWhistle(team);
+            else if (name === "siren") sndSiren(team);
+            else if (name === "jetboost") sndWhoosh(team, true);
+            else if (name === "laser") sndLaser(team);
+            else if (name === "tier") sndTier(team, a);
+            else if (name === "ultblast") sndUlt(team);
+            else if (name === "gundraw") sndGunDraw(team);
+            else if (name === "gunspin") sndGunSpin(team);
+            else if (name === "holster") sndHolster(team);
+          },
+          shake: function (big) { shake(!!big); },
+          impact: function (team, kind) { shake(kind === "kick" && gate("bigShake", 450)); },
+          out: function (team) { pushedOut(team); },
+          jet: function (level) { jetHum(level); }
         }).then(function () { document.body.classList.add("has-chars"); }).catch(function (e) { console.warn("Personagens animados indisponíveis:", e); });
       })();
     </script>
-  <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();});var hadC=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadC&&!rl){rl=true;location.reload();}});});}</script>
+  <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));}</script>
+  <button type="button" class="x-simbtn" id="simBtn" title="Simulador de usuários (liga/desliga)" aria-label="Simulador de usuários">🤖</button>
+  <script>
+    (function () {
+      var b = document.getElementById("simBtn"), c = document.getElementById("demo"); if (!b || !c) return;
+      function sync() { b.classList.toggle("on", c.checked); }
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); c.checked = !c.checked; c.dispatchEvent(new Event("change")); sync(); });
+      c.addEventListener("change", sync); sync();
+    })();
+  </script>
 </body>
 </html>
